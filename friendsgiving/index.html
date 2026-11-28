@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Friendsgiving 2026 Wrapped</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a warm, chill party souvenir to pass around the table
+   IDEA a lattice pie served on a plate; each slice of it is one thing to do
+   PICTURE a big top-down cranberry lattice pie with one slice pulled out; a party turkey on the cover card
+   COLOUR cranberry ground, crust gold, pumpkin accent, cream; one fixed palette in every theme
+   TYPE Shrikhand for titles and big numbers, Outfit for everything else
+   LAYOUT one phone-sized screen: title, pie, three menu slices; story cards, quiz and deck fill the same frame */
+:root{color-scheme:dark;--cran:#5b1226;--cran2:#7a1830;--pump:#ef6a24;--gold:#f5b740;--cream:#fff1dc;--ink:#2b0b10;--sage:#7d9a5a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#3a0a16;color:var(--cream);font:16px/1.5 Outfit,system-ui,-apple-system,sans-serif;overflow:hidden;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+#app{position:relative;width:100%;max-width:480px;height:100%;background:var(--cran);overflow:hidden}
+@media(min-width:560px){#app{height:calc(100% - 40px);max-height:900px;border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.45)}}
+.view{position:absolute;inset:0;display:none;flex-direction:column}
+.view.on{display:flex}
+h1,h2,.big{font-family:Shrikhand,Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.bg-cran{background:var(--cran);color:var(--cream)}
+.bg-pump{background:var(--pump);color:var(--ink)}
+.bg-gold{background:var(--gold);color:var(--ink)}
+.bg-cream{background:var(--cream);color:var(--cran)}
+.btn{min-height:48px;border:0;border-radius:999px;padding:0 22px;font-weight:600;background:var(--cream);color:var(--cran)}
+.btn.dark{background:var(--cran);color:var(--cream)}
+.btn.alt{background:transparent;border:2px solid currentColor;color:inherit}
+.row2{display:flex;flex-wrap:wrap;gap:10px}
+/* home */
+#home header{padding:28px 24px 0}
+#home h1{font-size:clamp(38px,11vw,50px)}
+#home header p{margin-top:6px;opacity:.85;font-size:15px}
+#pie{flex:1;min-height:200px;display:block;width:100%;padding:8px 10px;cursor:pointer}
+#pie svg{width:100%;height:100%;display:block}
+.bob{animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(5px,5px)}}
+.menu{display:grid;gap:10px;padding:0 18px 12px}
+.menu button{display:grid;grid-template-columns:40px 1fr 18px;gap:12px;align-items:center;text-align:left;border:0;border-radius:20px;padding:12px 16px;min-height:64px;background:var(--cream);color:var(--cran)}
+.menu b{display:block;font-size:18px;line-height:1.2}
+.menu span{display:block;font-size:14px;opacity:.75;line-height:1.3}
+.foot{padding:0 24px 18px;font-size:13px;opacity:.6}
+/* wrapped */
+.bars{position:absolute;top:12px;left:14px;right:58px;display:flex;gap:4px;z-index:2}
+.bars i{flex:1;height:4px;border-radius:2px;background:currentColor;opacity:.22}
+.bars i.done{opacity:.9}
+.x{position:absolute;top:0;right:4px;width:48px;height:44px;border:0;background:none;font-size:28px;line-height:1;z-index:3}
+.stage{position:absolute;inset:0;padding:52px 22px 84px;overflow-y:auto;display:flex;flex-direction:column}
+.cc{margin:auto 0;display:flex;flex-direction:column;gap:16px}
+.cc>*{animation:up .45s ease-out both}
+.cc>*:nth-child(2){animation-delay:.07s}.cc>*:nth-child(3){animation-delay:.14s}.cc>*:nth-child(4){animation-delay:.21s}.cc>*:nth-child(5){animation-delay:.28s}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.cc h2{font-size:clamp(30px,8.6vw,42px)}
+.lead{font-size:19px;font-weight:600;line-height:1.35}
+.note{font-size:15px;opacity:.85}
+.hint{font-size:14px;opacity:.7}
+.wnav{position:absolute;left:14px;right:14px;bottom:16px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.wnav button{width:48px;height:48px;border-radius:50%;border:2px solid currentColor;background:none;font-size:22px;line-height:1}
+.wnav span{font-size:14px;font-weight:600;opacity:.75;font-variant-numeric:tabular-nums}
+.turkey svg{width:min(78%,260px);display:block;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
+.stats b{display:block;font-family:Shrikhand,Georgia,serif;font-weight:400;font-size:clamp(40px,12vw,54px);line-height:1}
+.stats span{display:block;font-size:15px;line-height:1.3;margin-top:4px}
+.lb{display:grid;gap:9px}
+.lb .r{display:grid;grid-template-columns:5.6em minmax(0,1fr) 2em;gap:10px;align-items:center;font-size:15px}
+.lb i{height:22px;border-radius:11px;background:rgba(255,241,220,.14);overflow:hidden}
+.lb i b{display:block;height:100%;border-radius:11px;background:var(--gold)}
+.lb i b.top{background:var(--pump)}
+.lb em{font-style:normal;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.poll{display:grid;gap:6px}
+.poll h3{margin:0;font-size:15px;font-weight:600}
+.seg{display:flex;height:40px;border-radius:12px;overflow:hidden;gap:3px}
+.seg b{display:grid;place-items:center;font-size:15px;font-weight:800}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.score{font-family:Shrikhand,Georgia,serif;font-size:clamp(64px,20vw,88px);line-height:1}
+.mini{display:grid;gap:6px;font-size:15px}
+.mini div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid rgba(43,11,16,.25);padding-top:6px}
+.mini b{white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cols h3{margin:0 0 6px;font-size:14px;font-weight:800}
+.cols p{font-size:15px;line-height:1.35;margin-bottom:8px}
+.cols p b{display:block;font-size:17px}
+.chat{display:grid;gap:8px}
+.msg{max-width:86%;background:#fff;color:var(--ink);border-radius:16px 16px 16px 4px;padding:7px 12px;font-size:15px;line-height:1.35}
+.msg small{display:block;font-weight:800;color:var(--cran);font-size:13px}
+.msg.me{justify-self:end;background:var(--gold);border-radius:16px 16px 4px 16px}
+.doc{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px 10px;align-items:baseline;font-size:clamp(19px,5.4vw,24px);font-weight:800;line-height:1.2}
+.doc i{font-style:normal;color:var(--gold)}
+.doc b{color:var(--gold);font-family:Shrikhand,Georgia,serif;font-weight:400}
+.aw{display:grid;gap:14px}
+.aw>div{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
+.aw svg{width:40px;height:48px}
+.aw h3{margin:0;font-size:14px;font-weight:800}
+.aw strong{display:block;font-family:Shrikhand,Georgia,serif;font-weight:400;font-size:24px;line-height:1.1}
+.aw p{font-size:15px;line-height:1.35}
+.tl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 14px;font-size:15px;line-height:1.35}
+.tl b{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--gold)}
+.tl span em{font-style:normal;font-weight:800}
+/* quiz + table */
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 10px 6px 4px;font-size:15px;font-weight:600}
+.top button{border:0;background:none;min-height:44px;padding:0 12px;font-weight:600}
+.body{flex:1;overflow-y:auto;padding:4px 20px 24px;display:flex;flex-direction:column;gap:16px}
+.quote{position:relative;background:var(--cream);color:var(--cran);border-radius:24px;padding:22px 22px 24px;margin-bottom:10px}
+.quote::after{content:"";position:absolute;left:34px;bottom:-14px;border:14px solid transparent;border-top-color:var(--cream);border-bottom:0}
+.quote small{display:block;font-size:14px;opacity:.75;margin-bottom:6px}
+.quote p{font-size:clamp(21px,6vw,27px);font-weight:600;line-height:1.25}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{min-height:56px;border-radius:16px;background:rgba(255,241,220,.1);border:2px solid rgba(255,241,220,.35);font-size:17px;font-weight:600}
+.opt.right{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.opt.wrong{background:var(--ink);border-color:var(--ink);opacity:.75;text-decoration:line-through}
+.opt:disabled{cursor:default}
+.fb{font-size:15px;line-height:1.4}
+.fb b{font-size:18px;display:block}
+.end{margin:auto 0;display:flex;flex-direction:column;gap:14px}
+#table .body{justify-content:center}
+.deck{position:relative;margin:8px 6px 18px}
+.deck::before,.deck::after{content:"";position:absolute;inset:0;border-radius:26px}
+.deck::before{background:var(--gold);transform:rotate(-5deg)}
+.deck::after{background:var(--cran);transform:rotate(3deg)}
+.card{position:relative;z-index:1;min-height:300px;background:var(--cream);color:var(--cran);border-radius:26px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.card.in{animation:deal .4s ease-out}
+@keyframes deal{from{opacity:0;transform:translateX(40px) rotate(6deg)}}
+.card p{font-size:clamp(23px,6.6vw,29px);font-weight:600;line-height:1.25}
+.card footer{display:flex;justify-content:space-between;align-items:end;font-size:14px;font-weight:600;opacity:.8}
+.card svg{width:46px;height:46px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<section class="view bg-cran" id="home">
+  <header>
+    <h1>Friendsgiving 2026</h1>
+    <p>Saturday 28 Nov · chez Radhika &amp; Marc · Paris 3e, not Issy</p>
+  </header>
+  <div id="pie" role="button" tabindex="0" aria-label="Open the Wrapped"></div>
+  <nav class="menu">
+    <button data-go="wrapped"><span class="ic" data-c="pump"></span><span><b>Wrapped</b><span>The group chat, in 12 cards</span></span><span class="chev"></span></button>
+    <button data-go="quiz"><span class="ic" data-c="gold"></span><span><b>Who said it?</b><span>10 quotes from the chat. Pass the phone.</span></span><span class="chev"></span></button>
+    <button data-go="table"><span class="ic" data-c="sage"></span><span><b>Party talk</b><span>Cards to draw over dessert</span></span><span class="chev"></span></button>
+  </nav>
+  <p class="foot">Made from the WhatsApp group, 27 Oct to 28 Nov 2026.</p>
+</section>
+
+<section class="view bg-cran" id="wrapped">
+  <div class="bars" id="wBars"></div>
+  <button class="x" data-go="home" aria-label="Close">×</button>
+  <div class="stage" id="wStage"></div>
+  <div class="wnav"><button id="wPrev" aria-label="Previous card">‹</button><span id="wCount"></span><button id="wNext" aria-label="Next card">›</button></div>
+</section>
+
+<section class="view bg-cran" id="quiz">
+  <div class="top"><button data-go="home">‹ Home</button><span id="qMeta"></span></div>
+  <div class="body" id="qBody"></div>
+</section>
+
+<section class="view bg-pump" id="table">
+  <div class="top"><button data-go="home">‹ Home</button><span>Party talk</span></div>
+  <div class="body">
+    <div class="deck"><div class="card" id="tCard"></div></div>
+    <div class="row2"><button class="btn dark" id="tNext">Next card</button><button class="btn alt" id="tShuffle">Shuffle</button></div>
+  </div>
+</section>
+
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const C={cran:'#5b1226',cran2:'#7a1830',pump:'#ef6a24',gold:'#f5b740',cream:'#fff1dc',ink:'#2b0b10',sage:'#7d9a5a'};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+/* ---------- pictures ---------- */
+function pieSvg(){
+  const cx=200,cy=200,r=150,a1=20,a2=65,off=34,bis=(a1+a2)/2*Math.PI/180;
+  const p=a=>{const t=a*Math.PI/180;return (cx+r*Math.cos(t)).toFixed(1)+' '+(cy+r*Math.sin(t)).toFixed(1);};
+  const dx=(off*Math.cos(bis)).toFixed(1),dy=(off*Math.sin(bis)).toFixed(1);
+  const body=`M${cx} ${cy}L${p(a2)}A${r} ${r} 0 1 1 ${p(a1)}Z`;
+  const slice=`M${cx} ${cy}L${p(a1)}A${r} ${r} 0 0 1 ${p(a2)}Z`;
+  const arcB=`M${p(a2)}A${r} ${r} 0 1 1 ${p(a1)}`;
+  const arcS=`M${p(a1)}A${r} ${r} 0 0 1 ${p(a2)}`;
+  const cut=`M${p(a1)}L${cx} ${cy}L${p(a2)}`;
+  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  let berries='';for(let i=0;i<26;i++){const t=rnd()*Math.PI*2,d=Math.sqrt(rnd())*128;berries+=`<circle cx="${(cx+d*Math.cos(t)).toFixed(1)}" cy="${(cy+d*Math.sin(t)).toFixed(1)}" r="${(5+rnd()*5).toFixed(1)}" fill="#c2263f"/>`;}
+  let lat='';for(let i=-4;i<=4;i++){const o=200+i*40;lat+=`<rect x="${o-11}" y="20" width="22" height="360" rx="11"/><rect x="20" y="${o-11}" width="360" height="22" rx="11"/>`;}
+  const filling=`<circle cx="200" cy="200" r="150" fill="#8e1630"/>${berries}<g transform="rotate(-16 200 200)" fill="#f3b54a" stroke="#b9772a" stroke-width="2">${lat}</g>`;
+  const rim=d=>`<path d="${d}" fill="none" stroke="#dc9233" stroke-width="26"/><path d="${d}" fill="none" stroke="#f7c66c" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 15"/>`;
+  const leaves=[[36,62,-35],[64,30,15],[344,34,200],[372,66,150],[32,346,40],[66,376,-10],[366,350,-140]].map(([x,y,a])=>`<use href="#lf" transform="translate(${x} ${y}) rotate(${a})"/>`).join('');
+  const crans=[[52,52],[358,52],[48,364],[350,374],[382,342]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#b3203a"/><circle cx="${x-3}" cy="${y-3}" r="2.5" fill="#fff1dc" opacity=".6"/>`).join('');
+  return `<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <defs><clipPath id="cB"><path d="${body}"/></clipPath><clipPath id="cS"><path d="${slice}"/></clipPath>
+  <g id="lf"><path d="M0 0C12-16 34-16 46 0C34 16 12 16 0 0Z" fill="#7d9a5a"/><path d="M4 0H40" stroke="#5c7a3e" stroke-width="2"/></g></defs>
+  ${leaves}${crans}
+  <ellipse cx="200" cy="214" rx="190" ry="186" fill="#2b0b10" opacity=".35"/>
+  <circle cx="200" cy="200" r="188" fill="#fff1dc"/><circle cx="200" cy="200" r="168" fill="#f4dfc2"/>
+  <g clip-path="url(#cB)">${filling}</g>${rim(arcB)}
+  <path d="${cut}" fill="none" stroke="#4a0a18" stroke-width="5" stroke-linejoin="round"/>
+  <g transform="translate(${dx} ${dy})"><g class="bob">
+    <path d="${slice}" fill="#2b0b10" opacity=".28" transform="translate(6 10)"/>
+    <g clip-path="url(#cS)">${filling}</g>${rim(arcS)}
+    <path d="${cut}" fill="none" stroke="#4a0a18" stroke-width="5" stroke-linejoin="round"/>
+  </g></g></svg>`;
+}
+const turkey=(()=>{
+  const cols=[C.pump,C.gold,C.cream,C.pump,C.gold,C.cream,C.pump,C.gold,C.cream];
+  let f='';for(let i=0;i<9;i++){const a=-80+i*20;f+=`<ellipse cx="120" cy="58" rx="19" ry="60" fill="${cols[i]}" transform="rotate(${a} 120 122)"/>`;}
+  let g='';for(let i=0;i<7;i++){const a=-60+i*20;g+=`<ellipse cx="120" cy="80" rx="15" ry="42" fill="${i%2?'#c8501c':'#d99a2b'}" transform="rotate(${a} 120 122)"/>`;}
+  return `<svg viewBox="0 0 240 214" aria-hidden="true"><ellipse cx="120" cy="204" rx="62" ry="8" fill="#2b0b10" opacity=".35"/>${f}${g}
+  <path d="M104 188l-6 14M104 188l2 14M136 188l-2 14M136 188l6 14" stroke="${C.gold}" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="120" cy="142" rx="52" ry="50" fill="#8b4a24"/><ellipse cx="120" cy="154" rx="32" ry="30" fill="#b56a35"/>
+  <circle cx="120" cy="88" r="22" fill="#a0562a"/><path d="M108 68L120 36L132 68Z" fill="${C.gold}"/><path d="M112 58L128 58L126 52L114 52Z" fill="${C.pump}"/><circle cx="120" cy="35" r="6" fill="${C.cream}"/>
+  <circle cx="112" cy="85" r="4.5" fill="${C.cream}"/><circle cx="128" cy="85" r="4.5" fill="${C.cream}"/><circle cx="113" cy="86" r="2.2" fill="${C.ink}"/><circle cx="127" cy="86" r="2.2" fill="${C.ink}"/>
+  <path d="M114 94L126 94L120 104Z" fill="${C.gold}"/><path d="M123 99q9 7 2 19q-7-7-2-19Z" fill="#d0263e"/></svg>`;
+})();
+const wedge=c=>`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M6 34L20 4L34 34Z" fill="${c}"/><path d="M4 34Q20 28 36 34" stroke="#dc9233" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+const medal=fill=>`<svg viewBox="0 0 40 48" aria-hidden="true"><path d="M11 0h8l-3 19h-8zM29 0h-8l3 19h8z" fill="${C.cran}"/><circle cx="20" cy="31" r="15" fill="${fill}" stroke="${C.ink}" stroke-opacity=".3" stroke-width="2"/><circle cx="20" cy="31" r="8.5" fill="none" stroke="${C.ink}" stroke-opacity=".3" stroke-width="2"/></svg>`;
+document.querySelectorAll('.ic').forEach(el=>{el.innerHTML=wedge(C[el.dataset.c]);});
+document.querySelectorAll('.chev').forEach(el=>{el.innerHTML='<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M6 3l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';});
+$('#pie').innerHTML=pieSvg();
+
+/* ---------- data from the chat ---------- */
+const LB=[['Radhika',34],['Olivia',14],['Allecalzi',8],['Mira',6],['Antoine',5],['Pippo',4],['Marc',3]];
+const seg=parts=>`<div class="seg">${parts.filter(x=>x[1]).map(([,n,bg,fg])=>`<b style="flex:${n};background:${bg};color:${fg}">${n}</b>`).join('')}</div>`;
+const legend=parts=>`<div class="legend">${parts.map(([l,,bg])=>`<span><i style="background:${bg}"></i>${l}</span>`).join('')}</div>`;
+const rs=(y,p,m,n)=>[['Yes',y,C.cran,C.cream],['Yes +1',p,C.pump,C.ink],['Maybe',m,C.gold,C.ink],['No',n,'#c9b49a',C.ink]];
+const msg=(who,t,me)=>`<div class="msg${me?' me':''}"><small>${who}</small>${t}</div>`;
+
+const W=[
+ {bg:'cran',h:`<div class="turkey">${turkey}</div><h2>Friendsgiving 2026, wrapped</h2><p class="lead">32 days of group chat, served in 12 cards.</p><p class="hint">Tap the right side to go on, the left to go back.</p>`},
+ {bg:'gold',h:`<h2>The numbers</h2><div class="stats">
+   <div><b>32</b><span>days of chat</span></div><div><b>81</b><span>messages, GIFs included</span></div>
+   <div><b>3</b><span>polls</span></div><div><b>18</b><span>pics, GIFs, stickers and videos</span></div>
+   <div><b>9</b><span>pie pledges</span></div><div><b>1</b><span>turkey, home since Thursday</span></div></div>
+   <p class="note">And zero votes for “FML I don’t like pie”.</p>`},
+ {bg:'cran',h:`<h2>Radhika wrote 42% of the chat</h2><div class="lb">${LB.map(([n,v],i)=>`<div class="r"><span>${n}</span><i><b style="width:${(v/34*100).toFixed(1)}%"${i?'':' class="top"'}></b></i><em>${v}</em></div>`).join('')}</div>
+   <p class="note">Marc: 3 messages, one of them the address. Efficient.</p>`},
+ {bg:'cream',h:`<h2>The no’s melted</h2>
+   <div class="poll"><h3>Are you coming? · 28 Oct</h3>${seg(rs(8,1,0,4))}</div>
+   <div class="poll"><h3>Are you coming? · 15 Nov</h3>${seg(rs(10,1,1,1))}</div>${legend(rs(0,0,0,0))}
+   <p class="note">From 9 coming to 11, plus one guest. Radhika’s campaign line: “Please vote (even if no)”.</p>`},
+ {bg:'pump',h:`<h2>Savory won the pre-vote</h2><p class="score">5–4</p>
+   <div class="poll">${seg([['Savory',5,C.cran,C.cream],['Sweet',4,C.cream,C.cran],['Just eating',1,C.ink,C.cream]])}${legend([['Savory',0,C.cran],['Sweet',0,C.cream],['Just eating and voting',0,C.ink]])}</div>
+   <div class="mini"><div><span>“FML I don’t like pie”</span><b>0 votes</b></div><div><span>“I don’t like contests or emojis”</span><b>0 votes</b></div></div>`},
+ {bg:'gold',h:`<h2>The lineup, as announced</h2><div class="cols">
+   <div><h3>Sweet</h3><p><b>Olivia</b>Apple</p><p><b>Radhika</b>Pecan</p><p><b>Pippo &amp; Allecalzi</b>Nutella, controversially</p></div>
+   <div><h3>Savory</h3><p><b>Antoine</b>Homemade, “by myself”</p><p><b>Nils</b>“Savory pie incoming”</p><p><b>Lou</b>Savory, slightly late</p></div></div>
+   <p class="note"><b>Wildcard: Mira.</b> A pie, or drinks if the pie goes wrong. House rule: a pie can be anything if you try hard enough.</p>`},
+ {bg:'cream',h:`<h2>Nutella-gate</h2><p class="hint">22 Nov, 20:40 to 23:12</p><div class="chat">
+   ${msg('Pippo','@Allecalzi and I will make nutella pie')}${msg('Olivia','You just lost your Italian citizenship',1)}
+   ${msg('Radhika','Nutella is Italian?')}${msg('Allecalzi','The fact that Olivia didnt know Nutella is Italian, low key we are not showing up anymore.')}
+   ${msg('Pippo','Agree, at this point it’s either us or her')}${msg('Radhika','It’s ok in the spirit of Friendsgiving I hope you can make amends')}</div>`},
+ {bg:'cran',h:`<h2>The Allecalzi doctrine</h2><div class="doc">
+   <span>High sugars</span><i>=</i><b>Italy</b><span>High sugars high fats</span><i>=</i><b>America</b><span>Low sugar low fun</span><i>=</i><b>Germany</b></div>
+   <p class="lead">Radhika: “And France?”<br>Olivia: “High prices.”</p><p class="note">22 Nov, 21:35. Peer-reviewed by nobody.</p>`},
+ {bg:'pump',h:`<h2>And the awards go to</h2><div class="aw">
+   <div>${medal(C.gold)}<div><h3>Host of the year</h3><strong>Radhika</strong><p>34 messages, 2 polls, 5 pins.</p></div></div>
+   <div>${medal(C.gold)}<div><h3>Navigation award</h3><strong>Antoine</strong><p>Marc had to write “PARIS!!! Pas Issy les Moulineaux”.</p></div></div>
+   <div>${medal(C.gold)}<div><h3>Diplomatic incident</h3><strong>Olivia</strong><p>Found out Nutella is Italian. In front of everyone.</p></div></div></div>`},
+ {bg:'gold',h:`<h2>More awards, nobody asked</h2><div class="aw">
+   <div>${medal(C.cream)}<div><h3>Most honest backup plan</h3><strong>Mira</strong><p>“If I f*ck up my pie I’ll bring drinks”</p></div></div>
+   <div>${medal(C.cream)}<div><h3>Pre-emptive apology</h3><strong>Allecalzi</strong><p>“If I eat my pie before im there Im sorry”</p></div></div>
+   <div>${medal(C.cream)}<div><h3>Wine emergency</h3><strong>Pippo</strong><p>“We got no more wine”, 18:40. An hour before the party.</p></div></div></div>`},
+ {bg:'cran',h:`<h2>Today: 32 messages</h2><div class="tl">
+   <b>00:23</b><span><em>Pippo</em> “Olaa what time tomorrow?”</span>
+   <b>00:38</b><span><em>Marc</em> 7 to 8pm. Savory pies, turkey, sweet pies, alcohol throughout.</span>
+   <b>13:14</b><span><em>Zach</em> “Hold my🍺”</span>
+   <b>18:40</b><span><em>Pippo</em> “We got no more wine”</span>
+   <b>19:30</b><span><em>Antoine</em> Made a savory pie by himself. On his way.</span>
+   <b>19:43</b><span><em>Lou</em> “We’re late sorryyy”</span>
+   <b>19:44</b><span><em>Radhika</em> “It’s ok we are running late too”</span>
+   <b>19:54</b><span><em>Bertille</em> “Code please”</span></div>`},
+ {bg:'cream',h:`<h2>Merci Radhika &amp; Marc</h2><p class="lead">For the turkey, the polls, the pins and the pies.</p>
+   <p class="note">Still pending: THAT story. Radhika promised Antoine she’d tell it at dinner.</p>
+   <div class="row2"><button class="btn dark" data-go="quiz">Play Who said it?</button><button class="btn alt" data-go="table">Party talk</button><button class="btn alt" data-go="restart">Replay</button></div>`}
+];
+
+const POOL=['Radhika','Marc','Olivia','Allecalzi','Pippo','Mira','Antoine','Lou','Nils','Zach','Doris'];
+const Q=[
+ {q:'You just lost your Italian citizenship',a:'Olivia',c:'22 Nov, 20:41. Aimed at the Nutella pie team, just before learning Nutella is Italian.'},
+ {q:'Also a human picked these emojis, not AI',a:'Radhika',c:'22 Nov, right after the pie poll.'},
+ {q:'Low sugar low fun = Germany',a:'Allecalzi',c:'22 Nov, 21:35. Part of a much bigger theory.'},
+ {s:'Radhika: “And France?”',q:'High prices',a:'Olivia',c:'22 Nov, 21:43. No further questions.'},
+ {s:'Marc: “PARIS!!! Pas Issy les Moulineaux”',q:'Duly noted, Croissant Garçon !',a:'Antoine',c:'Today, 00:39.'},
+ {q:'I hope tonight we all speak American',a:'Mira',c:'Today, 14:18.'},
+ {q:'Agree, at this point it’s either us or her',a:'Pippo',c:'22 Nov, 23:00. Nutella-gate at peak tension.'},
+ {q:'Hold my🍺',a:'Zach',c:'Today, 13:14. His only message, and a strong one.'},
+ {q:'…with alcohol before during and after 😋',a:'Marc',c:'Today, 00:38. The official schedule.'},
+ {q:'I’ve learned a lot of ways to insult in French but I’ll spare the chat of my vulgar words',a:'Radhika',c:'Today, 13:48.'}
+];
+const T=['What are you thankful for this year? Ten words max.','Thank the person on your left for something specific.','On 3, point at whose pie you voted for.','Antoine: ask Radhika for THAT story. She promised it at dinner.','Name a food you thought came from the wrong country.','Defend Germany. Allecalzi says it’s “low sugar, low fun”.','Radhika says one new word in French. The table rates it out of 10.','Teach everyone one word in your language that fits a dinner like this.','Best thing you ate tonight that wasn’t pie.','Describe Thanksgiving to a French grandmother in one sentence.','Ten-second toast to the hosts. Whoever arrived last goes first.','Which Thanksgiving tradition would you take home?','Rate your own pie out of 10. No modesty allowed.','Who hosts Friendsgiving 2027? Decide before dessert ends.','Share one moment from this year you’d replay.','Pippo &amp; Allecalzi: has Olivia made amends? Verdict, please.','Swap seats with the person you’ve talked to least tonight.'];
+
+/* ---------- routing ---------- */
+const views=['home','wrapped','quiz','table'];
+let wi=0,qi=0,score=0,opts=null,picked=null,deck=shuffle(T.slice()),ti=0;
+function route(){
+  const h=location.hash.slice(1),v=views.includes(h)?h:'home';
+  views.forEach(id=>document.getElementById(id).classList.toggle('on',id===v));
+  if(v==='wrapped')showCard(wi);
+  if(v==='quiz')renderQ();
+  if(v==='table')renderT(false);
+}
+function go(t){
+  if(t==='restart'){showCard(0);return;}
+  if(t==='home'){location.hash='';if(!location.hash)route();return;}
+  location.hash=t;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.stopPropagation();go(b.dataset.go);}});
+window.addEventListener('hashchange',route);
+
+/* ---------- wrapped ---------- */
+const bars=$('#wBars'),stage=$('#wStage'),wv=$('#wrapped');
+bars.innerHTML=W.map(()=>'<i></i>').join('');
+function showCard(i){
+  wi=Math.max(0,Math.min(W.length-1,i));const c=W[wi];
+  wv.classList.remove('bg-cran','bg-pump','bg-gold','bg-cream');wv.classList.add('bg-'+c.bg);
+  stage.innerHTML='<div class="cc">'+c.h+'</div>';stage.scrollTop=0;
+  [...bars.children].forEach((el,k)=>el.classList.toggle('done',k<=wi));
+  $('#wCount').textContent=(wi+1)+' / '+W.length;
+}
+stage.addEventListener('click',e=>{
+  if(e.target.closest('button'))return;
+  const r=stage.getBoundingClientRect();
+  showCard(e.clientX-r.left<r.width*.33?wi-1:wi+1);
+});
+$('#wPrev').addEventListener('click',()=>showCard(wi-1));
+$('#wNext').addEventListener('click',()=>showCard(wi+1));
+$('#pie').addEventListener('click',()=>go('wrapped'));
+$('#pie').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go('wrapped');}});
+document.addEventListener('keydown',e=>{
+  if(!wv.classList.contains('on'))return;
+  if(e.key==='ArrowRight')showCard(wi+1);
+  if(e.key==='ArrowLeft')showCard(wi-1);
+  if(e.key==='Escape')go('home');
+});
+
+/* ---------- quiz ---------- */
+const qb=$('#qBody');
+const title=s=>s===10?'You are the group chat.':s>=7?'Certified group-chat lurker. Respect.':s>=4?'You read the pinned message. Mostly.':'Did you mute us?';
+function renderQ(){
+  if(qi>=Q.length){
+    $('#qMeta').textContent='Final score';
+    qb.innerHTML=`<div class="end"><p class="score">${score}/10</p><h2 style="font-size:clamp(28px,8vw,38px)">${title(score)}</h2><p class="note">Pass the phone and see who knows the chat best.</p><div class="row2"><button class="btn" id="qAgain">Play again</button><button class="btn alt" data-go="home">Home</button></div></div>`;
+    return;
+  }
+  const q=Q[qi];
+  if(!opts)opts=shuffle([q.a,...shuffle(POOL.filter(n=>n!==q.a)).slice(0,3)]);
+  $('#qMeta').textContent=`${qi+1} / ${Q.length} · Score ${score}`;
+  const done=picked!==null;
+  qb.innerHTML=`<div class="quote">${q.s?`<small>${q.s}</small>`:''}<p>“${q.q}”</p></div>
+   <div class="opts">${opts.map(n=>`<button class="opt${done&&n===q.a?' right':''}${done&&n===picked&&n!==q.a?' wrong':''}" data-n="${n}"${done?' disabled':''}>${n}</button>`).join('')}</div>
+   ${done?`<div class="fb"><b>${picked===q.a?'Yes! '+q.a+'.':'Nope, it was '+q.a+'.'}</b>${q.c}</div><div class="row2"><button class="btn" id="qNext">${qi===Q.length-1?'See my score':'Next quote'}</button></div>`:''}`;
+}
+qb.addEventListener('click',e=>{
+  const o=e.target.closest('.opt');
+  if(o&&picked===null){picked=o.dataset.n;if(picked===Q[qi].a)score++;renderQ();return;}
+  if(e.target.closest('#qNext')){qi++;opts=null;picked=null;renderQ();qb.scrollTop=0;return;}
+  if(e.target.closest('#qAgain')){qi=0;score=0;opts=null;picked=null;renderQ();}
+});
+
+/* ---------- table talk ---------- */
+function renderT(anim){
+  const el=$('#tCard');
+  el.innerHTML=`<p>${deck[ti]}</p><footer><span>Card ${ti+1} of ${deck.length}</span>${wedge(C.pump)}</footer>`;
+  if(anim){el.classList.remove('in');void el.offsetWidth;el.classList.add('in');}
+}
+$('#tNext').addEventListener('click',()=>{ti=(ti+1)%deck.length;renderT(true);});
+$('#tShuffle').addEventListener('click',()=>{deck=shuffle(T.slice());ti=0;renderT(true);});
+
+/* ---------- boot ---------- */
+const start=d=>{
+  if(d&&typeof d.qi==='number'){qi=d.qi;score=d.score||0;wi=d.wi||0;ti=d.ti||0;}
+  route();
+};
+window.claude?.hot?.snapshot?.(()=>({qi,score,wi,ti}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
