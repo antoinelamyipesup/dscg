@@ -572,7 +572,7 @@ function renderProgramme(){
         const r=chs.filter(c=>S.readc[c]).length;
         h+=`<div class="st"><span class="st-code">${code}</span><div class="st-name"><b>${name}</b>
         <div class="bar"><i style="width:${Math.round(r/chs.length*100)}%"></i></div>
-        <div class="row" style="margin-top:6px;gap:12px">${COURSE[chs[0]].sp?`<a class="linkbtn" href="#chapitre-${chs[0]}">Cours</a><a class="linkbtn" href="#chapitre-${chs[chs.length-1]}">${chLocked(chs[chs.length-1])?LOCK(12)+" ":""}Exercices</a>`:chs.map(c=>`<a class="linkbtn" href="#chapitre-${c}">${chLocked(c)?LOCK(12)+" ":""}Chap. ${COURSE[c].n}</a>`).join("")}<a class="linkbtn" href="#qcm-${chs[0]}">QCM</a></div></div>
+        <div class="row" style="margin-top:6px;gap:12px">${chs.map(c=>`<a class="linkbtn" href="#chapitre-${c}">${chLocked(c)?LOCK(12)+" ":""}${COURSE[c].sp&&COURSE[c].n==="0"?"Intro":"Chap. "+COURSE[c].n}</a>`).join("")}<a class="linkbtn" href="#qcm-${chs[0]}">QCM</a></div></div>
         <span class="st-h">${hrs} h · ${r}/${chs.length} lu${r>1?"s":""}</span></div>`;
       }else{
         h+=`<div class="st"><span class="st-code">${code}</span><div class="st-name"><b>${name}</b><div class="meta" style="margin-top:2px">Cours et entraînement à venir</div></div><span class="st-h">${hrs} h</span></div>`;
@@ -797,13 +797,13 @@ let ACCESS=null;try{ACCESS=JSON.parse(localStorage.getItem(ACCESS_KEY)||"null")}
 const unlocked=()=>!!ACCESS;
 /* Le verrou porte sur le chapitre entier : cours, exercices et QCM du chapitre suivent le même sort.
    UE4 : avant-propos et premier tiers (arrondi) des chapitres de chaque bloc en accès libre.
-   UE1 : première sous-partie de chaque partie en accès libre (1.1, 2.1, 3.1), les autres sous-parties verrouillées. */
+   UE1 : dans chaque sous-partie, introduction, chapitre 1 et chapitre des exercices en accès libre ; les autres chapitres verrouillés. */
 let FREE=new Set(),FREE_U=null;
 function computeFree(){
   FREE=new Set();
   if(U.id===1){
-    const first={};ST.forEach(([sp,b])=>{if(!(b in first))first[b]=sp});
-    COURSE.forEach((c,ci)=>{if(first[c.b]===c.sp)FREE.add(ci)});
+    const exCh=new Set(EXOS.map(e=>e.c));
+    COURSE.forEach((c,ci)=>{if(c.n==="0"||c.n==="1"||exCh.has(ci))FREE.add(ci)});
   }else{
     const groups={};
     COURSE.forEach((c,ci)=>{(groups[c.b]=groups[c.b]||[]).push(ci)});
@@ -821,7 +821,7 @@ const qLocked=i=>{if(unlocked())return false;const q=QB[i];return !chFree(q[6]!=
 const LOCK=(z=16)=>`<svg class="lock" width="${z}" height="${z}" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.4 10.4V7.7a4.6 4.6 0 0 1 9.2 0v2.7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><rect x="4.2" y="10" width="15.6" height="11.6" rx="3.4" fill="currentColor"/><rect x="4.2" y="10" width="15.6" height="3.2" rx="1.6" fill="#fff" opacity=".18"/><circle cx="12" cy="15.3" r="1.75" fill="#fff"/><rect x="11.15" y="15.6" width="1.7" height="3.4" rx=".85" fill="#fff"/></svg>`;
 function gateBanner(){
   if(unlocked())return "";
-  const t=U.id===1?"La première sous-partie de chaque partie (1.1, 2.1 et 3.1) est en accès libre.":"Le premier tiers de chaque bloc est en accès libre.";
+  const t=U.id===1?"L’introduction, le chapitre 1 et les exercices de chaque sous-partie sont en accès libre.":"Le premier tiers de chaque bloc est en accès libre.";
   return `<div class="gate">${LOCK(24)}<p><b>${t}</b> Inscrivez-vous gratuitement pour débloquer tous les cours, exercices et QCM.</p><button class="btn primary" type="button" data-gate="">Débloquer</button></div>`;
 }
 function renderLockedPage(after,title,meta,back){
