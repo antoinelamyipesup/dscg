@@ -797,13 +797,12 @@ let ACCESS=null;try{ACCESS=JSON.parse(localStorage.getItem(ACCESS_KEY)||"null")}
 const unlocked=()=>!!ACCESS;
 /* Le verrou porte sur le chapitre entier : cours, exercices et QCM du chapitre suivent le même sort.
    UE4 : avant-propos et premier tiers (arrondi) des chapitres de chaque bloc en accès libre.
-   UE1 : dans chaque sous-partie, introduction, chapitre 1 et chapitre des exercices en accès libre ; les autres chapitres verrouillés. */
+   UE1 : dans chaque sous-partie, introduction, chapitres 1 et 2 en accès libre ; les autres chapitres, dont celui des exercices, verrouillés. */
 let FREE=new Set(),FREE_U=null;
 function computeFree(){
   FREE=new Set();
   if(U.id===1){
-    const exCh=new Set(EXOS.map(e=>e.c));
-    COURSE.forEach((c,ci)=>{if(c.n==="0"||c.n==="1"||exCh.has(ci))FREE.add(ci)});
+    COURSE.forEach((c,ci)=>{if(c.n==="0"||c.n==="1"||c.n==="2")FREE.add(ci)});
   }else{
     const groups={};
     COURSE.forEach((c,ci)=>{(groups[c.b]=groups[c.b]||[]).push(ci)});
@@ -821,7 +820,7 @@ const qLocked=i=>{if(unlocked())return false;const q=QB[i];return !chFree(q[6]!=
 const LOCK=(z=16)=>`<svg class="lock" width="${z}" height="${z}" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.4 10.4V7.7a4.6 4.6 0 0 1 9.2 0v2.7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><rect x="4.2" y="10" width="15.6" height="11.6" rx="3.4" fill="currentColor"/><rect x="4.2" y="10" width="15.6" height="3.2" rx="1.6" fill="#fff" opacity=".18"/><circle cx="12" cy="15.3" r="1.75" fill="#fff"/><rect x="11.15" y="15.6" width="1.7" height="3.4" rx=".85" fill="#fff"/></svg>`;
 function gateBanner(){
   if(unlocked())return "";
-  const t=U.id===1?"L’introduction, le chapitre 1 et les exercices de chaque sous-partie sont en accès libre.":"Le premier tiers de chaque bloc est en accès libre.";
+  const t=U.id===1?"L’introduction et les chapitres 1 et 2 de chaque sous-partie sont en accès libre.":"Le premier tiers de chaque bloc est en accès libre.";
   return `<div class="gate">${LOCK(24)}<p><b>${t}</b> Inscrivez-vous gratuitement pour débloquer tous les cours, exercices et QCM.</p><button class="btn primary" type="button" data-gate="">Débloquer</button></div>`;
 }
 function renderLockedPage(after,title,meta,back){
