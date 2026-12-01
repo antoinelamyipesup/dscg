@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La roue de Perrine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion : fête girly, Y2K, un peu effrontée
+   IDEA une roue de fête foraine trempée dans la raclette, sous un bandeau de fromage qui coule
+   PICTURE la roue à 12 excuses, ampoules, pointeur nacré, moyeu « 13 h »
+   COLOUR rose bonbon en fond, prune pour l'encre, jaune raclette, rose vif en accent ; nuit prune
+   TYPE Shrikhand en titre + Outfit en texte
+   LAYOUT laptop : bandeau titre + ticket, puis roue à gauche, excuse à droite ; téléphone : titre, ticket, roue, bouton, excuse */
+:root{color-scheme:light dark;--bg:light-dark(#ffd3e6,#1c0920);--ink:light-dark(#2a0a2b,#ffe6f1);--card:light-dark(#ffffff,#2d0f33);--line:light-dark(#2a0a2b,#ff8fc0);--muted:light-dark(#6b3a62,#e9b9d2);--hot:#ff3d8b;--cheese:#ffd23f;--plum:#2a0a2b}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Shrikhand,Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.top{background:var(--cheese);color:var(--plum);position:relative}
+.top .in{max-width:1180px;margin:0 auto;padding:clamp(22px,4vw,44px) max(5vw,16px) 8px;display:flex;flex-wrap:wrap;gap:20px 32px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(34px,6vw,54px)}
+.sub{margin:10px 0 0;font-size:17px;font-weight:500;max-width:34em}
+.tix{background:#fff;color:var(--plum);border:2.5px solid var(--plum);border-radius:18px;box-shadow:4px 4px 0 var(--plum);padding:12px 18px;display:grid;grid-template-columns:auto auto;gap:2px 16px;align-items:center;transform:rotate(-2deg);margin-bottom:6px}
+.tix .t13{font-family:Shrikhand,Georgia,serif;font-size:40px;line-height:1;grid-row:span 3;color:var(--hot);white-space:nowrap}
+.tix span{font-size:15px;font-weight:500}
+.tix #cd{font-weight:700}
+.tix a{color:var(--plum);font-weight:700;font-size:15px}
+.drip{height:42px;background:var(--cheese);position:absolute;left:0;right:0;top:calc(100% - 1px);z-index:1;pointer-events:none;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='42'%3E%3Crect width='160' height='12'/%3E%3Crect x='14' width='20' height='32' rx='10'/%3E%3Crect x='56' width='13' height='20' rx='6.5'/%3E%3Crect x='94' width='24' height='40' rx='12'/%3E%3Crect x='137' width='12' height='17' rx='6'/%3E%3C/svg%3E") repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='42'%3E%3Crect width='160' height='12'/%3E%3Crect x='14' width='20' height='32' rx='10'/%3E%3Crect x='56' width='13' height='20' rx='6.5'/%3E%3Crect x='94' width='24' height='40' rx='12'/%3E%3Crect x='137' width='12' height='17' rx='6'/%3E%3C/svg%3E") repeat-x}
+main{max-width:1180px;margin:0 auto;padding:58px max(5vw,16px) 48px;display:grid;gap:28px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:48px}}
+.stage{display:grid;justify-items:center;gap:18px}
+.wheel{position:relative;width:min(100%,480px);aspect-ratio:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wheel>*{position:absolute;inset:0;width:100%;height:100%}
+.rot{transform:rotate(0deg);will-change:transform}
+.rot svg,.frame{width:100%;height:100%;display:block}
+.rot text{font:700 17px Outfit,system-ui,sans-serif;fill:#2a0a2b}
+.frame .b{fill:#fff7d6}
+.wheel.on .b{animation:blink .32s steps(2,jump-none) infinite}
+.wheel.on .b.o{animation-delay:.16s}
+@keyframes blink{from{fill:#fff7d6}to{fill:#ff3d8b}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:999px;border:2.5px solid var(--line);background:var(--hot);color:var(--plum);font:700 17px Outfit,system-ui,sans-serif;text-decoration:none;cursor:pointer;box-shadow:4px 4px 0 var(--line);transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--line)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--line)}
+.btn:focus-visible{outline:3px solid var(--cheese);outline-offset:3px}
+.btn[disabled]{opacity:.55;cursor:wait}
+.btn.alt{background:var(--card);color:var(--ink)}
+.btn.y{background:var(--cheese)}
+.go{font-size:20px;min-height:56px;padding-inline:34px}
+.tally{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;font-size:15px;color:var(--muted);font-weight:500}
+.dots{display:flex;gap:5px}
+.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:transparent}
+.dots i.on{background:var(--hot)}
+.side{display:grid;gap:22px}
+.card{background:var(--card);border:2.5px solid var(--line);border-radius:26px;box-shadow:6px 6px 0 var(--line);padding:clamp(20px,3vw,30px)}
+.kick{display:inline-block;margin:0 0 14px;background:var(--hot);color:var(--plum);font-weight:700;font-size:15px;padding:4px 14px;border-radius:999px}
+.quote{margin:0;font-size:clamp(19px,2.1vw,22px);line-height:1.42;font-weight:500;position:relative;padding-left:34px}
+.quote::before{content:"“";position:absolute;left:-4px;top:-14px;font:56px/1 Shrikhand,Georgia,serif;color:var(--hot)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.acts[hidden]{display:none}
+.note{margin:12px 0 0;font-size:14px;color:var(--muted);min-height:1.3em}
+.soft{background:var(--cheese);color:var(--plum);border-color:var(--plum);box-shadow:6px 6px 0 var(--plum);display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between}
+.soft h2{font-size:26px}
+.soft p{margin:4px 0 0;font-weight:500}
+.soft .btn{border-color:var(--plum);box-shadow:4px 4px 0 var(--plum);background:#fff;color:var(--plum)}
+@media(max-width:600px){.tix{transform:rotate(-1.5deg)}.go{width:100%}.acts .btn{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){.wheel.on .b{animation:none}.btn{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <div>
+      <h1>Perrine, tourne la roue</h1>
+      <p class="sub">Douze excuses éclatées au sol pour lâcher tes collègues et filer à la flash raclette.</p>
+    </div>
+    <div class="tix" aria-label="Rendez-vous">
+      <b class="t13">13 h</b>
+      <span>3 rue des Martyrs, Paris 9</span>
+      <span id="cd">Sandwich raclette</span>
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=3+rue+des+Martyrs+75009+Paris" target="_blank" rel="noopener">Itinéraire</a>
+    </div>
+  </div>
+  <div class="drip" aria-hidden="true"></div>
+</header>
+
+<main>
+  <section class="stage">
+    <div class="wheel" id="wheel" role="button" tabindex="-1" aria-label="Roue des excuses">
+      <div class="rot" id="rot"><svg id="segs" viewBox="-215 -215 430 430" aria-hidden="true"></svg></div>
+      <svg class="frame" id="frame" viewBox="-215 -215 430 430" aria-hidden="true"></svg>
+    </div>
+    <button class="btn go" id="go">Tourner la roue</button>
+    <div class="tally"><span class="dots" id="dots"></span><span id="count">0 / 12 excuses débloquées</span></div>
+  </section>
+
+  <section class="side">
+    <article class="card" id="res" aria-live="polite">
+      <p class="kick" id="kick">Ton excuse</p>
+      <p class="quote" id="quote">Tourne la roue : douze excuses t’attendent, toutes plus fondantes les unes que les autres.</p>
+      <div class="acts" id="acts" hidden>
+        <button class="btn y" id="copy">Copier l’excuse</button>
+        <a class="btn alt" id="wa" href="https://wa.me/" target="_blank" rel="noopener">Envoyer sur WhatsApp</a>
+      </div>
+      <p class="note" id="note"></p>
+    </article>
+    <aside class="card soft">
+      <div>
+        <h2>Excuse balancée ?</h2>
+        <p>Dis à Antoine de te garder un sandwich.</p>
+      </div>
+      <a class="btn" id="ant" href="https://wa.me/" target="_blank" rel="noopener">Prévenir Antoine</a>
+    </aside>
+  </section>
+</main>
+
+<script>
+{
+const EX=[
+  {k:"Mercure",t:"Mercure rétrograde",m:"Désolée la team, Mercure est rétrograde et mon astrologue m’interdit formellement toute salade aujourd’hui. Seul du fromage fondu peut réaligner mes chakras. Je vous aime, mais j’écoute les astres."},
+  {k:"Avent",t:"Calendrier de l’Avent",m:"On est le 1er décembre et la première case de mon calendrier de l’Avent contenait un ticket « Raclette, 13 h ». On ne discute pas avec l’Avent. Bon appétit à vous, sincèrement."},
+  {k:"Grisaille",t:"Alerte grisaille",m:"Paris vient de passer en vigilance grisaille orange. Protocole officiel : se mettre à l’abri dans un sandwich raclette. Je ne fais qu’appliquer les consignes de sécurité."},
+  {k:"Monstera",t:"Mon monstera",m:"Mon monstera traverse une crise existentielle et m’a demandé de l’espace. Je vais réfléchir à notre relation devant un sandwich raclette. C’est thérapeutique, ne me jugez pas."},
+  {k:"Mission",t:"Mission secrète",m:"Je ne peux rien vous dire. Mission classée confidentielle, nom de code : Opération Fromage Fondu. Si je ne reviens pas, gardez-moi quand même un café."},
+  {k:"Mamie suisse",t:"Mamie suisse",m:"Ma grand-mère suisse vient de m’appeler en larmes : si je ne mange pas de raclette avant 14 h aujourd’hui, je suis rayée du testament ET du chalet. Vous comprenez que je n’ai pas le choix."},
+  {k:"Wi-Fi",t:"Wi-Fi émotionnel",m:"Mon Wi-Fi émotionnel ne capte plus qu’un seul réseau, « Raclette_5G », et la borne est rue des Martyrs. Je dois m’en rapprocher, sinon je perds la connexion avec moi-même."},
+  {k:"Horoscope",t:"Horoscope",m:"Mon horoscope du jour : « Fuis les déjeuners prévus, une opportunité coulante se présentera à 13 h. » Je ne fais pas les règles, je les subis."},
+  {k:"Ma frange",t:"Ma frange",m:"Mon brushing est beaucoup trop réussi aujourd’hui pour un déj classique. Il mérite un cadre plus prestigieux. La frange a tranché, je m’incline."},
+  {k:"Rupture",t:"Rupture",m:"Ce n’est pas vous, c’est moi. Enfin non, c’est le fromage. Il m’a écrit, il a trouvé les mots, il fond pour moi. Je dois lui laisser une chance."},
+  {k:"Mon chat",t:"Mon chat",m:"Mon chat a marché sur mon clavier et effacé tout mon agenda. Il ne reste qu’un seul rendez-vous : 13 h, raclette. Coïncidence ? Je ne crois pas. Je respecte la volonté du chat."},
+  {k:"SOS fromage",t:"SOS fromage",m:"On vient de me signaler un fromage en détresse dans le 9e. Je suis la seule personne qualifiée pour le secourir. Partez sans moi, je vous raconterai."}
+];
+const N=EX.length,STEP=360/N,R=172,COLS=["#ff4f9a","#ffd23f","#b79cff","#ffb3d1"];
+const $=id=>document.getElementById(id);
+const rad=d=>d*Math.PI/180;
+const pt=(r,d)=>[(r*Math.cos(rad(d))).toFixed(2),(r*Math.sin(rad(d))).toFixed(2)];
+
+$("segs").innerHTML=EX.map((e,i)=>{
+  const a0=-90+i*STEP,a1=a0+STEP,c=a0+STEP/2,[x0,y0]=pt(R,a0),[x1,y1]=pt(R,a1);
+  return `<path d="M0 0L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}Z" fill="${COLS[i%4]}" stroke="#2a0a2b" stroke-width="2"/>`+
+    `<text transform="rotate(${c})" x="158" y="1" text-anchor="end" dominant-baseline="middle">${e.k}</text>`;
+}).join("");
+
+const star=(x,y,s,f)=>`<path transform="translate(${x} ${y})" d="M0 ${-s}Q0 0 ${s} 0Q0 0 0 ${s}Q0 0 ${-s} 0Q0 0 0 ${-s}Z" fill="${f}" stroke="#2a0a2b" stroke-width="2" stroke-linejoin="round"/>`;
+const bulbs=Array.from({length:24},(_,i)=>{const[x,y]=pt(186,-90+i*15+7.5);return `<circle class="b${i%2?" o":""}" cx="${x}" cy="${y}" r="5.5"/>`}).join("");
+$("frame").innerHTML=
+  `<circle r="186" fill="none" stroke="#2a0a2b" stroke-width="27"/>`+
+  `<circle r="200" fill="none" stroke="#ff8fc0" stroke-width="2.5"/>`+bulbs+
+  star(-190,-184,20,"#fff")+star(192,-196,12,"#ffd23f")+star(196,182,17,"#fff")+star(-186,196,11,"#ffd23f")+
+  `<circle r="44" fill="#2a0a2b" stroke="#fff" stroke-width="4"/>`+
+  `<text y="3" text-anchor="middle" dominant-baseline="middle" style="font:26px Shrikhand,Georgia,serif;fill:#ffd23f">13 h</text>`+
+  `<path d="M-22 -213L22 -213Q26 -213 23 -208L3 -164Q0 -159 -3 -164L-23 -208Q-26 -213 -22 -213Z" fill="#fff" stroke="#2a0a2b" stroke-width="4" stroke-linejoin="round"/>`+
+  `<circle cy="-200" r="5" fill="#ff3d8b"/>`;
+
+const dots=$("dots");
+dots.innerHTML=EX.map(()=>"<i></i>").join("");
+const seen=new Set();
+let rot=0,busy=false,cur=-1;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const DUR=reduce?300:5200;
+
+const ANT="Mission accomplie : collègues abandonnés sans remords. Garde-moi un sandwich raclette, j’arrive à 13 h !";
+$("ant").href="https://wa.me/?text="+encodeURIComponent(ANT);
+
+function spin(){
+  if(busy)return;
+  busy=true;$("go").disabled=true;$("note").textContent="";
+  let pool=EX.map((_,i)=>i).filter(i=>!seen.has(i));
+  if(!pool.length)pool=EX.map((_,i)=>i).filter(i=>i!==cur);
+  const i=pool[Math.floor(Math.random()*pool.length)];
+  const c=i*STEP+STEP/2,now=((rot%360)+360)%360;
+  const delta=((360-c-now)%360+360)%360;
+  const jitter=(Math.random()*2-1)*(STEP/2-4);
+  rot+=(reduce?0:360*6)+delta+jitter;
+  const el=$("rot");
+  el.style.transition=`transform ${DUR}ms cubic-bezier(.12,.62,.08,1)`;
+  el.style.transform=`rotate(${rot}deg)`;
+  $("wheel").classList.add("on");
+  setTimeout(()=>land(i),DUR+60);
+}
+
+function land(i){
+  busy=false;cur=i;seen.add(i);
+  $("wheel").classList.remove("on");
+  const go=$("go");go.disabled=false;go.textContent="Une autre excuse";
+  const e=EX[i];
+  $("kick").textContent="Excuse tirée : "+e.t;
+  $("quote").textContent=e.m;
+  $("wa").href="https://wa.me/?text="+encodeURIComponent(e.m);
+  $("acts").hidden=false;
+  [...dots.children].forEach((d,j)=>d.classList.toggle("on",seen.has(j)));
+  $("count").textContent=`${seen.size} / ${N} excuses débloquées`;
+  const r=$("res").getBoundingClientRect();
+  if(r.top>innerHeight-120)$("res").scrollIntoView({behavior:reduce?"auto":"smooth",block:"nearest"});
+}
+
+$("go").addEventListener("click",spin);
+$("wheel").addEventListener("click",spin);
+
+$("copy").addEventListener("click",async()=>{
+  const txt=$("quote").textContent,b=$("copy");
+  try{
+    await navigator.clipboard.writeText(txt);
+    b.textContent="Copiée !";$("note").textContent="Colle-la dans le groupe de tes collègues, puis file.";
+    setTimeout(()=>{b.textContent="Copier l’excuse"},1800);
+  }catch(err){
+    const s=getSelection(),rg=document.createRange();
+    rg.selectNodeContents($("quote"));s.removeAllRanges();s.addRange(rg);
+    $("note").textContent="Le texte est sélectionné : copie-le à la main.";
+  }
+});
+
+function tick(){
+  const p={};
+  new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);
+  const sameDay=+p.year===2026&&+p.month===12&&+p.day===1;
+  const left=13*60-(+p.hour*60+ +p.minute);
+  let t;
+  if(!sameDay||left<-75)t="Flash raclette terminée";
+  else if(left<=0)t="C’est maintenant : cours !";
+  else if(left<60)t=`Départ dans ${left} min`;
+  else t=`Départ dans ${Math.floor(left/60)} h ${String(left%60).padStart(2,"0")}`;
+  $("cd").textContent=t;
+}
+tick();
+const clock=setInterval(tick,20000);
+}
+</script>
+</body>
+</html>
