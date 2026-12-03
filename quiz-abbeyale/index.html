@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz de l'Abbeyale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, a quiz to play on a phone
+   IDEA the château's own façade: pale stone wall, red brick chains, slate roof, gold willows
+   PICTURE the real photo of the château across the top, then the question card itself
+   COLOUR stone ground, brick red band, slate ink and buttons, willow gold progress, meadow green for right answers
+   TYPE Fraunces 600 for titles + Inter for text
+   LAYOUT one screen: photo 30%, brick title band, progress, question, four answers, sticky next button */
+:root{color-scheme:light dark;--bg:light-dark(#f4eee4,#161d24);--ink:light-dark(#22303c,#ece6dc);--soft:light-dark(#66717a,#a9b3bb);--slate:light-dark(#2f3b48,#3a4757);--brick:#b03f2b;--brickdk:#8e2f20;--stone:light-dark(#efe6d8,#d9cfbf);--gold:#c9b458;--line:light-dark(#ddd2c1,#33414e);--card:light-dark(#fffdf9,#1e2730);--ok:light-dark(#3f7a2e,#7cc25f);--okbg:light-dark(#e8f1e0,#1f321b);--ko:light-dark(#a8361f,#ff9a85);--kobg:light-dark(#f8e3dc,#3b211b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:540px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.top{position:relative;color:#fff}
+.photo{position:relative;height:clamp(190px,30vh,270px);background:#4b5a3c;overflow:hidden}
+.photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:42% 48%}
+.photo::after{content:"";position:absolute;inset:auto 0 0 0;height:40%;background:linear-gradient(transparent,rgba(20,26,32,.55))}
+.credit{position:absolute;right:10px;bottom:8px;z-index:1;font-size:11px;line-height:1.2;color:#f4eee4;text-decoration:none;opacity:.9}
+.credit:hover{text-decoration:underline}
+.title{background:var(--brick);padding:14px max(18px,env(safe-area-inset-right,0px)) 14px max(18px,env(safe-area-inset-left,0px))}
+.title h1{font-size:clamp(24px,7vw,30px)}
+.title p{margin:4px 0 0;font-size:14px;color:#f6dcd4}
+.chain{height:10px;background:repeating-linear-gradient(90deg,var(--brickdk) 0 18px,var(--stone) 18px 36px)}
+.roof{height:6px;background:var(--slate)}
+@supports (padding:env(safe-area-inset-top)){.photo{padding-top:env(safe-area-inset-top,0px)}}
+</style>
+<div class="app" id="app">
+<header class="top">
+<div class="photo">
+<img src="chateau.jpg" alt="Le château de Benneral, façade de brique rouge et de pierre sous un toit d'ardoise, entre les saules, des chevaux dans le pré" width="1100" height="731">
+<a class="credit" href="https://commons.wikimedia.org/wiki/File:La-Chapelle-Yvon.jpg">Photo Nadine Toudic · CC BY-SA 4.0</a>
+</div>
+<div class="roof"></div>
+<div class="title">
+<h1>L'Abbeyale en 10 questions</h1>
+<p>Le château de La Chapelle-Yvon et son village</p>
+</div>
+<div class="chain"></div>
+</header>
+
+<style>
+.main{flex:1;display:flex;flex-direction:column;padding:16px max(18px,env(safe-area-inset-right,0px)) 0 max(18px,env(safe-area-inset-left,0px))}
+.meta{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--soft)}
+.meta b{color:var(--ink);font-weight:600}
+.bar{height:8px;border-radius:4px;background:var(--line);margin:8px 0 16px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.q{font-size:clamp(21px,5.6vw,25px);margin-bottom:16px}
+.opts{display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.opt{width:100%;min-height:54px;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-left:5px solid var(--brick);border-radius:12px;background:var(--card);cursor:pointer;font-size:16px;line-height:1.3}
+.opt:hover:not(:disabled){border-color:var(--soft)}
+.opt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.opt .k{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--stone);color:#22303c;border:1.5px solid var(--line)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.ok .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.ko{border-color:var(--ko);background:var(--kobg)}
+.opt.ko .k{background:var(--ko);border-color:var(--ko);color:#fff}
+.opt.dim{opacity:.55}
+.opt.ok,.opt.ko,.opt.dim{border-left-width:1.5px}
+#fbbox{scroll-margin-bottom:100px}
+.fb{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--card);border-left:4px solid var(--soft);font-size:15px}
+.fb strong{display:block;margin-bottom:2px}
+.fb.good{border-left-color:var(--ok)}.fb.good strong{color:var(--ok)}
+.fb.bad{border-left-color:var(--ko)}.fb.bad strong{color:var(--ko)}
+.foot{position:sticky;bottom:0;margin-top:auto;padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%)}
+.btn{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--slate);color:#fff;font-weight:600;font-size:17px;cursor:pointer}
+.btn:hover:not(:disabled){background:var(--brickdk)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line);margin-top:10px}
+</style>
+<main class="main" id="quiz">
+<div class="meta"><span>Question <b id="num">1</b> sur 10</span><span>Score <b id="score">0</b></span></div>
+<div class="bar"><i id="prog"></i></div>
+<h2 class="q" id="q">Chargement du quiz…</h2>
+<ul class="opts" id="opts"></ul>
+<div id="fbbox"></div>
+<div class="foot"><button class="btn" id="next" disabled>Question suivante</button></div>
+</main>
+
+<style>
+.end{flex:1;display:none;flex-direction:column;padding:20px max(18px,env(safe-area-inset-right,0px)) 0 max(18px,env(safe-area-inset-left,0px))}
+.big{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(64px,20vw,88px);line-height:1;letter-spacing:-.03em;color:var(--brick);white-space:nowrap}
+.big small{font-size:.4em;color:var(--soft)}
+.end h2{font-size:clamp(22px,6vw,26px);margin:8px 0 4px}
+.end p{margin:0;color:var(--soft)}
+.miss{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.miss li{padding:12px 14px;border-radius:12px;background:var(--card);border-left:4px solid var(--ko);font-size:15px}
+.miss b{display:block;margin-bottom:2px}
+.miss span{color:var(--soft)}
+.src{font-size:13px;color:var(--soft);margin-top:16px}
+</style>
+<section class="end" id="end">
+<div class="big" id="final">0<small> / 10</small></div>
+<h2 id="verdict">Bravo</h2>
+<p id="best"></p>
+<ul class="miss" id="miss"></ul>
+<p class="src">Questions tirées du document « L'Abbeyale, le manoir de La Chapelle-Yvon ».</p>
+<div class="foot"><button class="btn" id="again">Rejouer</button></div>
+</section>
+</div>
+
+<script>
+{
+const Q = [
+  {q:"Quel autre nom porte le château aujourd'hui appelé L'Abbeyale ?", a:["Château de Benneral","Château du Besneray","Manoir de Guitry","Château de Bienfaite"], e:"L'Abbeyale est le château de Benneral, que l'on appelle aussi « château de La Chapelle-Yvon »."},
+  {q:"Depuis 2016, La Chapelle-Yvon fait partie de quelle commune nouvelle ?", a:["Valorbiquet","Orbec","Livarot-Pays-d'Auge","Lisieux"], e:"Le 1er janvier 2016, La Chapelle-Yvon et quatre communes voisines ont formé Valorbiquet."},
+  {q:"De quoi est faite la façade du château ?", a:["De brique rouge et de pierre claire","De colombages et de torchis","De silex et de grès","De granit gris"], e:"Brique rouge et pierre claire alternent sur la façade, sous un grand toit d'ardoise."},
+  {q:"En quelle année un fromager de Livarot fait-il bâtir une quasi-copie du château ?", a:["1911","1825","1871","1927"], e:"En 1911, Georges Bisson, fromager à Livarot, commande une réplique du château de La Chapelle-Yvon."},
+  {q:"Comment s'appelle ce « jumeau » construit à Livarot ?", a:["Le manoir de l'Isle","Le manoir de Guitry","Le château d'Orbec","Le château de Benneral"], e:"Le manoir de l'Isle, dit château Bisson, dessiné par l'architecte Eugène Adeline. La ville de Livarot l'a racheté en 1985."},
+  {q:"Quelle rivière coule au pied du village ?", a:["L'Orbiquet","La Touques","La Dives","L'Orne"], e:"L'Orbiquet serpente dans la vallée et a fait tourner les moulins et les filatures du village."},
+  {q:"Au château voisin du Besneray, quel élément est inscrit aux Monuments historiques ?", a:["Son colombier","Sa chapelle","Son pressoir","Sa grille d'entrée"], e:"Le colombier du XVIIe siècle est inscrit depuis le 19 janvier 1927."},
+  {q:"Au XIXe siècle, quelle activité faisait vivre le village ?", a:["Les filatures de laine","Les mines de charbon","Les chantiers navals","Les verreries"], e:"On y comptait quatre filatures de laine, trois moulins à foulon et une filature de coton, soit 120 à 150 ouvriers."},
+  {q:"En quelle roche est bâtie la tour de l'église Notre-Dame ?", a:["En poudingue","En marbre","En ardoise","En pierre de Caen"], e:"Le poudingue est une roche de galets cimentés, typique des XIe et XIIe siècles, qu'on ne peut ni sculpter ni mouler."},
+  {q:"Peut-on visiter l'Abbeyale ?", a:["Non, c'est une propriété privée","Oui, tous les week-ends","Oui, il abrite un musée du fromage","Oui, sur réservation à la mairie"], e:"C'est une maison privée : on l'admire depuis la route. Le musée du fromage, c'était au manoir de l'Isle, à Livarot."}
+];
+const KEY = "abbeyale-quiz-best";
+const $ = id => document.getElementById(id);
+const L = ["A","B","C","D"];
+let st;
+
+const shuffle = arr => { const r = arr.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+
+function fresh() {
+  return { order: shuffle(Q.map((_, i) => i)), opts: Q.map(x => shuffle(x.a.map((_, i) => i))), i: 0, score: 0, picked: null, missed: [] };
+}
+
+function render() {
+  const n = st.order.length;
+  if (st.i >= n) return finish();
+  $("quiz").style.display = "flex";
+  $("end").style.display = "none";
+  const item = Q[st.order[st.i]];
+  const opts = st.opts[st.order[st.i]];
+  $("num").textContent = st.i + 1;
+  $("score").textContent = st.score;
+  $("prog").style.width = (st.i / n * 100) + "%";
+  $("q").textContent = item.q;
+  $("opts").innerHTML = opts.map((o, k) => `<li><button class="opt" id="opt-${k}" data-o="${o}"><span class="k">${L[k]}</span><span>${esc(item.a[o])}</span></button></li>`).join("");
+  $("fbbox").innerHTML = "";
+  $("next").disabled = true;
+  $("next").textContent = st.i === n - 1 ? "Voir mon score" : "Question suivante";
+  if (st.picked !== null) reveal(st.picked, false);
+}
+
+function reveal(o, count) {
+  const item = Q[st.order[st.i]];
+  const good = o === 0;
+  if (count) {
+    st.picked = o;
+    if (good) st.score++; else st.missed.push(st.order[st.i]);
+    $("score").textContent = st.score;
+  }
+  for (const b of document.querySelectorAll(".opt")) {
+    const v = Number(b.dataset.o);
+    b.disabled = true;
+    if (v === 0) { b.classList.add("ok"); b.querySelector(".k").textContent = "✓"; }
+    else if (v === o) { b.classList.add("ko"); b.querySelector(".k").textContent = "✗"; }
+    else b.classList.add("dim");
+  }
+  $("fbbox").innerHTML = `<div class="fb ${good ? "good" : "bad"}"><strong>${good ? "Bonne réponse" : "Pas tout à fait"}</strong>${esc(item.e)}</div>`;
+  $("next").disabled = false;
+  $("next").focus({preventScroll: true});
+  $("fbbox").scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+
+function finish() {
+  const n = Q.length, s = st.score;
+  $("quiz").style.display = "none";
+  $("end").style.display = "flex";
+  $("final").innerHTML = `${s}<small> / ${n}</small>`;
+  $("verdict").textContent = s === n ? "Sans faute : vous pourriez guider la visite" : s >= 7 ? "Très bien, vous connaissez le château" : s >= 4 ? "Pas mal, encore un petit tour au village" : "Relisez le document et retentez votre chance";
+  let best = s;
+  try { best = Math.max(s, Number(localStorage.getItem(KEY)) || 0); localStorage.setItem(KEY, String(best)); } catch (e) {}
+  $("best").textContent = `Meilleur score sur cet appareil : ${best} / ${n}`;
+  $("miss").innerHTML = st.missed.map(k => `<li><b>${esc(Q[k].q)}</b><span>Réponse : ${esc(Q[k].a[0])}</span></li>`).join("");
+  window.scrollTo(0, 0);
+}
+
+$("opts").addEventListener("click", ev => {
+  const b = ev.target.closest(".opt");
+  if (!b || b.disabled || st.picked !== null) return;
+  reveal(Number(b.dataset.o), true);
+});
+$("next").addEventListener("click", () => { st.i++; st.picked = null; render(); window.scrollTo(0, 0); });
+$("again").addEventListener("click", () => { st = fresh(); render(); window.scrollTo(0, 0); });
+document.addEventListener("keydown", ev => {
+  if ($("quiz").style.display === "none") return;
+  const k = "1234abcd".indexOf(ev.key.toLowerCase());
+  if (k >= 0 && st.picked === null) { const b = $("opt-" + (k % 4)); if (b) b.click(); }
+  else if (ev.key === "Enter" && !$("next").disabled && document.activeElement !== $("next")) $("next").click();
+});
+
+window.claude?.hot?.snapshot?.(() => st);
+const start = d => { st = d && Array.isArray(d.order) ? d : fresh(); render(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
