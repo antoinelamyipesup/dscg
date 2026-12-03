@@ -47,7 +47,7 @@ button{font:inherit;color:inherit}
 </div>
 <div class="roof"></div>
 <div class="title">
-<h1>L'Abbeyale en 10 questions</h1>
+<h1>L'Abbeyale en 20 questions</h1>
 <p>Le château de La Chapelle-Yvon et son village</p>
 </div>
 <div class="chain"></div>
@@ -85,7 +85,7 @@ button{font:inherit;color:inherit}
 .btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line);margin-top:10px}
 </style>
 <main class="main" id="quiz">
-<div class="meta"><span>Question <b id="num">1</b> sur 10</span><span>Score <b id="score">0</b></span></div>
+<div class="meta"><span>Question <b id="num">1</b> sur <span id="total">20</span></span><span>Score <b id="score">0</b></span></div>
 <div class="bar"><i id="prog"></i></div>
 <h2 class="q" id="q">Chargement du quiz…</h2>
 <ul class="opts" id="opts"></ul>
@@ -106,7 +106,7 @@ button{font:inherit;color:inherit}
 .src{font-size:13px;color:var(--soft);margin-top:16px}
 </style>
 <section class="end" id="end">
-<div class="big" id="final">0<small> / 10</small></div>
+<div class="big" id="final">0<small> / 20</small></div>
 <h2 id="verdict">Bravo</h2>
 <p id="best"></p>
 <ul class="miss" id="miss"></ul>
@@ -119,15 +119,25 @@ button{font:inherit;color:inherit}
 {
 const Q = [
   {q:"Quel autre nom porte le château aujourd'hui appelé L'Abbeyale ?", a:["Château de Benneral","Château du Besneray","Manoir de Guitry","Château de Bienfaite"], e:"L'Abbeyale est le château de Benneral, que l'on appelle aussi « château de La Chapelle-Yvon »."},
-  {q:"Depuis 2016, La Chapelle-Yvon fait partie de quelle commune nouvelle ?", a:["Valorbiquet","Orbec","Livarot-Pays-d'Auge","Lisieux"], e:"Le 1er janvier 2016, La Chapelle-Yvon et quatre communes voisines ont formé Valorbiquet."},
+  {q:"Depuis 2016, La Chapelle-Yvon fait partie de quelle commune nouvelle ?", a:["Valorbiquet","Orbec","Livarot-Pays-d'Auge","Lisieux"], e:"Depuis le 1er janvier 2016, La Chapelle-Yvon est une commune déléguée de Valorbiquet."},
   {q:"De quoi est faite la façade du château ?", a:["De brique rouge et de pierre claire","De colombages et de torchis","De silex et de grès","De granit gris"], e:"Brique rouge et pierre claire alternent sur la façade, sous un grand toit d'ardoise."},
   {q:"En quelle année un fromager de Livarot fait-il bâtir une quasi-copie du château ?", a:["1911","1825","1871","1927"], e:"En 1911, Georges Bisson, fromager à Livarot, commande une réplique du château de La Chapelle-Yvon."},
-  {q:"Comment s'appelle ce « jumeau » construit à Livarot ?", a:["Le manoir de l'Isle","Le manoir de Guitry","Le château d'Orbec","Le château de Benneral"], e:"Le manoir de l'Isle, dit château Bisson, dessiné par l'architecte Eugène Adeline. La ville de Livarot l'a racheté en 1985."},
+  {q:"Comment s'appelle ce « jumeau » construit à Livarot ?", a:["Le manoir de l'Isle","Le manoir de Guitry","Le château d'Orbec","Le château de Benneral"], e:"Le manoir de l'Isle, dit château Bisson. La ville de Livarot l'a racheté en 1985."},
   {q:"Quelle rivière coule au pied du village ?", a:["L'Orbiquet","La Touques","La Dives","L'Orne"], e:"L'Orbiquet serpente dans la vallée et a fait tourner les moulins et les filatures du village."},
   {q:"Au château voisin du Besneray, quel élément est inscrit aux Monuments historiques ?", a:["Son colombier","Sa chapelle","Son pressoir","Sa grille d'entrée"], e:"Le colombier du XVIIe siècle est inscrit depuis le 19 janvier 1927."},
   {q:"Au XIXe siècle, quelle activité faisait vivre le village ?", a:["Les filatures de laine","Les mines de charbon","Les chantiers navals","Les verreries"], e:"On y comptait quatre filatures de laine, trois moulins à foulon et une filature de coton, soit 120 à 150 ouvriers."},
   {q:"En quelle roche est bâtie la tour de l'église Notre-Dame ?", a:["En poudingue","En marbre","En ardoise","En pierre de Caen"], e:"Le poudingue est une roche de galets cimentés, typique des XIe et XIIe siècles, qu'on ne peut ni sculpter ni mouler."},
-  {q:"Peut-on visiter l'Abbeyale ?", a:["Non, c'est une propriété privée","Oui, tous les week-ends","Oui, il abrite un musée du fromage","Oui, sur réservation à la mairie"], e:"C'est une maison privée : on l'admire depuis la route. Le musée du fromage, c'était au manoir de l'Isle, à Livarot."}
+  {q:"Peut-on visiter l'Abbeyale ?", a:["Non, c'est une propriété privée","Oui, tous les week-ends","Oui, il abrite un musée du cidre","Oui, sur réservation à la mairie"], e:"C'est une maison privée : on l'admire depuis la route et les prés voisins."},
+  {q:"Quel saint est honoré par une châsse de reliques dans l'église Notre-Dame ?", a:["Saint Blaise","Saint Yves","Sainte Thérèse","Saint Martin"], e:"Une châsse du XIXe siècle, en fer doré et en verre, contient des reliques de saint Blaise."},
+  {q:"Combien de communes ont fusionné pour former Valorbiquet ?", a:["Cinq","Trois","Huit","Douze"], e:"La Chapelle-Yvon, Saint-Cyr-du-Ronceray, Saint-Julien-de-Mailloc, Saint-Pierre-de-Mailloc et Tordouet."},
+  {q:"Où vivaient les seigneurs de La Chapelle-Yvon, les Chaumont, barons d'Orbec ?", a:["Au château de Bienfaite, hors du village","Au château de Benneral","Au manoir de Guitry","Au château du Besneray"], e:"Seigneurs et patrons de la paroisse, ils résidaient au château de Bienfaite, en dehors de la commune."},
+  {q:"Qu'est devenue l'église du Besneray quand la paroisse a été rattachée au village en 1825 ?", a:["Elle a été démolie","Elle est devenue la mairie","Elle a été changée en grange","Elle est toujours debout"], e:"L'église a été démolie et son mobilier transporté dans celle de La Chapelle-Yvon."},
+  {q:"Quel fromage la fromagerie Lanquetot a-t-elle fabriqué au village ?", a:["Le camembert","Le livarot","Le pont-l'évêque","Le neufchâtel"], e:"La fromagerie Lanquetot y a fabriqué du camembert. Une seconde laiterie tournait au domaine de la Foulonnerie."},
+  {q:"Quel architecte a dessiné le manoir de l'Isle, le jumeau de Livarot ?", a:["Eugène Adeline","Viollet-le-Duc","Auguste Perret","Gustave Eiffel"], e:"Georges Bisson confie le projet à Eugène Adeline en 1911 : un style néo-Renaissance en pierre de Caen et brique."},
+  {q:"Quel musée a occupé le sous-sol du manoir de l'Isle de 1990 à 2003 ?", a:["Un musée du fromage","Un musée du cidre","Un musée de la dentelle","Un musée du chemin de fer"], e:"Logique pour la maison d'un fromager. Un musée du même genre a ouvert ensuite, en 2005, à la fromagerie Graindorge."},
+  {q:"Quel motif décore les dépendances de 1912 du manoir de l'Isle ?", a:["Un damier rouge et blanc","Des colombages bleus","Des mosaïques dorées","Des fresques peintes"], e:"Écuries, pressoir et alambics portent le damier de brique rouge et blanche typique du pays d'Auge."},
+  {q:"En quelle année le château a-t-il été filmé par drone pour YouTube ?", a:["2018","2008","2014","2022"], e:"Un survol de 3 min 47 mis en ligne le 5 septembre 2018 par DRONE AT WORK."},
+  {q:"À quelle distance de Lisieux se trouve La Chapelle-Yvon ?", a:["Environ 12 km","Environ 2 km","Environ 45 km","Environ 80 km"], e:"Le village est à une douzaine de kilomètres de Lisieux, tout près d'Orbec, au cœur du pays d'Auge."}
 ];
 const KEY = "abbeyale-quiz-best";
 const $ = id => document.getElementById(id);
@@ -149,6 +159,7 @@ function render() {
   const item = Q[st.order[st.i]];
   const opts = st.opts[st.order[st.i]];
   $("num").textContent = st.i + 1;
+  $("total").textContent = n;
   $("score").textContent = st.score;
   $("prog").style.width = (st.i / n * 100) + "%";
   $("q").textContent = item.q;
@@ -185,7 +196,7 @@ function finish() {
   $("quiz").style.display = "none";
   $("end").style.display = "flex";
   $("final").innerHTML = `${s}<small> / ${n}</small>`;
-  $("verdict").textContent = s === n ? "Sans faute : vous pourriez guider la visite" : s >= 7 ? "Très bien, vous connaissez le château" : s >= 4 ? "Pas mal, encore un petit tour au village" : "Relisez le document et retentez votre chance";
+  $("verdict").textContent = s === n ? "Sans faute : vous pourriez guider la visite" : s >= n * 0.7 ? "Très bien, vous connaissez le château" : s >= n * 0.4 ? "Pas mal, encore un petit tour au village" : "Relisez le document et retentez votre chance";
   let best = s;
   try { best = Math.max(s, Number(localStorage.getItem(KEY)) || 0); localStorage.setItem(KEY, String(best)); } catch (e) {}
   $("best").textContent = `Meilleur score sur cet appareil : ${best} / ${n}`;
