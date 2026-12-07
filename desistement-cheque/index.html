@@ -63,6 +63,12 @@ form{display:grid;gap:16px}
 .sig{margin:4px 0 0;font-size:14px;color:#b8d2ea;border-top:1px solid rgba(255,255,255,.18);padding-top:14px}
 fieldset{border:0;margin:0;padding:0}
 legend{font-weight:600;font-size:15px;margin-bottom:6px;padding:0}
+legend small{font-weight:400;color:#b8d2ea}
+.grp{display:grid;gap:10px;padding:14px;border:1px solid rgba(255,255,255,.2);border-radius:12px}
+.grp legend{padding:0 6px;margin-left:-6px}
+.grp .f label{font-weight:400;font-size:14px;color:#dcebf7;margin-bottom:4px}
+.cpv{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+@media(max-width:380px){.cpv{grid-template-columns:minmax(0,1fr)}}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:rgba(255,255,255,.12);border-radius:10px;padding:4px;gap:4px}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg label{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:4px 6px;border-radius:7px;font-weight:700;font-size:15px;line-height:1.15;color:#dcebf7;cursor:pointer;transition:background .15s,color .15s}
@@ -89,7 +95,15 @@ legend{font-weight:600;font-size:15px;margin-bottom:6px;padding:0}
         <div class="f"><label for="montant">Montant (€)</label><input id="montant" inputmode="decimal" autocomplete="off"></div>
         <div class="f"><label for="demission">Date d’émission</label><input id="demission" type="date"></div>
       </div>
-      <div class="f"><label for="emetteur">Émetteur du chèque <small>(facultatif)</small></label><input id="emetteur" autocomplete="off"></div>
+      <fieldset class="grp">
+        <legend>Émetteur du chèque <small>(facultatif)</small></legend>
+        <div class="f"><label for="emetteur">Nom</label><input id="emetteur" autocomplete="off"></div>
+        <div class="f"><label for="adresse">Adresse</label><input id="adresse" autocomplete="off"></div>
+        <div class="row cpv">
+          <div class="f"><label for="cp">Code postal</label><input id="cp" inputmode="numeric" maxlength="10" autocomplete="off"></div>
+          <div class="f"><label for="ville">Ville</label><input id="ville" autocomplete="off"></div>
+        </div>
+      </fieldset>
       <div class="f"><label for="dlettre">Date de la lettre</label><input id="dlettre" type="date"></div>
       <button class="go" id="go" type="submit">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
@@ -184,18 +198,22 @@ function letter(v){
   const val = (s, b) => s ? {t:s, b} : {t:'……………', b, ph:true};
   const lg = LOGOS[v.ent.logo];
   ops.push({k:'i', src:lg.src, x:L, y:16, w:16.6*lg.r, h:16.6});
-  if (v.emetteur) para(ops, [{t:v.emetteur}], X2, 58, 70, {});
-  ops.push({k:'t', x:X2, y:72, t:'Paris, le ' + (v.dlettre ? longDate(v.dlettre) : '……………'), c:'#000000', pt});
-  ops.push({k:'t', x:L, y:90, t:'Objet', b:true, c:'#000000', pt});
-  ops.push({k:'l', x1:L, y1:91, x2:L + tw('Objet', true, pt), y2:91, c:'#000000', lw:.3});
-  ops.push({k:'t', x:L + tw('Objet', true, pt), y:90, t:NB + ': lettre de désistement sur un chèque bancaire ou postal.', c:'#000000', pt});
-  ops.push({k:'t', x:L + 10, y:104, t:'Madame, Monsieur,', c:'#000000', pt});
+  /* Bloc destinataire : nom, adresse, code postal et ville (ville en capitales, usage postal) */
+  let ry = 58;
+  for (const l of [v.emetteur, v.adresse, [v.cp, v.ville.toUpperCase()].filter(Boolean).join(' ')].filter(Boolean))
+    ry = para(ops, [{t:l}], X2, ry, 72, {});
+  const dy = Math.max(72, ry + 8) - 72;
+  ops.push({k:'t', x:X2, y:72 + dy, t:'Paris, le ' + (v.dlettre ? longDate(v.dlettre) : '……………'), c:'#000000', pt});
+  ops.push({k:'t', x:L, y:90 + dy, t:'Objet', b:true, c:'#000000', pt});
+  ops.push({k:'l', x1:L, y1:91 + dy, x2:L + tw('Objet', true, pt), y2:91 + dy, c:'#000000', lw:.3});
+  ops.push({k:'t', x:L + tw('Objet', true, pt), y:90 + dy, t:NB + ': lettre de désistement sur un chèque bancaire ou postal.', c:'#000000', pt});
+  ops.push({k:'t', x:L + 10, y:104 + dy, t:'Madame, Monsieur,', c:'#000000', pt});
   const bq = v.banque ? {t:v.banque} : val('');
   let y = para(ops, [
     {t:'La société ' + v.ent.nom + ', représentée par Mme Pauline YBERT, comptable, porteur ou bénéficiaire du chèque n°'}, val(v.num, true),
     {t:' de '}, val(v.montant, true), {t:' émis'}, ...(v.emetteur ? [{t:' par '}, {t:v.emetteur, b:true}] : []),
     {t:' le '}, val(v.demission ? shortDate(v.demission) : ''), {t:' sur la banque '}, bq, {t:NB + ':'}
-  ], L, 116, W, {ind:10, just:true});
+  ], L, 116 + dy, W, {ind:10, just:true});
   y += 3;
   const items = [
     [{t:'déclare se désister purement et simplement de tous ses droits sur la provision de ce chèque constituée par le tireur entre les mains de la banque '}, bq, {t:NB + ';'}],
@@ -242,12 +260,13 @@ function build(ops){
 }
 
 const F = {num:'le numéro du chèque', banque:'la banque', montant:'le montant', demission:'la date d’émission', dlettre:'la date de la lettre'};
+const clean = id => $(id).value.trim().replace(/\s+/g,' ');
 function values(){
   const e = document.querySelector('input[name=ent]:checked');
   return {
     ent: ENT[e ? e.value : 'ipesup'],
     num: $('num').value.trim(), banque: $('banque').value.trim(), montant: amount($('montant').value),
-    demission: $('demission').value, emetteur: $('emetteur').value.trim().replace(/\s+/g,' '), dlettre: $('dlettre').value
+    demission: $('demission').value, emetteur: clean('emetteur'), adresse: clean('adresse'), cp: clean('cp'), ville: clean('ville'), dlettre: $('dlettre').value
   };
 }
 const status = t => { $('status').textContent = t; };
@@ -284,7 +303,7 @@ $('form').addEventListener('submit', async e => {
   catch (err){ status(err && err.code === 'declined' ? 'Téléchargement annulé.' : 'Le téléchargement a échoué, réessayez.'); }
 });
 $('clear').addEventListener('click', () => {
-  for (const k of ['num','banque','montant','demission','emetteur']){ $(k).value = ''; $(k).removeAttribute('aria-invalid'); }
+  for (const k of ['num','banque','montant','demission','emetteur','adresse','cp','ville']){ $(k).value = ''; $(k).removeAttribute('aria-invalid'); }
   $('dlettre').value = iso(new Date()); status(''); refresh(); $('num').focus();
 });
 
