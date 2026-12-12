@@ -21,10 +21,11 @@ header{background:var(--pitch);color:#fff;position:sticky;top:0;z-index:5}
 header .wrap{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap}
 .brand{font-size:30px;letter-spacing:.5px;margin-right:auto;color:#fff;text-decoration:none}
 .brand b{color:var(--hl)}
-nav{display:flex;gap:6px;flex-wrap:wrap}
+nav{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}nav::-webkit-scrollbar{display:none}nav a{flex:none}
+.tblw{overflow-x:auto;margin-top:14px;border:1px solid var(--line);border-radius:14px}.tbl{width:100%;border-collapse:collapse;font-size:15px}.tbl th,.tbl td{padding:9px 8px;text-align:center;border-bottom:1px solid var(--line)}.tbl th{background:var(--pitch);color:#fff;font-weight:600}.tbl .tl{text-align:left}.tbl tr[data-club]{cursor:pointer}.tbl tbody tr:hover{background:var(--pitch2)}.tbl tbody tr:last-child td{border-bottom:0}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
 nav a{color:#fff;text-decoration:none;font-weight:600;padding:10px 14px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
 nav a.on{background:#fff;color:var(--pitch)}
-@media (max-width:430px){nav{gap:2px}nav a{padding:10px 9px;font-size:15px}}
+@media (max-width:430px){nav{gap:0}nav a{padding:10px 5px;font-size:13.5px}header .wrap{padding-inline:12px}nav .count{min-width:18px}}
 .count{background:var(--acc);color:#fff;border-radius:99px;font-size:13px;padding:0 7px;line-height:20px}
 .demo{background:var(--hl);color:#2a2100;font-size:14px;text-align:center;padding:6px 12px}
 .hero{background:var(--cups);color:#fff;overflow:hidden;position:relative}
@@ -149,6 +150,7 @@ footer b{color:#fff}
   <a href="#boutique" data-v="boutique">Boutique</a>
   <a href="#joueurs" data-v="joueurs">Joueurs</a>
   <a href="#resumes" data-v="resumes">Résumés</a>
+  <a href="#classements" data-v="classements">Classement</a>
   <a href="#panier" data-v="panier">Panier <span class="count" id="count">0</span></a>
  </nav>
 </div></header>
@@ -200,6 +202,15 @@ footer b{color:#fff}
    <p class="note">Ligue 1+ est payant (à partir de 11,99 € par mois). Les vidéos s'ouvrent sur le site officiel : Foot Max + n'héberge aucune vidéo de match.</p>
   </div>
   <div class="more"><h3>Les 18 clubs de la saison 2026-27</h3><div class="chips" id="rclubs"></div><p class="note">Touche un club pour voir ses joueurs et leurs stats.</p></div>
+ </section>
+</div>
+
+<div id="v-classements" hidden>
+ <div class="pband"><div class="wrap"><h2>Classements</h2><p>Ligue 1 et Ligue 2, saison 2026-27</p></div></div>
+ <section class="wrap">
+  <div class="chips" id="ligs"></div>
+  <div class="tblw"><table class="tbl" id="tbl"></table></div>
+  <p class="note" id="tblsrc"></p>
  </section>
 </div>
 
@@ -445,14 +456,29 @@ $("#poss").addEventListener("click",e=>{const b=e.target.closest("[data-pos]");i
 $("#plist").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){sel=+b.dataset.i;renderPlayers();const y=$("#fiche").getBoundingClientRect().top+scrollY-$("header").offsetHeight-8;scrollTo({top:y,behavior:"smooth"})}});
 
 function route(){
- const h=location.hash.slice(1),v=["joueurs","panier","resumes"].includes(h)?h:"boutique";
- for(const x of ["boutique","joueurs","panier","resumes"])$("#v-"+x).hidden=x!=v;
+ const h=location.hash.slice(1),v=["joueurs","panier","resumes","classements"].includes(h)?h:"boutique";
+ for(const x of ["boutique","joueurs","panier","resumes","classements"])$("#v-"+x).hidden=x!=v;
  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.v==v));
- if(h=="shop")$("#shop").scrollIntoView();else if(["joueurs","panier","boutique","resumes"].includes(h))scrollTo(0,0);
+ if(h=="shop")$("#shop").scrollIntoView();else if(["joueurs","panier","boutique","resumes","classements"].includes(h))scrollTo(0,0);
 }
 addEventListener("hashchange",route);
 $("#rclubs").innerHTML=CLUBS.filter(c=>c[4]).map(c=>`<button class="chip" data-club="${c[0]}">${c[1]}</button>`).join("");
 $("#rclubs").addEventListener("click",e=>{const b=e.target.closest("[data-club]");if(!b)return;team=b.dataset.club;$("#teams").value=team;$("#q").value="";lim=60;sel=null;renderPlayers();location.hash="joueurs"});
+const RANK={
+ L1:{t:"Ligue 1",src:'<a href="https://www.dailymercato.com/ligue-1/classement" target="_blank" rel="noopener">Daily Mercato</a> et <a href="https://www.actu-foot.io/ligue-1/classement" target="_blank" rel="noopener">Actu Foot</a>',d:"pendant la 14e journée, à jour le 12 décembre 2026 au matin (dernier match compté : Auxerre 1-1 Toulouse, vendredi 11 décembre). Toulouse et Auxerre ont donc un match de plus.",
+  rows:[["Paris Saint-Germain",32,13,10,2,1,29,12],["Olympique de Marseille",24,13,8,0,5,27,17],["Paris FC",24,13,7,3,3,21,11],["Olympique Lyonnais",23,13,7,2,4,19,13],["AS Monaco",23,13,6,5,2,19,14],["Lille OSC",22,13,6,4,3,16,11],["Stade Brestois",21,13,6,3,4,23,16],["OGC Nice",20,13,6,2,5,21,17],["Stade Rennais",20,13,6,2,5,28,28],["FC Lorient",19,13,5,4,4,12,11],["Toulouse FC",18,14,4,6,4,20,20],["RC Lens",17,13,5,2,6,23,19],["Le Mans FC",15,13,3,6,4,17,22],["RC Strasbourg",13,13,4,1,8,21,26],["AJ Auxerre",13,14,3,4,7,16,29],["ESTAC Troyes",11,13,3,2,8,12,24],["Angers SCO",8,13,2,2,9,12,30],["Le Havre AC",5,13,1,2,10,12,28]]},
+ L2:{t:"Ligue 2",src:'<a href="https://www.dailymercato.com/ligue-2/classement" target="_blank" rel="noopener">Daily Mercato</a>',d:"pendant la 15e journée, à jour le 12 décembre 2026 (matchs du vendredi 11 décembre compris). Certaines équipes ont donc un match de plus.",
+  rows:[["Saint-Étienne",32,14,10,2,2,26,11],["Nancy",30,15,9,3,3,19,10],["Montpellier",25,14,7,4,3,19,11],["Reims",24,14,6,6,2,25,16],["Dunkerque",24,15,7,3,5,27,23],["Metz",23,14,6,5,3,25,20],["Dijon",22,15,6,4,5,22,20],["Annecy",21,15,6,3,6,23,25],["Pau",20,14,6,2,6,20,19],["Red Star",20,14,6,2,6,18,21],["Boulogne",19,15,4,7,4,18,15],["Nantes",17,15,4,5,6,18,21],["Guingamp",17,15,5,2,8,19,23],["Rodez",16,15,5,1,9,22,28],["Laval",13,15,3,4,8,20,30],["Sochaux",12,14,2,6,6,10,18],["Clermont",12,15,1,9,5,14,23],["Grenoble Foot 38",11,14,3,2,9,14,25]]}};
+let lig="L1";
+function renderRank(){const R=RANK[lig];
+ $("#ligs").innerHTML=Object.keys(RANK).map(k=>`<button class="chip${k==lig?" on":""}" data-lig="${k}">${RANK[k].t}</button>`).join("");
+ $("#tbl").innerHTML=`<thead><tr><th>#</th><th class="tl">Club</th><th>Pts</th><th>J</th><th>G</th><th>N</th><th>P</th><th>Diff</th></tr></thead><tbody>`+R.rows.map((x,i)=>{const c=CLUBS.find(c=>c[1]==x[0]&&c[4]),df=x[6]-x[7];
+  return `<tr${c?` data-club="${c[0]}"`:""}><td>${i+1}</td><td class="tl">${c?`<span class="dot" style="background:${c[2]}"></span>`:""}${esc(x[0])}</td><td><b>${x[1]}</b></td><td>${x[2]}</td><td>${x[3]}</td><td>${x[4]}</td><td>${x[5]}</td><td>${df>0?"+":""}${df}</td></tr>`}).join("")+`</tbody>`;
+ $("#tblsrc").innerHTML=`Vrai classement ${R.t} 2026-27, ${R.d} Sources : ${R.src}.${lig=="L1"?" Touche un club pour voir ses joueurs.":""}`;
+}
+$("#ligs").addEventListener("click",e=>{const b=e.target.closest("[data-lig]");if(b){lig=b.dataset.lig;renderRank()}});
+$("#tbl").addEventListener("click",e=>{const t=e.target.closest("[data-club]");if(!t)return;team=t.dataset.club;$("#teams").value=team;$("#q").value="";lim=60;sel=null;renderPlayers();location.hash="joueurs"});
+renderRank();
 sel=null;renderShop();renderCart();renderPlayers();route();
 }
 </script>
