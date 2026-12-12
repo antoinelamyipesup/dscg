@@ -8,3 +8,7 @@ Application de révision IPESUP pour le DSCG, nouveau programme (session 2027) :
 Le sélecteur UE1 / UE4 de l’en-tête change d’UE ; la progression est enregistrée séparément pour chacune dans le navigateur. Les liens `#ue1` et `#ue4` ouvrent directement l’UE correspondante.
 
 Ouvrir `index.html` dans un navigateur, ou via GitHub Pages.
+
+## Autres pages
+
+- `foot-max/` : **Foot Max +**, maquette d’app foot (boutique de maillots démo, fiches joueurs de Ligue 1). Aucun paiement réel.
