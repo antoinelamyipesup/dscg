@@ -427,7 +427,7 @@ $("#teams").innerHTML=`<option value="Tous">Tous les joueurs (${PL.length})</opt
 $("#teams").addEventListener("change",e=>{team=e.target.value;lim=60;renderPlayers()});
 $("#more").addEventListener("click",()=>{lim+=60;renderPlayers()});
 $("#poss").addEventListener("click",e=>{const b=e.target.closest("[data-pos]");if(b){pos=b.dataset.pos;renderPlayers()}});
-$("#plist").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){sel=+b.dataset.i;renderPlayers();$("#fiche").scrollIntoView({behavior:"smooth",block:"start"})}});
+$("#plist").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){sel=+b.dataset.i;renderPlayers();const y=$("#fiche").getBoundingClientRect().top+scrollY-$("header").offsetHeight-8;scrollTo({top:y,behavior:"smooth"})}});
 
 function route(){
  const h=location.hash.slice(1),v=["joueurs","panier","resumes"].includes(h)?h:"boutique";
