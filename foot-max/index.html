@@ -117,6 +117,8 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;pad
 .bar i u{display:block;height:100%;background:var(--pitch);border-radius:6px}
 .bar i u.top{background:var(--acc)}
 .bar em{font-style:normal;font-weight:600;text-align:right}
+.det{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:16px 0 0;font-size:15px}.det dt{color:var(--soft);font-weight:600}.det dd{margin:0}
+.cmp{margin-top:16px}.cmp .cl{margin-top:10px;font-weight:600}.cmp .cl small{color:var(--soft);font-weight:400}
 .resume{font-size:17px;margin:0 0 12px}
 .vid{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;background:#111;color:#fff;border-radius:14px;padding:14px;margin-top:14px;text-decoration:none}
 .vid .pl3{width:64px;height:64px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center}
@@ -349,6 +351,31 @@ function renderPlayers(){
  $("#more").hidden=more<=0;$("#more").textContent=`Voir plus de joueurs (encore ${more})`;
  renderFiche();
 }
+const fr=(v,d=2)=>v.toFixed(d).replace(".",",");
+function det(p){
+ const gk=p.pos=="Gardien",sq=PL.filter(x=>x.sq==p.sq),l1=CLUBS[p.ci][4]==1;
+ const grp=PL.filter(x=>x.real==2&&x.pos==p.pos&&x.m>0&&(l1?CLUBS[x.ci][4]==1:CLUBS[x.ci][4]!=1)),gl=l1?"de Ligue 1":"des clubs de Ligue des champions (hors Ligue 1)";
+ const mx=Math.max(...sq.map(x=>x.m||0)),rows=[];
+ rows.push(["Âge",`${p.age} ans · ${p.age<=21?"jeune talent":p.age>=31?"joueur expérimenté":"dans la force de l'âge"}`]);
+ const ages=sq.map(x=>x.age).filter(a=>a!=null),young=1+ages.filter(a=>a<p.age).length;
+ const old=1+ages.filter(a=>a>p.age).length;
+ if(ages.length>1)rows.push(["Dans l'équipe",young==1?"le plus jeune de l'effectif":old==1?"le plus âgé de l'effectif":young<=old?`${young}e plus jeune sur ${ages.length} joueurs`:`${old}e plus âgé sur ${ages.length} joueurs`]);
+ rows.push([p.pays.includes("/")?"Nationalités":"Nationalité",esc(p.pays)]);
+ const cp=sq.filter(x=>x!==p&&x.pays.split(" / ")[0]==p.pays.split(" / ")[0]);
+ rows.push(["Compatriotes",cp.length?esc(cp.slice(0,4).map(x=>x.n).join(", "))+(cp.length>4?` et ${cp.length-4} autre${cp.length>5?"s":""}`:""):"aucun dans l'équipe"]);
+ if(p.num)rows.push(["Numéro",esc(p.num)]);
+ if(mx)rows.push(["Temps de jeu",`${p.m} match${p.m>1?"s":""}, le joueur le plus utilisé de l'équipe en a joué ${mx}`]);
+ if(p.m){if(gk)rows.push(["Moyenne",`${fr(p.arr/p.m,1)} arrêt${p.arr/p.m>=2?"s":""} par match`]);
+  else{rows.push(["Moyennes",`${fr(p.b/p.m)} but et ${fr(p.pd/p.m)} passe décisive par match`]);
+   const d=p.b+p.pd;rows.push(["Décisif",d?(p.m/d<=1?`au moins une fois par match en moyenne`:`une fois tous les ${fr(p.m/d,1)} matchs`):"pas encore de but ni de passe décisive"]);
+   const dk=1+sq.filter(x=>!("arr" in x)&&x.b+x.pd>d).length;if(d)rows.push(["Buts + passes",`n°${dk} de l'équipe`]);}}
+ let cmp="";
+ if(p.m&&grp.length>4){const av=k=>grp.reduce((s,x)=>s+x[k]/x.m,0)/grp.length,me=k=>p[k]/p.m;
+  const ks=gk?[["arr","arrêts / match"]]:[["b","buts / match"],["pd","passes / match"]];
+  cmp=`<div class="cmp"><b>Comparé aux ${grp.length} ${p.pos.toLowerCase()}s ${gl}</b>`+ks.map(([k,l])=>{const a=av(k),m=me(k),top=Math.max(a,m)||1,pc=1+grp.filter(x=>x[k]/x.m>m).length;
+   return `<div class="cl">${l} <small>· n°${pc} sur ${grp.length}</small></div><div class="bar"><span>${esc(p.n.split(" ").slice(-1)[0])}</span><i><u class="top" style="width:${m/top*100}%"></u></i><em>${fr(m)}</em></div><div class="bar"><span>Moyenne</span><i><u style="width:${a/top*100}%"></u></i><em>${fr(a)}</em></div>`}).join("")+`</div>`;}
+ return `<dl class="det">${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>${cmp}`;
+}
 function renderFiche(){
  if(sel==null){$("#fiche").innerHTML="";return}
  const p=PL[sel],gk=p.pos=="Gardien";
@@ -357,7 +384,7 @@ function renderFiche(){
  const mates=PL.filter(x=>x.sq==p.sq&&!("arr" in x)),rk=gk?0:1+mates.filter(x=>x.b>p.b).length;
  const sum=p.m?(gk?`Cette saison, il a joué ${p.m} matchs et fait ${p.arr} arrêts.`:`Cette saison, il a joué ${p.m} matchs, marqué ${p.b} but${p.b>1?"s":""} et fait ${p.pd} passe${p.pd>1?"s":""} décisive${p.pd>1?"s":""}.${p.b?` C'est le n°${rk} des buteurs de l'équipe${mates.filter(x=>x.b==p.b).length>1?" (à égalité)":""}.`:""}`):"Il n'a pas encore joué de match cette saison avec l'équipe première, d'après la source.";
  $("#fiche").innerHTML=`<article class="fiche"><div class="ftop"><span class="av" style="background:${p.c}">${esc(p.num||ini(p.n))}</span><div><h3>${esc(p.n)}</h3><p>${p.pos} · ${cn} · ${esc(p.pays)} · ${p.age} ans</p></div><div class="big">${gk?p.arr:p.b}<small>${gk?"arrêts":"buts"} en 2026-27</small></div></div>
- <div class="fbody"><div><span class="tag" style="background:var(--pitch)">Vrai joueur · saison 2026-27</span><p class="resume" style="margin-top:8px">${sum}</p><div class="kpis">${k.map(([v,l])=>`<div class="kpi"><div class="big">${v}</div><span>${l}</span></div>`).join("")}</div>${VID[p.n]?`<a class="vid" href="${VID[p.n][2]}" target="_blank" rel="noopener"><span class="pl3"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span><span><b>Voir la vidéo : ${VID[p.n][0]}</b><small>${VID[p.n][1]} · s'ouvre sur le site de l'UEFA</small></span></a>`:""}</div>
+ <div class="fbody"><div><span class="tag" style="background:var(--pitch)">Vrai joueur · saison 2026-27</span><p class="resume" style="margin-top:8px">${sum}</p><div class="kpis">${k.map(([v,l])=>`<div class="kpi"><div class="big">${v}</div><span>${l}</span></div>`).join("")}</div>${det(p)}${VID[p.n]?`<a class="vid" href="${VID[p.n][2]}" target="_blank" rel="noopener"><span class="pl3"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span><span><b>Voir la vidéo : ${VID[p.n][0]}</b><small>${VID[p.n][1]} · s'ouvre sur le site de l'UEFA</small></span></a>`:""}</div>
  <div><b>${gk?"Gardiens de l'équipe":"Meilleurs buteurs de l'équipe"}</b>${(gk?PL.filter(x=>x.sq==p.sq&&"arr" in x).sort((a,b)=>b.arr-a.arr).slice(0,5).map(x=>[x.n,x.arr]):mates.slice().sort((a,b)=>b.b-a.b||b.pd-a.pd).slice(0,6).map(x=>[x.n,x.b])).map(([a,v],i,arr)=>`<div class="bar"><span>${esc(a.split(" ").slice(-1)[0])}</span><i><u class="${a==p.n?"top":""}" style="width:${arr[0][1]?v/arr[0][1]*100:0}%"></u></i><em>${v}</em></div>`).join("")}
  <p class="note">Source : <a href="${cu}">Foot Mercato</a>, effectif et stats de la saison 2026-27 consultés le 12 décembre 2026. Pas de photo ni de logo officiel.</p></div></div></article>`;return}
  if(p.real){const mx=Math.max(...p.clubs.map(c=>c[1]));
