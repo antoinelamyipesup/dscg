@@ -23,6 +23,7 @@ header .wrap{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:
 .brand b{color:var(--hl)}
 nav{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}nav::-webkit-scrollbar{display:none}nav a{flex:none}
 .sec{margin:8px 0 10px;font-size:26px}.match{display:block;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--card)}.match summary{display:flex;gap:12px;align-items:center;cursor:pointer;list-style:none}.match summary::-webkit-details-marker{display:none}.mt{display:flex;flex-direction:column;gap:2px;min-width:0}.mt small{color:var(--soft);font-size:13px}.mt b{font-size:17px}.mt em{font-style:normal;background:var(--pitch);color:#fff;border-radius:6px;padding:0 7px;margin:0 4px}.res{flex:none;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff}.res.V{background:#1d8a55}.res.N{background:#8a8f8c}.res.D{background:var(--acc)}.sh{background:var(--pitch2);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px}.sh p{margin:6px 0}.lb{display:block;color:var(--soft);font-size:13px;font-weight:600}.cd{display:inline-block;width:9px;height:12px;border-radius:2px;margin-right:4px;vertical-align:-1px}.cd.j{background:#ffd400}.cd.r{background:#e0261b}
+#pron .bar{grid-template-columns:9.5em minmax(0,1fr) 4em}#pron .bar i{background:var(--bg)}
 .tblw{overflow-x:auto;margin-top:14px;border:1px solid var(--line);border-radius:14px}.tbl{width:100%;border-collapse:collapse;font-size:15px}.tbl th,.tbl td{padding:9px 8px;text-align:center;border-bottom:1px solid var(--line)}.tbl th{background:var(--pitch);color:#fff;font-weight:600}.tbl .tl{text-align:left}.tbl tr[data-club]{cursor:pointer}.tbl tbody tr:hover{background:var(--pitch2)}.tbl tbody tr:last-child td{border-bottom:0}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
 nav a{color:#fff;text-decoration:none;font-weight:600;padding:10px 14px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
 nav a.on{background:#fff;color:var(--pitch)}
@@ -212,6 +213,7 @@ footer b{color:#fff}
   <div class="chips" id="ligs"></div>
   <div class="tblw"><table class="tbl" id="tbl"></table></div>
   <p class="note" id="tblsrc"></p>
+  <div class="more" id="pron" hidden></div>
  </section>
 </div>
 
@@ -504,12 +506,15 @@ function renderClub(k){const c=CL(k);if(!c)return;$("#clubT").textContent=c[1];
  <p><button class="add" style="padding:12px 18px;border-radius:12px;font-weight:700" id="clubP">Voir les joueurs de ${c[1]}</button></p>`;
  $("#clubP").onclick=()=>{team=k;$("#teams").value=k;$("#q").value="";lim=60;sel=null;renderPlayers();location.hash="joueurs"};
 }
+const PRON={"L1": ["titre de Ligue 1", "ligue-1", [["PSG", 98.61], ["Monaco", 0.55], ["Marseille", 0.24], ["Lyon", 0.21], ["Paris FC", 0.17], ["Lille", 0.16]]], "C1": ["1re place de la phase de ligue (pas encore la victoire finale)", "uefa-champions-league", [["Real Madrid", 90.22], ["FC Barcelone", 7.86], ["Paris SG", 1.63]]], "PL": ["titre de Premier League", "premier-league", [["Arsenal", 70.28], ["Manchester City", 16.43], ["Liverpool", 5.14], ["Brighton", 4.57], ["Brentford", 0.96], ["Bournemouth", 0.8]]], "LIGA": ["titre de Liga", "la-liga", [["FC Barcelone", 85.06], ["Real Madrid", 14.19], ["Atlético Madrid", 0.69], ["Betis Séville", 0.06]]], "SA": ["titre de Serie A", "serie-a", [["Inter Milan", 46.36], ["AS Rome", 22.55], ["Lazio Rome", 11.83], ["Milan AC", 10.14], ["Calcio Côme", 8.37], ["Juventus Turin", 0.64]]], "BL": ["titre de Bundesliga", "bundesliga", [["Bayern Munich", 68.63], ["Borussia Dortmund", 17.49], ["Bayer Leverkusen", 9.59], ["Fribourg", 2.26], ["RB Leipzig", 1.8]]]};
+function renderPron(){const x=PRON[lig],el=$("#pron");if(!x){el.hidden=true;return}el.hidden=false;const mx=x[2][0][1];
+ el.innerHTML=`<h3>Qui va gagner ?</h3><p style="margin:0 0 8px">Chances de ${x[0]}, selon le superordinateur Opta qui simule la fin de saison des milliers de fois.</p>`+x[2].map(([n,v],i)=>`<div class="bar"><span>${esc(n)}</span><i><u class="${i?"":"top"}" style="width:${Math.max(v/mx*100,1)}%"></u></i><em>${v.toLocaleString("fr-FR",{maximumFractionDigits:1})} %</em></div>`).join("")+`<p class="note">Source : <a href="https://theanalyst.com/competition/${x[1]}/predictions" target="_blank" rel="noopener">Opta Analyst</a>, consulté les 10 et 12 décembre 2026. Ce sont des probabilités, pas des certitudes. Les clubs non affichés ont des chances quasi nulles.</p>`}
 let lig="L1";
 function renderRank(){const R=RANK[lig];
  $("#ligs").innerHTML=Object.keys(RANK).map(k=>`<button class="chip${k==lig?" on":""}" data-lig="${k}">${RANK[k].t}</button>`).join("");
  $("#tbl").innerHTML=`<thead><tr><th>#</th><th class="tl">Club</th><th>Pts</th><th>J</th><th>G</th><th>N</th><th>P</th><th>Diff</th></tr></thead><tbody>`+R.rows.map((x,i)=>{const c=CLUBS.find(c=>c[1]==x[0]&&c[4]),df=x[6]-x[7];
   return `<tr${c?` data-club="${c[0]}"`:""}><td>${i+1}</td><td class="tl">${c?`<span class="dot" style="background:${c[2]}"></span>`:""}${esc(x[0])}</td><td><b>${x[1]}</b></td><td>${x[2]}</td><td>${x[3]}</td><td>${x[4]}</td><td>${x[5]}</td><td>${df>0?"+":""}${df}</td></tr>`}).join("")+`</tbody>`;
- $("#tblsrc").innerHTML=`Vrai classement ${R.t} 2026-27, ${R.d} Sources : ${R.src}.${lig=="L1"?" Touche un club pour voir ses matchs.":""}`;
+ $("#tblsrc").innerHTML=`Vrai classement ${R.t} 2026-27, ${R.d} Sources : ${R.src}.${lig=="L1"?" Touche un club pour voir ses matchs.":""}`;renderPron();
 }
 $("#ligs").addEventListener("click",e=>{const b=e.target.closest("[data-lig]");if(b){lig=b.dataset.lig;renderRank()}});
 $("#tbl").addEventListener("click",e=>{const t=e.target.closest("[data-club]");if(t)location.hash="club-"+t.dataset.club});
