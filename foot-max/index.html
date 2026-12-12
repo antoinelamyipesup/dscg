@@ -104,7 +104,7 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;pad
 .note2{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:26px;color:var(--pitch)}
 .fiche{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:20px}
 .ftop{background:var(--pitch);color:#fff;padding:22px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center}
-.ftop .av{width:84px;height:84px;font-size:34px;border:3px solid #fff}
+.ftop .av{width:84px;height:84px;font-size:34px;border:3px solid #fff}.av.ph{overflow:hidden;background:#fff!important}.av img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}.phc{padding:0 22px 16px;margin:0}
 .ftop h3{font-size:clamp(30px,4vw,42px)}
 .ftop p{margin:2px 0 0;color:#d8f0e2}
 .ftop .big{font-size:56px;color:var(--hl);text-align:center}
@@ -396,8 +396,22 @@ function det(p){
   fo=`<div class="forme"><div><b>Forme de la saison</b><small>${gk?"arrêts par match":"buts + passes par match"} comparés aux joueurs du même poste, et temps de jeu</small></div><div class="fn">${fr(n,1)}<small>/10 · ${lb}</small></div><i><u style="width:${n*10}%"></u></i></div>`;}
  return fo+`<dl class="det">${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>${cmp}`;
 }
+const PH={};
+async function photo(p){
+ let r=PH[p.n];
+ if(r===undefined){r=null;
+  for(const lg of ["fr","en"]){try{const j=await (await fetch(`https://${lg}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(p.n.replace(/ /g,"_"))}`)).json();
+   if(j.type=="standard"&&j.thumbnail&&/foot|soccer/i.test((j.description||"")+" "+(j.extract||"").slice(0,300))){r={src:j.thumbnail.source,url:j.content_urls.desktop.page};break}}catch(e){}}
+  PH[p.n]=r}
+ const el=$("#fiche .ftop .av");
+ if(!r||!el||PL[sel]!==p)return;
+ const im=new Image();im.alt=p.n;im.onload=()=>{if(PL[sel]!==p)return;el.textContent="";el.appendChild(im);el.classList.add("ph");
+  const c=document.createElement("p");c.className="note phc";c.innerHTML=`Photo : <a href="${r.url}" target="_blank" rel="noopener">Wikipédia</a>, sous licence libre (Wikimedia Commons).`;$("#fiche .fiche").appendChild(c)};
+ im.src=r.src;
+}
 function renderFiche(){
  if(sel==null){$("#fiche").innerHTML="";return}
+ setTimeout(()=>photo(PL[sel]),0);
  const p=PL[sel],gk=p.pos=="Gardien";
  if(p.real==2){const gk=p.pos=="Gardien",cn=CLUBS[p.ci][1],cu=CLUBS[p.ci][3];
  const k=gk?[[p.m,"matchs joués"],[p.arr,"arrêts"]]:[[p.m,"matchs joués"],[p.b,"buts"],[p.pd,"passes décisives"],[p.b+p.pd,"buts + passes"]];
@@ -406,7 +420,7 @@ function renderFiche(){
  $("#fiche").innerHTML=`<article class="fiche"><div class="ftop"><span class="av" style="background:${p.c}">${esc(p.num||ini(p.n))}</span><div><h3>${esc(p.n)}</h3><p>${p.pos} · ${cn} · ${esc(p.pays)} · ${p.age} ans</p></div><div class="big">${gk?p.arr:p.b}<small>${gk?"arrêts":"buts"} en 2026-27</small></div></div>
  <div class="fbody"><div><span class="tag" style="background:var(--pitch)">Saison 2026-27</span><p class="resume" style="margin-top:8px">${sum}</p><div class="kpis">${k.map(([v,l])=>`<div class="kpi"><div class="big">${v}</div><span>${l}</span></div>`).join("")}</div>${det(p)}${VID[p.n]?`<a class="vid" href="${VID[p.n][2]}" target="_blank" rel="noopener"><span class="pl3"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span><span><b>Voir la vidéo : ${VID[p.n][0]}</b><small>${VID[p.n][1]} · s'ouvre sur le site de l'UEFA</small></span></a>`:""}</div>
  <div><b>${gk?"Gardiens de l'équipe":"Meilleurs buteurs de l'équipe"}</b>${(gk?PL.filter(x=>x.sq==p.sq&&"arr" in x).sort((a,b)=>b.arr-a.arr).slice(0,5).map(x=>[x.n,x.arr]):mates.slice().sort((a,b)=>b.b-a.b||b.pd-a.pd).slice(0,6).map(x=>[x.n,x.b])).map(([a,v],i,arr)=>`<div class="bar"><span>${esc(a.split(" ").slice(-1)[0])}</span><i><u class="${a==p.n?"top":""}" style="width:${arr[0][1]?v/arr[0][1]*100:0}%"></u></i><em>${v}</em></div>`).join("")}
- <p class="note">Source : <a href="${cu}">Foot Mercato</a>, effectif et stats de la saison 2026-27 consultés le 12 décembre 2026. Pas de photo ni de logo officiel.</p></div></div></article>`;return}
+ <p class="note">Source : <a href="${cu}">Foot Mercato</a>, effectif et stats de la saison 2026-27 consultés le 12 décembre 2026. Pas de logo officiel.</p></div></div></article>`;return}
  if(p.real){const mx=Math.max(...p.clubs.map(c=>c[1]));
  $("#fiche").innerHTML=`<article class="fiche"><div class="ftop"><span class="av" style="background:${p.c}">${ini(p.n)}</span><div><h3>${p.n}</h3><p>${p.pos} · ${p.club} · ${p.pays} · ${p.age} ans</p></div><div class="big">${p.b}<small>buts officiels en carrière</small></div></div>
  <div class="fbody"><div><span class="tag" style="background:var(--pitch)">Stats en carrière</span><p class="resume" style="margin-top:8px">${p.r}</p><div class="kpis">${[[p.m.toLocaleString("fr-FR"),"matchs officiels"],[p.b,"buts"],[p.pd,"passes décisives (environ)"],[p.por,"matchs avec le Portugal (146 buts)"]].map(([v,l])=>`<div class="kpi"><div class="big">${v}</div><span>${l}</span></div>`).join("")}</div>
