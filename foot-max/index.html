@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foot Max +</title>
+<meta name="claude:search" content="Maquette d'application Foot Max + : une boutique de maillots de foot au design original avec panier et flocage nom et numéro, et une page de fiches joueurs avec recherche et statistiques. Contient les fiches de Cristiano Ronaldo et des joueurs des 18 clubs de Ligue 1, avec un lien vers une vidéo de but. Look sportif vert pelouse et blanc, avec des maillots dessinés sur un fond rempli de petites coupes dorées. Ressemble à une boutique en ligne de sport ou une appli de stats de football.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07150f);--ink:light-dark(#0b1f16,#eaf5ee);--soft:light-dark(#5b6b63,#9fb5a9);--pitch:#0b6b3f;--pitch2:light-dark(#e7f3ec,#0f2a1d);--card:light-dark(#ffffff,#0d2218);--line:light-dark(#d6e4dc,#1d3a2b);--acc:#ff3d2e;--hl:#ffd400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand,.price,.big{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--pitch);color:#fff;position:sticky;top:0;z-index:5}
+header .wrap{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap}
+.brand{font-size:30px;letter-spacing:.5px;margin-right:auto;color:#fff;text-decoration:none}
+.brand b{color:var(--hl)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;font-weight:600;padding:10px 14px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+nav a.on{background:#fff;color:var(--pitch)}
+.count{background:var(--acc);color:#fff;border-radius:99px;font-size:13px;padding:0 7px;line-height:20px}
+.demo{background:var(--hl);color:#2a2100;font-size:14px;text-align:center;padding:6px 12px}
+.hero{background:radial-gradient(circle at 75% 45%,#1d8a55 0,transparent 55%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cg fill='%23ffd76a' fill-opacity='.22'%3E%3Cpath d='M33 20h24v8c0 9-5 15-12 15s-12-6-12-15z'/%3E%3Cpath d='M33 23h-5c0 7 4 10 7 11l1-3c-2-1-4-3-4-5h2zM57 23h5c0 7-4 10-7 11l-1-3c2-1 4-3 4-5h-2z'/%3E%3Crect x='42' y='42' width='6' height='8'/%3E%3Crect x='36' y='50' width='18' height='6' rx='1'/%3E%3C/g%3E%3C/svg%3E") 0 0/36px 36px,var(--pitch);color:#fff;overflow:hidden;position:relative}
+.hero .shirts{position:relative}
+.hero .cup{position:absolute;left:50%;top:0;width:min(52%,250px);transform:translateX(-50%);z-index:0;filter:drop-shadow(0 20px 30px rgba(0,0,0,.45))}
+.hero .shirts svg.sh{position:relative;z-index:1}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:36px 44px}
+.hero h1{font-size:clamp(38px,6vw,64px)}
+.hero p{max-width:34em;color:#d8f0e2;font-size:17px}
+.hero .shirts{display:flex;justify-content:center;gap:0}
+.hero .shirts svg.sh{width:40%;max-width:230px;filter:drop-shadow(0 12px 18px rgba(0,0,0,.35))}
+.hero .shirts svg.sh:nth-of-type(1){transform:rotate(-8deg) translateX(18px)}
+.hero .shirts svg.sh:nth-of-type(3){transform:rotate(8deg) translateX(-18px)}
+.hero .shirts svg.sh:nth-of-type(2){position:relative;z-index:2;transform:translateY(-10px) scale(1.08)}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:10px;background:repeating-linear-gradient(90deg,#ffffff22 0 60px,transparent 60px 120px)}
+.cta{background:var(--acc);color:#fff;font-size:17px}
+.hero a{color:#fff}
+.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+section{padding-block:36px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.head h2{font-size:clamp(32px,4.5vw,46px)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--pitch2);color:var(--ink);border:1px solid var(--line)}
+.chip.on{background:var(--pitch);color:#fff;border-color:var(--pitch)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.item .pic{background:var(--pitch2);padding:18px 24px 8px;display:flex;justify-content:center}
+.item .pic svg{width:100%;max-width:200px}
+.item .txt{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.item h3{font-size:26px}
+.item p{margin:0;color:var(--soft);font-size:15px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
+.price{font-size:28px;color:var(--pitch)}
+:root[data-theme=dark] .price{color:#5fd99a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .price{color:#5fd99a}}
+.add{background:var(--pitch);color:#fff}
+.tag{display:inline-block;background:var(--acc);color:#fff;font-size:13px;font-weight:600;border-radius:6px;padding:1px 8px;align-self:flex-start}
+.note{color:var(--soft);font-size:14px}
+/* modal */
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.open{display:flex}
+.box{background:var(--bg);color:var(--ink);border-radius:18px;max-width:820px;width:100%;max-height:92vh;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.box .pic{background:var(--pitch2);display:flex;align-items:center;justify-content:center;padding:24px}
+.box .pic svg{width:100%;max-width:300px}
+.box .form{padding:22px;display:flex;flex-direction:column;gap:12px}
+.box h3{font-size:34px}
+label{font-weight:600;font-size:15px;display:flex;flex-direction:column;gap:4px}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink)}
+.sizes{display:flex;gap:6px;flex-wrap:wrap}
+.sizes button{background:var(--pitch2);color:var(--ink);border:1px solid var(--line);min-width:48px;padding:0 10px}
+.sizes button.on{background:var(--ink);color:var(--bg)}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.close{align-self:flex-end;background:var(--pitch2);color:var(--ink)}
+/* cart */
+.cart{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.line{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.line svg{width:84px}
+.line h3{font-size:22px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{background:var(--pitch2);color:var(--ink);min-width:44px;padding:0}
+.sum{background:var(--pitch);color:#fff;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:10px;position:sticky;top:84px}
+.sum .big{font-size:44px}
+.sum .r{display:flex;justify-content:space-between}
+.msg{background:var(--hl);color:#2a2100;border-radius:12px;padding:12px 14px;display:none}
+.msg.show{display:block}
+.empty{text-align:center;padding:40px 0;color:var(--soft)}
+/* players */
+.search{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.search input{flex:1 1 240px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.pl{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;color:var(--ink);min-height:auto}
+.pl.on{border-color:var(--pitch);box-shadow:0 0 0 2px var(--pitch)}
+.av{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:22px;color:#fff}
+.pl b{display:block;font-size:17px}
+.pl small{color:var(--soft)}
+.note2{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:26px;color:var(--pitch)}
+.fiche{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:20px}
+.ftop{background:var(--pitch);color:#fff;padding:22px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center}
+.ftop .av{width:84px;height:84px;font-size:34px;border:3px solid #fff}
+.ftop h3{font-size:clamp(30px,4vw,42px)}
+.ftop p{margin:2px 0 0;color:#d8f0e2}
+.ftop .big{font-size:56px;color:var(--hl);text-align:center}
+.ftop .big small{display:block;font:600 13px Barlow,sans-serif;color:#d8f0e2}
+.fbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:22px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:var(--pitch2);border-radius:12px;padding:12px}
+.kpi .big{font-size:38px}
+.kpi span{color:var(--soft);font-size:14px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--pitch2);overflow:hidden}
+.bar i u{display:block;height:100%;background:var(--pitch);border-radius:6px}
+.bar i u.top{background:var(--acc)}
+.bar em{font-style:normal;font-weight:600;text-align:right}
+.resume{font-size:17px;margin:0 0 12px}
+.vid{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;background:#111;color:#fff;border-radius:14px;padding:14px;margin-top:14px;text-decoration:none}
+.vid .pl3{width:64px;height:64px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center}
+.vid b{display:block;font-size:18px}.vid small{color:#bbb}
+.more{background:var(--pitch2);border-radius:16px;padding:20px;margin-top:28px}
+.more h3{font-size:26px;margin-bottom:6px}
+footer{background:var(--pitch);color:#d8f0e2;padding:24px 0;font-size:14px;margin-top:20px}
+footer b{color:#fff}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ .hero .wrap,.cart,.fbody{grid-template-columns:minmax(0,1fr)}
+ .box{grid-template-columns:minmax(0,1fr)}
+ .box .pic svg{max-width:180px}
+ .ftop{grid-template-columns:auto minmax(0,1fr)}
+ .ftop .big{grid-column:1/-1;text-align:left}
+ .sum{position:static}
+}
+@media(prefers-reduced-motion:no-preference){.item{transition:transform .15s}.item:hover{transform:translateY(-3px)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <a class="brand" href="#boutique">FOOT MAX <b>+</b></a>
+ <nav>
+  <a href="#boutique" data-v="boutique">Boutique</a>
+  <a href="#joueurs" data-v="joueurs">Joueurs</a>
+  <a href="#panier" data-v="panier">Panier <span class="count" id="count">0</span></a>
+ </nav>
+</div></header>
+<div class="demo">Version de démo : aucun vrai paiement, aucune donnée bancaire demandée.</div>
+
+<main>
+<div id="v-boutique">
+ <div class="hero"><div class="wrap">
+  <div>
+   <h1>Des maillots qui donnent envie de jouer.</h1>
+   <p>Des designs Foot Max + originaux, avec ton nom et ton numéro dans le dos. Choisis ta taille, ajoute au panier, c'est tout.</p>
+   <p style="display:flex;gap:10px;flex-wrap:wrap"><a href="#shop"><button class="cta">Voir les maillots</button></a> <a href="#joueurs"><button class="ghost">Fiches joueurs</button></a></p>
+  </div>
+  <div class="shirts" id="heroShirts"></div>
+ </div></div>
+ <section class="wrap" id="shop">
+  <div class="head"><h2>Les maillots</h2><div class="chips" id="cats"></div></div>
+  <div class="grid" id="grid"></div>
+  <p class="note">Prix et modèles d'exemple pour la maquette.</p>
+ </section>
+</div>
+
+<div id="v-joueurs" hidden>
+ <section class="wrap">
+  <div class="head"><h2>Fiches joueurs</h2></div>
+  <div class="search">
+   <input id="q" type="search" placeholder="Cherche un joueur, un club, un pays…" aria-label="Chercher un joueur">
+   <label style="flex:1 1 220px">Équipe<select id="teams"></select></label>
+   <div class="chips" id="poss"></div>
+  </div>
+  <div id="fiche"></div>
+  <div class="plist" id="plist"></div>
+  <p class="note">Tous les joueurs sont de vrais joueurs : Cristiano Ronaldo et les 18 clubs de Ligue 1 2026-27, avec leurs stats de la saison. La source est indiquée sur chaque fiche.</p>
+  <div class="more">
+   <h3>Et pour avoir tous les joueurs du monde ?</h3>
+   <p style="margin:0">Il faudrait brancher l'app sur un service de données sportives (une « API foot ») qui envoie automatiquement les joueurs, les clubs et les stats à jour après chaque match. Certains sont gratuits avec des limites, les plus complets sont payants. Pour l'instant, l'app a Cristiano Ronaldo et tous les joueurs de Ligue 1.</p>
+  </div>
+ </section>
+</div>
+
+<div id="v-panier" hidden>
+ <section class="wrap">
+  <div class="head"><h2>Ton panier</h2></div>
+  <div class="cart">
+   <div id="lines"></div>
+   <div class="sum">
+    <div class="r"><span>Sous-total</span><span id="sub">0 €</span></div>
+    <div class="r"><span>Livraison</span><span id="ship">0 €</span></div>
+    <div class="big" id="tot">0 €</div>
+    <span style="font-size:14px;color:#d8f0e2">Livraison offerte dès 80 €</span>
+    <button class="cta" id="buy">Commander</button>
+    <div class="msg" id="msg">C'est une démo : la commande n'est pas envoyée et rien n'est payé. Pour de vraies ventes, il faudra un service de paiement sécurisé.</div>
+   </div>
+  </div>
+ </section>
+</div>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+ <div class="box">
+  <div class="pic" id="mPic"></div>
+  <div class="form">
+   <button class="close" id="mClose" aria-label="Fermer">Fermer</button>
+   <h3 id="mTitle"></h3>
+   <p class="note" id="mDesc" style="margin:0"></p>
+   <div class="price" id="mPrice"></div>
+   <div><b style="font-size:15px">Taille</b><div class="sizes" id="mSizes"></div></div>
+   <div class="two">
+    <label>Nom dans le dos (+10 €)<input id="mName" maxlength="12" placeholder="ex. ANTOINE"></label>
+    <label>Numéro<input id="mNum" inputmode="numeric" maxlength="2" placeholder="10"></label>
+   </div>
+   <button class="cta" id="mAdd">Ajouter au panier</button>
+  </div>
+ </div>
+</div>
+
+<footer><div class="wrap"><b>Foot Max +</b> · maquette de démonstration, décembre 2026. Les maillots sont des créations originales, sans logo de club ni de marque.</div></footer>
+
+<script>
+{
+const SHIRTS=[
+ {id:"eclair",n:"Éclair",cat:"Domicile",p:59,pat:"stripes",c:["#0b6b3f","#ffffff","#ffd400"],d:"Rayures vertes et blanches, col jaune. Le classique Foot Max +.",tag:"Best-seller"},
+ {id:"volcan",n:"Volcan",cat:"Extérieur",p:59,pat:"sash",c:["#1a1a1a","#ff3d2e","#ff3d2e"],d:"Noir avec une grande bande rouge en diagonale."},
+ {id:"lagon",n:"Lagon",cat:"Extérieur",p:55,pat:"halves",c:["#1fb5c9","#ffffff","#0d3b66"],d:"Moitié turquoise, moitié blanc, col bleu nuit."},
+ {id:"comete",n:"Comète",cat:"Third",p:65,pat:"chevron",c:["#2b2d8f","#ffd400","#ffd400"],d:"Bleu profond avec un chevron jaune sur la poitrine.",tag:"Nouveau"},
+ {id:"aurore",n:"Aurore",cat:"Third",p:65,pat:"fade",c:["#ff7a59","#ffd400","#7a1f3d"],d:"Dégradé du corail au jaune, comme un lever de soleil."},
+ {id:"damier",n:"Damier",cat:"Domicile",p:59,pat:"checks",c:["#c8102e","#ffffff","#1a1a1a"],d:"Damier rouge et blanc, manches unies."},
+ {id:"gardien",n:"Mur",cat:"Gardien",p:62,pat:"hoops",c:["#9be22d","#1a1a1a","#1a1a1a"],d:"Cerclé vert fluo et noir, pour être vu de loin."},
+ {id:"retro",n:"Rétro 90",cat:"Rétro",p:69,pat:"pinstripe",c:["#f5f0e6","#0b6b3f","#0b6b3f"],d:"Blanc cassé à fines rayures vertes, coupe large d'avant."}
+];
+const PL=[
+ {real:1,n:"Cristiano Ronaldo",club:"Al-Nassr",pays:"Portugal",age:41,pos:"Attaquant",c:"#c8102e",m:1345,b:988,pd:"≈307",por:"234",note:null,
+  clubs:[["Sporting CP",5],["Manchester United",147],["Real Madrid",450],["Juventus",101],["Al-Nassr",139],["Portugal",146]],
+  r:"Le meilleur buteur de l'histoire du football officiel, à quelques buts des 1 000. 5 Ballons d'Or, 5 Ligues des champions, et meilleur buteur de l'histoire en sélection avec le Portugal.",
+  src:"messixronaldo.com",url:"https://messixronaldo.com/cristiano-ronaldo-total-career-goals",date:"4 décembre 2026"},
+];
+const CUP=`<svg class="cup" viewBox="0 0 300 400" aria-hidden="true"><defs>
+<linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#6b4a00"/><stop offset=".18" stop-color="#c9971c"/><stop offset=".38" stop-color="#fff4c2"/><stop offset=".5" stop-color="#f2c94c"/><stop offset=".75" stop-color="#a87708"/><stop offset="1" stop-color="#4f3600"/></linearGradient>
+<linearGradient id="goldv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0" stop-opacity=".9"/><stop offset=".4" stop-color="#f2c94c" stop-opacity="0"/><stop offset="1" stop-color="#3d2a00" stop-opacity=".55"/></linearGradient>
+<linearGradient id="base" x1="0" x2="1"><stop offset="0" stop-color="#0c0c0c"/><stop offset=".35" stop-color="#4a4a4a"/><stop offset=".5" stop-color="#6a6a6a"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+<radialGradient id="shine" cx=".35" cy=".3" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+<path d="M72 60 C20 60 18 150 92 168 L96 152 C50 140 48 80 76 78 Z" fill="url(#gold)"/>
+<path d="M228 60 C280 60 282 150 208 168 L204 152 C250 140 252 80 224 78 Z" fill="url(#gold)"/>
+<path d="M62 40 H238 V60 C238 150 200 200 150 205 C100 200 62 150 62 60 Z" fill="url(#gold)"/>
+<path d="M62 40 H238 V60 C238 150 200 200 150 205 C100 200 62 150 62 60 Z" fill="url(#goldv)"/>
+<ellipse cx="150" cy="40" rx="88" ry="12" fill="#7a5600"/><ellipse cx="150" cy="38" rx="84" ry="9" fill="#3a2800"/>
+<ellipse cx="110" cy="95" rx="22" ry="50" fill="url(#shine)"/>
+<path d="M136 205 H164 L160 260 H140 Z" fill="url(#gold)"/>
+<ellipse cx="150" cy="232" rx="22" ry="7" fill="url(#gold)"/>
+<path d="M108 260 H192 L200 290 H100 Z" fill="url(#gold)"/>
+<path d="M90 290 H210 L220 360 H80 Z" fill="url(#base)"/>
+<rect x="84" y="312" width="132" height="6" fill="#c9971c" opacity=".8"/><rect x="82" y="340" width="136" height="5" fill="#c9971c" opacity=".7"/>
+<ellipse cx="150" cy="365" rx="78" ry="8" fill="#000" opacity=".35"/></svg>`;
+const CLUBS=[["PSG","Paris Saint-Germain","#1b2a5c","https://www.footmercato.net/club/psg/effectif/"],["OM","Olympique de Marseille","#2fa9dd","https://www.footmercato.net/club/om/effectif/"],["PFC","Paris FC","#14234b","https://www.footmercato.net/club/paris-fc/effectif/"],["OL","Olympique Lyonnais","#1d5fb4","https://www.footmercato.net/club/ol/effectif/"],["ASM","AS Monaco","#d4202b","https://www.footmercato.net/club/as-monaco/effectif/"],["LOSC","Lille OSC","#c8102e","https://www.footmercato.net/club/losc/effectif/"],["SB29","Stade Brestois","#e2001a","https://www.footmercato.net/club/stade-brestois-29/effectif/"],["OGCN","OGC Nice","#1a1a1a","https://www.footmercato.net/club/ogc-nice/effectif/"],["SRFC","Stade Rennais","#d8141c","https://www.footmercato.net/club/stade-rennais-fc/effectif/"],["FCL","FC Lorient","#f58220","https://www.footmercato.net/club/fc-lorient/effectif/"],["TFC","Toulouse FC","#5a2d82","https://www.footmercato.net/club/tfc/effectif/"],["RCL","RC Lens","#d9a400","https://www.footmercato.net/club/racing-club-de-lens/effectif/"],["LMFC","Le Mans FC","#c8102e","https://www.footmercato.net/club/le-mans-fc/effectif/"],["RCSA","RC Strasbourg","#0055a4","https://www.footmercato.net/club/rc-strasbourg-alsace/effectif/"],["AJA","AJ Auxerre","#1d4e9e","https://www.footmercato.net/club/association-jeunesse-auxerroise/effectif/"],["ESTAC","ESTAC Troyes","#005ba6","https://www.footmercato.net/club/estac/effectif/"],["SCO","Angers SCO","#222222","https://www.footmercato.net/club/angers-sco/effectif/"],["HAC","Le Havre AC","#1a3e6f","https://www.footmercato.net/club/hac/effectif/"]];
+const SQ=[[0,"16","Alessandro Longoni","Gardien",18,"Italie",0,0,0],[0,"30","Lucas Chevalier","Gardien",25,"France",0,0,0],[0,"39","Matvey Safonov","Gardien",27,"Russie",20,0,58],[0,"80","Adam Mouak","Gardien",17,"Maroc / France",0,0,0],[0,"2","Achraf Hakimi","Défenseur",28,"Maroc / Espagne",17,3,4],[0,"4","Lucas Beraldo","Défenseur",23,"Brésil",14,1,0],[0,"5","Marquinhos","Défenseur",32,"Brésil / Portugal",10,3,0],[0,"6","Ilya Zabarnyi","Défenseur",24,"Ukraine",13,3,0],[0,"12","Lucas Digne","Défenseur",33,"France",7,0,0],[0,"21","Lucas Hernández","Défenseur",30,"France / Espagne",16,1,0],[0,"25","Nuno Mendes","Défenseur",24,"Portugal / Angola",10,0,1],[0,"42","David Boly","Défenseur",17,"France / Côte d'Ivoire",2,1,0],[0,"51","Willian Pacho","Défenseur",25,"Équateur",17,1,0],[0,"52","Axel Koukaba","Défenseur",16,"France / RD Congo",0,0,0],[0,"","Renato Sanches","Milieu",29,"Portugal / Sao Tomé",0,0,0],[0,"8","Fabián Ruiz","Milieu",30,"Espagne",15,4,3],[0,"14","Désiré Doué","Milieu",21,"France / Côte d'Ivoire",14,5,3],[0,"17","Vitinha","Milieu",26,"Portugal",18,3,3],[0,"27","Dro Fernández","Milieu",18,"Espagne / Philippines",11,0,1],[0,"33","Warren Zaïre-Emery","Milieu",20,"France / Martinique",18,0,2],[0,"46","Younes Idder","Milieu",18,"Maroc / France",0,0,0],[0,"47","Quentin Ndjantou","Milieu",19,"France / Cameroun",7,0,1],[0,"53","Paul Bourdin","Milieu",17,"France",0,0,0],[0,"58","Rayan Abo El Nay","Milieu",19,"France / Égypte",0,0,0],[0,"87","João Neves","Milieu",22,"Portugal",15,1,2],[0,"7","Khvicha Kvaratskhelia","Attaquant",25,"Géorgie",10,1,1],[0,"9","Ferran Torres","Attaquant",26,"Espagne",19,9,1],[0,"10","Ousmane Dembélé","Attaquant",29,"France / Mauritanie",14,6,6],[0,"11","Maghnes Akliouche","Attaquant",24,"France / Algérie",19,2,3],[0,"22","Mika Godts","Attaquant",21,"Belgique",16,2,3],[0,"24","Senny Mayulu","Attaquant",20,"France / RD Congo",13,5,3],[0,"28","Noa Bezeme","Attaquant",19,"France / Côte d'Ivoire",0,0,0],[0,"55","Mamadou Meïté","Attaquant",17,"France / Côte d'Ivoire",0,0,0],[0,"90","Arthur Bar","Attaquant",16,"France",0,0,0],[1,"1","Jeffrey de Lange","Gardien",28,"Pays-Bas",19,0,73],[1,"1","Ibrahim Gomis","Gardien",21,"Maroc / France",0,0,0],[1,"1","Jelle Van Neck","Gardien",22,"Belgique",0,0,0],[1,"92","Théo Vermot","Gardien",29,"France",0,0,0],[1,"2","Mathis Clément","Défenseur",20,"France / Martinique",0,0,0],[1,"3","Anis Doubal","Défenseur",20,"Tunisie / France",0,0,0],[1,"4","Conrad Egan-Riley","Défenseur",23,"Angleterre / Irlande",18,1,1],[1,"5","Mohamed Baradji","Défenseur",18,"France / Mali",0,0,0],[1,"5","Hilan Hamzaoui Slimani","Défenseur",20,"France / Algérie",0,0,0],[1,"12","Rayan Ouro Bang Na","Défenseur",19,"France / Togo",0,0,0],[1,"13","Derek Cornelius","Défenseur",29,"Canada / Jamaïque",4,0,0],[1,"18","Bamo Meïté","Défenseur",25,"Côte d'Ivoire / France",3,0,0],[1,"21","Nayef Aguerd","Défenseur",30,"Maroc",19,0,0],[1,"25","Ulisses Garcia","Défenseur",30,"Suisse / Portugal",15,0,1],[1,"33","Emerson","Défenseur",32,"Italie / Brésil",11,0,3],[1,"46","Alexi Koum","Défenseur",20,"France / Cameroun",2,0,0],[1,"74","Kelyann Bezahaf","Défenseur",20,"Algérie / France",9,0,0],[1,"6","Tochukwu Nnadi","Milieu",23,"Nigeria",14,0,1],[1,"7","Angel Gomes","Milieu",26,"Angleterre / Portugal",18,1,1],[1,"8","Himad Abdelli","Milieu",27,"Algérie / France",19,3,1],[1,"10","Tadjidine Mmadi","Milieu",19,"France / Comores",4,0,0],[1,"19","Geoffrey Kondogbia","Milieu",33,"France / Centrafrique",10,0,0],[1,"23","Pierre-Emile Højbjerg","Milieu",31,"Danemark / France",14,2,0],[1,"42","Nouhoum Kamissoko","Milieu",21,"Mali",6,1,0],[1,"48","Keyliane Abdallah","Milieu",20,"France / Mayotte",17,3,0],[1,"9","Antoine Valero","Attaquant",18,"France",0,0,0],[1,"9","Amine Gouiri","Attaquant",26,"Algérie / France",19,11,4],[1,"11","Neal Maupay","Attaquant",30,"France / Argentine",15,0,0],[1,"14","Igor Paixão","Attaquant",26,"Brésil",18,5,1],[1,"22","Timothy Weah","Attaquant",26,"États-Unis / France",17,1,2],[1,"29","Faris Moumbagna","Attaquant",26,"Cameroun",6,0,0],[1,"84","Ugo El Kadmiri","Attaquant",19,"Maroc / Suède",1,0,0],[2,"1","Kevin Trapp","Gardien",36,"Allemagne",12,0,24],[2,"1","Ibrahim Meïté","Gardien",22,"France / Côte d'Ivoire",0,0,0],[2,"16","Obed Nkambadio","Gardien",23,"France / RD Congo",1,0,2],[2,"2","Yoan Koré","Défenseur",22,"France / Côte d'Ivoire",0,0,0],[2,"3","Emmanuel Mbemba","Défenseur",18,"France / RD Congo",3,0,0],[2,"5","Moustapha Mbow","Défenseur",26,"Sénégal",8,0,0],[2,"6","Otávio","Défenseur",24,"Brésil",10,0,0],[2,"14","Hamari Traoré","Défenseur",34,"Mali",10,0,0],[2,"17","Adama Camara","Défenseur",30,"France / Mali",11,0,0],[2,"19","Nhoa Sangui","Défenseur",20,"France / Congo",0,0,0],[2,"23","Rudy Matondo","Défenseur",18,"France / Congo",12,0,0],[2,"28","Thibault De Smet","Défenseur",28,"Belgique",2,0,0],[2,"31","Samir Chergui","Défenseur",27,"Algérie / France",9,1,0],[2,"42","Diego Coppola","Défenseur",22,"Italie / Pays-Bas",13,1,1],[2,"","Gabriel Oualengbe","Milieu",22,"Centrafrique / France",0,0,0],[2,"4","Vincent Marchetti","Milieu",29,"France",3,1,0],[2,"7","Pablo Pagis","Milieu",23,"France",13,2,3],[2,"7","Alimami Gory","Milieu",30,"France / Mali",0,0,0],[2,"8","Patrick Zabi","Milieu",20,"Côte d'Ivoire",11,1,1],[2,"10","Ilan Kebbal","Milieu",28,"Algérie / France",13,1,1],[2,"15","Luca Koleosho","Milieu",22,"Italie / États-Unis",11,2,1],[2,"20","Maxime Lopez","Milieu",29,"France / Algérie",13,3,2],[2,"27","Moses Simon","Milieu",31,"Nigeria",10,0,1],[2,"33","Pierre Lees-Melou","Milieu",33,"France",13,0,0],[2,"9","Lassine Sinayoko","Attaquant",27,"Mali / France",12,9,5],[2,"11","Jean-Philippe Krasso","Attaquant",29,"Côte d'Ivoire / France",2,0,0],[2,"18","Omar Sissoko","Attaquant",20,"France / Mali",5,0,0],[2,"36","Ciro Immobile","Attaquant",36,"Italie",0,0,0],[2,"93","Jonathan Ikoné","Attaquant",28,"France / RD Congo",5,0,0],[3,"1","Matthias Da Silva","Gardien",19,"Portugal / France",0,0,0],[3,"1","Dominik Greif","Gardien",29,"Slovaquie",15,0,54],[3,"1","Lassine Diarra","Gardien",24,"Mali",0,0,0],[3,"16","Yvann Konan","Gardien",19,"Côte d'Ivoire / Suisse",0,0,0],[3,"25","Justin Bengui João","Gardien",21,"France / Angola",0,0,0],[3,"40","Rémy Descamps","Gardien",30,"France",4,0,14],[3,"3","Nicolás Tagliafico","Défenseur",34,"Argentine / Italie",10,0,0],[3,"5","Angel García","Défenseur",18,"France / Espagne",0,0,0],[3,"13","Zachary Athekame","Défenseur",21,"Suisse / Nigeria",17,2,3],[3,"16","Abner Vinícius","Défenseur",26,"Brésil",15,0,2],[3,"19","Moussa Niakhaté","Défenseur",30,"Sénégal / France",14,0,0],[3,"20","Felix Bacher","Défenseur",26,"Autriche",18,1,1],[3,"21","Ruben Kluivert","Défenseur",25,"Pays-Bas",13,0,0],[3,"22","Clinton Mata","Défenseur",34,"Angola / Belgique",4,0,0],[3,"37","Steeve Kango","Défenseur",20,"France / Algérie",2,0,0],[3,"76","Mohamed Ouédraogo","Défenseur",23,"Burkina Faso",2,0,1],[3,"85","Noham Kamara","Défenseur",19,"France / Sénégal",1,0,0],[3,"2","Mads Bidstrup","Milieu",25,"Danemark",14,1,0],[3,"6","Tanner Tessmann","Milieu",25,"États-Unis",18,1,1],[3,"6","Cluver Sambi","Milieu",18,"RD Congo / France",0,0,0],[3,"7","Ernest Nuamah","Milieu",23,"Ghana",15,5,1],[3,"8","Corentin Tolisso","Milieu",32,"France / Togo",19,5,4],[3,"10","Pavel Šulc","Milieu",25,"Tchéquie",9,2,3],[3,"10","Tiago Gonçalves","Milieu",19,"Portugal / France",0,0,0],[3,"11","Keito Nakamura","Milieu",26,"Japon",15,2,3],[3,"18","Khalis Merah","Milieu",19,"France / Algérie",14,1,0],[3,"23","Tyler Morton","Milieu",24,"Angleterre",10,0,0],[3,"24","Julien Duranville","Milieu",20,"Belgique / RD Congo",8,0,0],[3,"26","Kaïl Boudache","Milieu",20,"France / Algérie",19,1,1],[3,"99","Noah Nartey","Milieu",21,"Danemark / Ghana",17,2,0],[3,"17","Loïs Openda","Attaquant",26,"Belgique / Maroc",7,1,1],[3,"32","Alejandro Gomes Rodríguez","Attaquant",18,"Angleterre / Venezuela",4,1,0],[3,"44","Adil Hamdani","Attaquant",17,"France / Algérie",1,0,0],[3,"45","Rémi Himbert","Attaquant",18,"France",6,1,0],[4,"1","Lukáš Hrádecký","Gardien",37,"Finlande / Slovaquie",18,0,54],[4,"1","Loïc Tiamuna Lubaki","Gardien",19,"France",0,0,0],[4,"16","Philipp Köhn","Gardien",28,"Suisse / Allemagne",0,0,0],[4,"40","Jules Stawiecki","Gardien",19,"France / Pologne",0,0,0],[4,"5","Melvin Gomes Da Veiga","Défenseur",18,"France",0,0,0],[4,"13","Christian Mawissa","Défenseur",21,"France / RD Congo",11,0,0],[4,"15","Eric Dier","Défenseur",32,"Angleterre / Portugal",14,1,1],[4,"22","Mohammed Salisu","Défenseur",27,"Ghana",3,0,0],[4,"49","Ilane Touré","Défenseur",20,"France / Côte d'Ivoire",2,0,0],[4,"72","Sadibou Sané","Défenseur",22,"Sénégal",18,0,0],[4,"2","Vanderson","Défenseur",25,"Brésil",17,1,4],[4,"4","Jordan Teze","Défenseur",27,"Pays-Bas / Congo",13,0,2],[4,"6","Denis Zakaria","Milieu",30,"Suisse / RD Congo",18,0,1],[4,"7","Mathys Detourbet","Milieu",19,"France",12,1,1],[4,"8","Lamine Camara","Milieu",22,"Sénégal",16,1,1],[4,"8","Paul Pogba","Milieu",33,"France / Guinée",0,0,0],[4,"10","Aleksandr Golovin","Milieu",30,"Russie",13,0,3],[4,"11","Matthis Abline","Attaquant",23,"France",17,5,2],[4,"17","Stanis Idumbo","Milieu",21,"Belgique / RD Congo",7,1,2],[4,"18","Takumi Minamino","Milieu",31,"Japon",10,0,1],[4,"19","Pape Cabral","Milieu",19,"France / Sénégal",1,0,0],[4,"20","Flávio Nazinho","Défenseur",23,"Portugal / Guinée-Bissau",17,1,2],[4,"31","Ansu Fati","Attaquant",24,"Espagne / Guinée-Bissau",5,2,0],[4,"37","Edan Diop","Milieu",22,"France / Sénégal",13,6,2],[4,"44","Samuel Nibombé","Milieu",19,"Belgique / Togo",0,0,0],[4,"46","Anis Soubeir","Milieu",19,"Maroc / France",10,0,0],[4,"47","Safouane Benzahra","Milieu",18,"Maroc / Pays-Bas",2,0,0],[4,"99","Aymen Assab","Milieu",18,"Maroc / France",0,0,0],[4,"9","Folarin Balogun","Attaquant",25,"États-Unis / Angleterre",12,4,1],[4,"14","Mika Biereth","Attaquant",23,"Danemark / Angleterre",3,0,0],[4,"28","Mamadou Coulibaly","Attaquant",22,"France / Mali",9,1,1],[4,"29","Paris Brunner","Attaquant",20,"Allemagne / RD Congo",12,6,1],[4,"48","Ilies Belmokhtar","Attaquant",18,"Maroc",2,0,0],[5,"1","Thomas Sajous","Gardien",18,"France",0,0,0],[5,"1","Zadig Lanssade","Gardien",18,"France",0,0,0],[5,"1","Berke Özer","Gardien",26,"Turquie",18,0,57],[5,"12","Orlando Gill","Gardien",26,"Paraguay",1,0,1],[5,"16","Marc-Aurèle Caillard","Gardien",32,"France",0,0,0],[5,"2","Loun Srdanovic","Défenseur",20,"Suisse / Cameroun",0,0,0],[5,"3","Nathan Ngoy","Défenseur",23,"Belgique / RD Congo",18,1,2],[5,"4","Alexsandro Ribeiro","Défenseur",27,"Brésil",16,1,1],[5,"15","Romain Perraud","Défenseur",29,"France",16,0,0],[5,"22","Tiago Santos","Défenseur",24,"Portugal / Angola",7,2,0],[5,"23","Tanguy Nianzou","Défenseur",24,"France / Côte d'Ivoire",7,0,1],[5,"24","Calvin Verdonk","Défenseur",29,"Indonésie / Pays-Bas",15,0,0],[5,"26","Isaac Cossier","Défenseur",20,"France / Guadeloupe",7,0,0],[5,"38","Maxima Goffi","Défenseur",18,"France / Centrafrique",10,0,0],[5,"6","Nabil Bentaleb","Milieu",32,"Algérie / France",18,0,1],[5,"8","Ethan Mbappé","Milieu",19,"France / Cameroun",14,2,1],[5,"10","Hákon Haraldsson","Milieu",23,"Islande / Norvège",19,1,1],[5,"11","Osame Sahraoui","Milieu",25,"Norvège / Maroc",7,0,0],[5,"14","Maurits Kjærgaard","Milieu",23,"Danemark",13,0,2],[5,"17","Ngal'ayel Mukau","Milieu",22,"RD Congo / Belgique",18,0,0],[5,"19","Başar Önal","Milieu",22,"Turquie / Pays-Bas",8,0,0],[5,"21","Benjamin André","Milieu",36,"France",17,0,0],[5,"35","Soriba Diaoune","Milieu",19,"France / Guinée",12,3,3],[5,"7","Dilane Bakwa","Attaquant",24,"France / RD Congo",15,2,1],[5,"9","Olivier Giroud","Attaquant",40,"France",18,3,2],[5,"9","Angel Yondjio","Attaquant",19,"Cameroun",1,0,0],[5,"15","Tiago Morais","Attaquant",23,"Portugal",0,0,0],[5,"18","Ayase Ueda","Attaquant",28,"Japon",11,7,0],[5,"28","Gaëtan Perrin","Attaquant",30,"France",9,0,1],[5,"29","Hamza Igamane","Attaquant",24,"Maroc",0,0,0],[5,"7","Yéli Traoré","Attaquant",19,"France / Mali",0,0,0],[6,"1","Noé Poillion","Gardien",19,"France",0,0,0],[6,"1","Egil Selvik","Gardien",29,"Norvège",13,0,40],[6,"30","Mathieu Patouillet","Gardien",22,"France",0,0,0],[6,"49","Romain Cagnon","Gardien",29,"France",0,0,0],[6,"2","Bradley Locko","Défenseur",24,"France / Congo",13,0,0],[6,"3","Evan Mailly","Défenseur",19,"France",0,0,0],[6,"4","Gautier Lloris","Défenseur",31,"France",12,1,1],[6,"5","Brendan Chardonnet","Défenseur",31,"France",0,0,0],[6,"18","Justin Bourgault","Défenseur",21,"France",1,0,0],[6,"20","Luck Zogbé","Défenseur",21,"Côte d'Ivoire",4,1,1],[6,"29","Lucas Tousart","Défenseur",29,"France",13,1,0],[6,"70","Kenny Lala","Défenseur",35,"France / Martinique",12,1,0],[6,"71","Raphaël Le Guen","Défenseur",20,"France",5,0,0],[6,"6","Mamady Diambou","Milieu",24,"Mali",9,0,1],[6,"7","Joseph Nonge","Milieu",21,"Belgique",10,0,1],[6,"8","Hugo Magnetti","Milieu",28,"France",12,0,2],[6,"9","Pathé Mboup","Milieu",23,"Sénégal",13,2,1],[6,"9","Mathis Lainé","Milieu",19,"France",4,0,0],[6,"10","Giovani Versini","Milieu",22,"France",8,1,1],[6,"11","Noah Edjouma","Milieu",21,"France / Cameroun",8,3,0],[6,"13","Joris Chotard","Milieu",25,"France",13,0,2],[6,"17","Mama Baldé","Milieu",31,"Guinée-Bissau / Portugal",12,2,1],[6,"23","Kamory Doumbia","Milieu",23,"Mali",12,4,3],[6,"19","Ludovic Ajorque","Attaquant",32,"France / La Réunion",13,6,2],[6,"39","Djylian N'Guessan","Attaquant",18,"France / Côte d'Ivoire",3,0,0],[6,"10","Enzo Monchatre","Milieu",18,"France",0,0,0],[6,"21","Ibrahim Kanté","Milieu",19,"France / Mali",3,0,0],[7,"23","Yehvann Diouf","Gardien",27,"Sénégal / France",13,0,45],[7,"77","Teddy Boulhendi","Gardien",25,"Algérie / France",0,0,0],[7,"","Martin Ponsot","Gardien",17,"France",0,0,0],[7,"5","Mohamed Abdelmonem","Défenseur",27,"Égypte",12,0,0],[7,"33","Antoine Mendy","Défenseur",22,"Sénégal / France",3,0,0],[7,"35","Xavier Mandza","Défenseur",17,"France / Gabon",10,0,0],[7,"36","Alidu Seidu","Défenseur",26,"Ghana",7,0,0],[7,"64","Moïse Bombito","Défenseur",26,"Canada / RD Congo",0,0,0],[7,"84","Hamza Koutoune","Défenseur",20,"Maroc",4,0,0],[7,"","Nassim Laarej","Milieu",17,"Maroc",0,0,0],[7,"2","Ali Abdi","Défenseur",32,"Tunisie",6,1,0],[7,"6","Hicham Boudaoui","Milieu",27,"Algérie",9,0,0],[7,"7","Gauthier Hein","Milieu",30,"France",13,0,3],[7,"8","Morgan Sanson","Milieu",32,"France",6,0,0],[7,"9","Mohamed Amoura","Attaquant",26,"Algérie",11,3,3],[7,"10","Sofiane Diop","Milieu",26,"Maroc / France",12,2,3],[7,"19","Laurent Abergel","Milieu",33,"France",0,0,0],[7,"21","Isak Jansson","Milieu",24,"Suède",5,0,0],[7,"22","Issiaga Camara","Milieu",21,"Guinée",0,0,0],[7,"27","Niels Nkounkou","Défenseur",26,"France / Congo",11,0,2],[7,"28","Axel Witsel","Milieu",37,"Belgique / Martinique",11,0,0],[7,"29","Nathan Ngoumou","Milieu",26,"France / Cameroun",10,0,0],[7,"38","Aboulaye Camara","Milieu",18,"Mauritanie",1,0,0],[7,"39","Djibril Coulibaly","Milieu",18,"France / Mali",12,0,0],[7,"55","Youssouf Ndayishimiye","Milieu",28,"Burundi",13,1,0],[7,"87","Everton Pereira Da Silva","Milieu",19,"France / Brésil",3,0,0],[7,"92","Jonathan Clauss","Défenseur",34,"France",13,3,4],[7,"99","Salis Abdul Samed","Milieu",26,"Ghana / Côte d'Ivoire",0,0,0],[7,"11","Elye Wahi","Attaquant",23,"France / Côte d'Ivoire",12,9,2],[7,"41","Djelan Morana","Attaquant",18,"France",1,0,0],[7,"44","Zoumana Diallo","Attaquant",21,"France / Mali",1,0,0],[8,"1","Thâo Mouapa Mwa Meuraillo","Gardien",17,"France / Gabon",0,0,0],[8,"16","Nicolas Lemaître","Gardien",29,"France",2,0,6],[8,"30","Brice Samba","Gardien",32,"France / Congo",14,0,39],[8,"60","Kilian Belazzoug","Gardien",20,"Algérie / France",3,0,7],[8,"4","Charlie Cresswell","Défenseur",24,"Angleterre",18,0,1],[8,"5","Gonçalo Oliveira","Défenseur",20,"Portugal",5,0,0],[8,"14","Bryan Reynolds","Défenseur",25,"États-Unis",16,0,3],[8,"24","Anthony Rouault","Défenseur",25,"France",12,0,0],[8,"26","Quentin Merlin","Défenseur",24,"France",7,0,0],[8,"48","Abdelhamid Aït Boudlal","Défenseur",20,"Maroc",11,1,1],[8,"95","Przemysław Frankowski","Défenseur",31,"Pologne",11,1,2],[8,"6","Djaoui Cissé","Milieu",22,"France / Mali",11,0,0],[8,"10","Ludovic Blas","Milieu",28,"France",14,0,1],[8,"15","Ayanda Sishuba","Milieu",21,"Belgique / Afrique du Sud",0,0,0],[8,"17","Sebastian Szymański","Milieu",27,"Pologne",17,5,3],[8,"18","Mahamadou Nagida","Milieu",21,"Cameroun",19,1,3],[8,"21","Valentin Rongier","Milieu",32,"France",18,1,1],[8,"28","Adrien Thomasson","Milieu",33,"France / Croatie",17,3,3],[8,"35","Elías Legendre","Milieu",18,"Équateur / France",3,0,0],[8,"45","Mahdi Camara","Milieu",28,"France / Gambie",14,0,0],[8,"70","Arnaud Nordin","Milieu",28,"France / Martinique",7,1,0],[8,"6","Henrick Do Marcolino","Attaquant",20,"France / Gabon",3,0,0],[8,"7","Amadou Diallo","Attaquant",20,"France / Guinée",0,0,0],[8,"9","Esteban Lepaul","Attaquant",26,"France",14,12,1],[8,"11","Mousa Al-Tamari","Attaquant",29,"Jordanie",17,1,2],[8,"12","Eliezer Mayenda","Attaquant",21,"Espagne / France",16,1,0],[8,"22","Boulaye Dia","Attaquant",30,"France / Sénégal",17,7,0],[8,"90","Issa Soumaré","Attaquant",26,"Sénégal / Mauritanie",12,0,1],[8,"1","Noé Le Page","Gardien",18,"France",0,0,0],[8,"5","Ruben Lomet","Défenseur",18,"France",0,0,0],[8,"8","Florian Truffert","Défenseur",20,"France",0,0,0],[9,"1","Benjamin Leroy","Gardien",37,"France",0,0,0],[9,"21","Bingourou Kamara","Gardien",30,"Sénégal / France",0,0,0],[9,"38","Yvon Mvogo","Gardien",32,"Cameroun / Suisse",13,0,50],[9,"3","Montassar Talbi","Défenseur",28,"Tunisie / France",13,1,0],[9,"5","Formose Mendy","Défenseur",25,"Sénégal / Guinée-Bissau",0,0,0],[9,"30","Srdjan Kuzmić","Défenseur",22,"Slovénie",5,0,0],[9,"32","Nathaniel Adjei","Défenseur",24,"Ghana",12,0,0],[9,"55","Nosa Edward Obaretin","Défenseur",23,"Italie / Nigeria",5,0,0],[9,"95","Isaak Touré","Défenseur",23,"France / Côte d'Ivoire",6,1,0],[9,"2","Alec Georgen","Défenseur",28,"France",3,0,0],[9,"8","Noah Cadiou","Milieu",28,"Guadeloupe / France",13,1,0],[9,"10","Isak Jensen","Milieu",22,"Danemark",7,1,0],[9,"11","Théo Le Bris","Milieu",24,"France",9,0,0],[9,"14","Daniel Semedo","Milieu",23,"Portugal / France",0,0,0],[9,"17","Jean-Victor Makengo","Milieu",28,"France / RD Congo",13,2,0],[9,"19","Souleymane Faye","Milieu",23,"Sénégal",10,0,0],[9,"22","Bandiougou Fadiga","Milieu",25,"France / Mali",0,0,0],[9,"33","Gabin Bernardeau","Milieu",20,"France",13,1,0],[9,"43","Arsène Kouassi","Milieu",22,"Burkina Faso / Côte d'Ivoire",12,2,0],[9,"62","Arthur Avom","Milieu",21,"Cameroun",13,1,0],[9,"72","Noah Mbamba","Milieu",21,"Belgique / Congo",6,1,0],[9,"77","Panos Katseris","Milieu",25,"Grèce",5,3,0],[9,"9","Samir Haribou","Attaquant",19,"France / Comores",0,0,0],[9,"9","Mohamed Bamba","Attaquant",25,"Côte d'Ivoire",0,0,0],[9,"15","Tosin Aiyegun","Attaquant",28,"Bénin / Nigeria",6,0,0],[9,"18","Ibrahima Baldé","Attaquant",23,"France / Sénégal",8,1,0],[9,"42","Mamadou Koné","Attaquant",19,"Côte d'Ivoire",12,3,1],[10,"1","Naïme Said Mchindra","Gardien",21,"Comores / France",0,0,0],[10,"1","Théo Collin","Gardien",20,"France",0,0,0],[10,"16","Guillaume Restes","Gardien",21,"France / Côte d'Ivoire",13,0,39],[10,"2","Rasmus Nicolaisen","Défenseur",29,"Danemark",9,0,1],[10,"3","Mark McKenzie","Défenseur",27,"États-Unis / Jamaïque",14,1,0],[10,"5","Seny Koumbassa","Défenseur",19,"France / Guinée",10,0,0],[10,"8","Gaëtan Bakhouche","Défenseur",21,"France / Algérie",0,0,0],[10,"12","Christ Tapé","Défenseur",20,"Côte d'Ivoire",14,1,0],[10,"19","David Odogu","Défenseur",20,"Allemagne / Nigeria",0,0,0],[10,"22","Rafik Messali","Défenseur",23,"Algérie / France",9,0,0],[10,"25","Frédéric Efuele Ngoyala","Défenseur",21,"RD Congo / France",0,0,0],[10,"94","Ismail Diallo","Défenseur",23,"France / Sénégal",11,1,0],[10,"6","Alexis Vossah","Milieu",18,"France / Togo",10,0,0],[10,"6","Noah Lahmadi","Milieu",21,"France / Algérie",0,0,0],[10,"7","Julián Vignolo","Milieu",20,"Argentine",5,0,0],[10,"8","Thomas Jørgensen","Milieu",21,"Danemark",14,4,1],[10,"11","Sion Oppong","Milieu",19,"Suède / Ghana",11,2,1],[10,"14","Niko Sigur","Milieu",23,"Canada",11,0,0],[10,"15","Darris Zema","Milieu",19,"France / Algérie",0,0,0],[10,"17","Abu Francis","Milieu",25,"Ghana",0,0,0],[10,"18","Mathis Amougou","Milieu",20,"France / Cameroun",0,0,0],[10,"23","Cristian Cásseres","Milieu",26,"Venezuela",14,0,6],[10,"31","Niklas Schmidt","Milieu",28,"Allemagne",6,0,0],[10,"37","Ilyas Azizi","Milieu",18,"France / Maroc",10,0,0],[10,"9","Santiago Hidalgo","Attaquant",21,"Argentine / Italie",13,1,0],[10,"13","Jacen Russell-Rowe","Attaquant",24,"Canada / Jamaïque",14,3,0],[10,"15","Aron Dønnum","Attaquant",28,"Norvège",8,1,1],[10,"20","Casper Tengstedt","Attaquant",26,"Danemark",12,6,2],[10,"49","Aymen Amaaouch","Attaquant",17,"France / Maroc",1,0,0],[11,"1","Régis Gurtner","Gardien",40,"France",0,0,0],[11,"16","Mathieu Gorgelin","Gardien",36,"France",0,0,0],[11,"40","Robin Risser","Gardien",22,"France",20,0,62],[11,"60","Ilan Jourdren","Gardien",18,"France",0,0,0],[11,"3","Maik Nawrocki","Défenseur",25,"Pologne",3,0,0],[11,"4","Nidal Čelik","Défenseur",20,"Bosnie",0,0,0],[11,"6","Samson Baidoo","Défenseur",22,"Autriche / Ghana",12,0,0],[11,"13","Jhoanner Chávez","Défenseur",24,"Équateur",3,0,0],[11,"20","Jean-Clair Todibo","Défenseur",26,"France / Guyane",12,0,0],[11,"24","Jonathan Gradit","Défenseur",34,"France",5,0,0],[11,"25","Ismaëlo Ganiou","Défenseur",21,"France / Burkina Faso",13,1,0],[11,"31","Souleymane Sagnan","Défenseur",21,"France / Mali",4,0,0],[11,"32","Kyllian Antonio","Défenseur",18,"France",13,0,0],[11,"2","Ruben Aguilar","Défenseur",33,"France / Espagne",16,3,1],[11,"5","Andrija Bulatović","Milieu",19,"Monténégro",14,1,0],[11,"8","Yacine Titraoui","Milieu",23,"Algérie",16,0,0],[11,"14","Matthieu Udol","Défenseur",30,"France / Guadeloupe",19,3,3],[11,"19","Abdallah Sima","Attaquant",25,"Sénégal",12,7,1],[11,"21","Amadou Haidara","Milieu",28,"Mali",19,0,0],[11,"22","Michał Skóraś","Milieu",26,"Pologne",16,0,1],[11,"23","Saud Abdulhamid","Défenseur",27,"Arabie saoudite",14,1,1],[11,"27","Michaël Cuisance","Milieu",27,"France",16,1,0],[11,"28","Junior Kadile","Milieu",23,"France",11,0,0],[11,"38","Mezian Mesloub","Milieu",17,"Portugal",12,0,1],[11,"7","Florian Sotoca","Attaquant",36,"France",13,1,3],[11,"9","Thorgan Hazard","Attaquant",33,"Belgique",10,1,1],[11,"10","Florian Thauvin","Attaquant",33,"France",20,9,11],[11,"11","Odsonne Édouard","Attaquant",28,"France / Guyane",9,1,0],[11,"29","Franjo Ivanović","Attaquant",23,"Croatie",15,3,0],[11,"37","Moussa Diarra","Attaquant",19,"Côte d'Ivoire",0,0,0],[11,"8","Leopold Joursky","Milieu",18,"France",0,0,0],[11,"44","Kaky Ali Diarra","Milieu",17,"France",0,0,0],[12,"1","Augustin Delbecque","Gardien",24,"France",0,0,0],[12,"1","Ewan Hatfout","Gardien",26,"France / Algérie",3,0,5],[12,"98","Nicolas Kocik","Gardien",28,"France / Pologne",11,0,42],[12,"4","Théo Eyoum","Défenseur",24,"France",2,0,0],[12,"5","Harold Voyer","Défenseur",29,"France",9,0,0],[12,"6","Lenny Videira","Défenseur",20,"France",0,0,0],[12,"15","Noa Boissé","Défenseur",20,"France",11,0,0],[12,"16","Raúl Torrente","Défenseur",25,"Espagne",7,0,0],[12,"17","Samuel Yohou","Défenseur",35,"France / Côte d'Ivoire",11,0,0],[12,"19","Djibril Sidibé","Défenseur",34,"France / Mali",5,0,0],[12,"26","Rayan Bamba","Défenseur",22,"France / Côte d'Ivoire",11,0,2],[12,"6","Edwin Quarshie","Milieu",31,"France / Ghana",0,0,0],[12,"8","Alexandre Lauray","Milieu",29,"France",9,0,0],[12,"9","Antoine Rabillard","Milieu",31,"France",11,1,0],[12,"10","Jean Vercruysse","Milieu",26,"France",12,1,1],[12,"10","Martin Rossignol","Milieu",23,"France",0,0,0],[12,"11","Adil Bourabaa","Milieu",21,"Algérie / France",5,3,2],[12,"18","Lucas Buades","Milieu",28,"France / Espagne",9,0,1],[12,"22","Lucas Calodat","Milieu",24,"France / Guadeloupe",13,1,2],[12,"23","Daouda Traoré","Milieu",20,"France / Sénégal",7,0,0],[12,"29","Lucas Bretelle","Milieu",24,"France",12,0,1],[12,"76","Yasser Larouci","Milieu",25,"Algérie / France",7,0,0],[12,"7","Billal Brahimi","Attaquant",26,"Algérie / France",6,0,0],[12,"13","Habib Diallo","Attaquant",31,"Sénégal / France",7,1,0],[12,"14","Louis Mafouta","Attaquant",32,"Centrafrique / France",13,6,1],[12,"20","William Harhouz","Attaquant",26,"France / Algérie",7,0,0],[12,"25","Dame Guèye","Attaquant",31,"Sénégal",13,1,0],[12,"28","Erwan Colas","Attaquant",29,"France",5,2,0],[12,"37","Adnane Kharroubi","Attaquant",20,"Maroc / France",1,0,0],[13,"1","Filip Jørgensen","Gardien",24,"Danemark / Suède",13,0,39],[13,"12","Miłosz Piekutowski","Gardien",20,"Pologne",0,0,0],[13,"4","Jeyland Mitchell","Défenseur",22,"Costa Rica",8,0,0],[13,"6","Ismaël Doukouré","Défenseur",23,"France / Côte d'Ivoire",7,0,0],[13,"15","Mateo del Blanco","Défenseur",23,"Argentine / Espagne",4,0,0],[13,"16","Genesis Antwi","Défenseur",19,"Suède / Angleterre",9,0,0],[13,"24","Lucas Høgsberg","Défenseur",20,"Danemark",9,0,0],[13,"28","Tyrese Noubissie","Défenseur",17,"France / Angleterre",2,0,0],[13,"31","Karim Coulibaly","Défenseur",19,"Allemagne / Côte d'Ivoire",11,0,0],[13,"36","Oso","Défenseur",23,"Espagne",8,0,2],[13,"43","Yoann Becker","Défenseur",17,"France",0,0,0],[13,"8","Maxi Oyedele","Milieu",22,"Pologne / Angleterre",0,0,0],[13,"10","Giovanni Reyna","Milieu",24,"États-Unis / Portugal",12,3,0],[13,"11","Sebastian Nanasi","Milieu",24,"Suède / Hongrie",10,1,3],[13,"14","Dário Essugo","Milieu",21,"Portugal / Angola",9,2,1],[13,"20","Martial Godo","Milieu",23,"Côte d'Ivoire / Angleterre",6,1,0],[13,"21","Pape Demba Diop","Milieu",23,"Sénégal",13,0,0],[13,"23","Diogo Sousa","Milieu",20,"Portugal",12,1,1],[13,"26","Omari Kellyman","Milieu",21,"Angleterre / Irlande du Nord",2,0,0],[13,"29","Samir El Mourabet","Milieu",21,"Maroc / France",11,1,0],[13,"45","Benjamin Brantlind","Milieu",18,"Suède",1,0,0],[13,"80","Gessime Yassine","Milieu",21,"France / Maroc",13,4,4],[13,"7","Sam Amo-Ameyaw","Attaquant",20,"Angleterre / Ghana",11,2,1],[13,"9","Joaquín Panichelli","Attaquant",24,"Argentine",0,0,0],[13,"10","Ghianny Kodia","Attaquant",19,"France / Côte d'Ivoire",0,0,0],[13,"14","Sékou Mara","Attaquant",24,"France / Sénégal",2,0,0],[13,"19","Fabio Baldé","Attaquant",21,"Portugal",4,0,0],[13,"30","Jacobo Ortega","Attaquant",20,"Espagne",13,1,1],[13,"40","Conrad Harder","Attaquant",21,"Danemark",11,3,1],[13,"7","Yaya Diémé","",19,"Sénégal",3,0,0],[14,"1","Paul Nardi","Gardien",32,"France",7,0,20],[14,"23","Mamadou Diop","Gardien",26,"Mauritanie / France",6,0,23],[14,"37","Louis Mezerette","Gardien",20,"France",0,0,0],[14,"","Saad Agouzoul","Défenseur",29,"Maroc",0,0,0],[14,"2","Salimou Danfakha","Défenseur",18,"France / Sénégal",0,0,0],[14,"4","Elikya Legros","Défenseur",18,"France / RD Congo",5,0,0],[14,"4","Axel Tuanzebe","Défenseur",29,"RD Congo / Angleterre",9,0,0],[14,"11","Ackah-Tidiane Zoukrou","Défenseur",18,"France",0,0,0],[14,"13","Telli Siwe","Défenseur",21,"France / Cameroun",4,0,0],[14,"15","Christ Makosso","Défenseur",22,"Congo",9,0,1],[14,"20","Sinaly Diomandé","Défenseur",25,"Côte d'Ivoire",6,0,0],[14,"24","Bryan Okoh","Défenseur",23,"Suisse / États-Unis",0,0,0],[14,"27","Lamine Sy","Défenseur",24,"France / Sénégal",11,1,0],[14,"29","Marvin Senaya","Défenseur",25,"France / Togo",5,0,1],[14,"44","Mamoudou Cissokho","Défenseur",18,"France / Sénégal",1,0,0],[14,"49","Xiangxin Wei","Défenseur",18,"Chine",0,0,0],[14,"92","Clément Akpa","Défenseur",25,"Côte d'Ivoire / France",11,0,0],[14,"93","Sékou Fofana","Défenseur",23,"France / Côte d'Ivoire",0,0,0],[14,"3","Rémy Labeau-Lascary","Milieu",23,"France / Guadeloupe",9,1,0],[14,"5","Kévin Danois","Milieu",22,"France / Guadeloupe",12,0,1],[14,"8","Naouirou Ahamada","Milieu",24,"France / Comores",13,0,0],[14,"10","Tidiane Devernois","Milieu",19,"France / Sénégal",0,0,0],[14,"17","Pierre Ekwah","Milieu",24,"France / Ghana",9,0,0],[14,"18","Assane Dioussé","Milieu",29,"Sénégal",0,0,0],[14,"21","Romain Faivre","Milieu",28,"France / Algérie",12,2,3],[14,"22","Fredrik Oppegård","Milieu",24,"Norvège",11,0,0],[14,"34","Lamfia Dioubaté","Milieu",19,"France / Guinée",6,0,0],[14,"46","Arthur Piedfort","Milieu",21,"Belgique",12,0,0],[14,"77","Aristide Zossou","Milieu",21,"Côte d'Ivoire / Bénin",6,0,0],[14,"","Eros Maddy","Attaquant",25,"Pays-Bas / Liberia",0,0,0],[14,"9","Cameron Archer","Attaquant",25,"Angleterre",11,7,0],[14,"10","Danny Namaso","Attaquant",26,"Cameroun / Angleterre",10,3,2],[14,"31","Ryan Rodin","Attaquant",20,"France / Martinique",0,0,0],[14,"47","Youssef Khoudda","Attaquant",19,"Maroc / France",3,0,0],[15,"1","Zacharie Boucher","Gardien",34,"France / La Réunion",0,0,0],[15,"33","Patrick Beach","Gardien",23,"Australie",7,0,17],[15,"40","Hillel Konaté","Gardien",31,"France / Côte d'Ivoire",6,0,16],[15,"2","Lucas Maronnier","Défenseur",26,"France",12,2,0],[15,"2","Noah Donkor","Défenseur",20,"France / Ghana",5,0,0],[15,"3","Anis Ouzenadji","Défenseur",20,"France / Algérie",8,0,3],[15,"4","Junior Diaz","Défenseur",23,"Côte d'Ivoire / France",11,0,0],[15,"4","Tom Akpakoun","Défenseur",21,"France / Bénin",0,0,0],[15,"5","Paolo Gozzi","Défenseur",25,"Italie / Nigeria",4,0,0],[15,"6","Adrien Monfray","Défenseur",35,"France / Algérie",13,0,0],[15,"14","Ismaël Boura","Défenseur",26,"Comores / France",5,1,0],[15,"34","Lassana Simakha","Défenseur",19,"France / Sénégal",0,0,0],[15,"41","Enisio Carneiro","Défenseur",19,"France / Portugal",0,0,0],[15,"44","Yvann Titi","Défenseur",20,"France / Angola",3,0,0],[15,"6","Roman Murcy","Milieu",20,"France / La Réunion",0,0,0],[15,"8","Mouhamed Diop","Milieu",26,"Sénégal",13,2,1],[15,"11","Iron Gomis","Milieu",27,"France / Sénégal",11,0,0],[15,"17","Antoine Mille","Milieu",29,"France",13,3,1],[15,"22","Hugo Picard","Milieu",23,"France",11,0,0],[15,"26","Alexandre Phliponeau","Milieu",26,"France",4,0,0],[15,"29","Dermane Karim","Milieu",22,"Togo / Pays-Bas",12,0,0],[15,"36","Idrissa Soukouna","Milieu",18,"France / Mali",3,0,0],[15,"7","Kandet Diawara","Attaquant",26,"France / Guinée",13,0,3],[15,"7","Amadou Diakité","Attaquant",21,"France / Mali",0,0,0],[15,"9","Jérémy Le Douaron","Attaquant",28,"France",10,1,0],[15,"10","Merwan Ifnaoui","Attaquant",28,"France / Maroc",10,0,0],[15,"11","Ibrahim Traoré","Attaquant",20,"France / Mali",0,0,0],[15,"20","Renaud Ripart","Attaquant",33,"France",13,2,0],[15,"23","Timothé Nkada","Attaquant",27,"France / Cameroun",10,1,1],[15,"37","Christ Batola","Attaquant",17,"France / Congo",2,0,0],[15,"39","Yacouba Koné","Attaquant",19,"Côte d'Ivoire",5,0,0],[16,"1","Anthony Lopes","Gardien",36,"Portugal / France",13,0,52],[16,"16","Melvin Zinga","Gardien",24,"France / Congo",0,0,0],[16,"40","Oumar Pona","Gardien",20,"France / Guinée",0,0,0],[16,"2","Carlens Arcus","Défenseur",30,"Haïti",12,1,0],[16,"4","Ousmane Camara","Défenseur",23,"Mali / France",12,0,1],[16,"17","Joseph Kalulu","Défenseur",22,"France / RD Congo",12,0,1],[16,"20","Marius Louër","Défenseur",19,"France",3,0,0],[16,"21","Jordan Lefort","Défenseur",33,"France",10,0,0],[16,"24","Emmanuel Biumla","Défenseur",21,"France / Cameroun",5,0,0],[16,"34","Maël Gernigon","Défenseur",17,"France",4,0,0],[16,"6","Louis Mouton","Milieu",24,"France",6,0,0],[16,"8","Branco van den Boomen","Milieu",31,"Pays-Bas",13,1,3],[16,"11","Harouna Djibirin","Milieu",20,"Cameroun",10,1,0],[16,"14","Yassine Belkhdim","Milieu",24,"Maroc / France",13,0,0],[16,"18","Jim Allevinah","Milieu",31,"Gabon / France",13,0,0],[16,"26","Anthony Bermont","Milieu",21,"France",9,0,0],[16,"27","Lillian Rao-Lisoa","Milieu",26,"France / Madagascar",12,1,0],[16,"36","Bané Diatta","Milieu",18,"France",5,0,0],[16,"37","Jules Bouffandeau","Milieu",17,"France",1,0,0],[16,"93","Haris Belkebla","Milieu",32,"Algérie / France",8,0,0],[16,"7","Usman Simbakoli","Attaquant",24,"Centrafrique / France",9,0,0],[16,"9","Prosper Peter","Attaquant",19,"France / Nigeria",12,2,0],[16,"10","Amine Sbaï","Attaquant",26,"Maroc / France",13,1,1],[16,"19","Amine El Ouazzani","Attaquant",25,"Maroc / France",11,4,2],[16,"35","Mamadou Diallo","Attaquant",16,"France",0,0,0],[16,"33","Haris Toholin","",18,"France / Bénin",0,0,0],[17,"16","Arnaud Bodart","Gardien",28,"Belgique",5,0,26],[17,"40","Alex Teixeira","Gardien",19,"France",0,0,0],[17,"77","Lionel Mpasi","Gardien",32,"RD Congo / France",3,0,19],[17,"93","Gauthier Gallon","Gardien",33,"France",6,0,7],[17,"5","Ahmed Touba","Défenseur",28,"Algérie / Belgique",12,0,0],[17,"6","Junior Mwanga","Défenseur",23,"France / RD Congo",11,0,0],[17,"15","Ayumu Seko","Défenseur",26,"Japon",11,0,1],[17,"23","Vincent Sasso","Défenseur",35,"France",6,1,0],[17,"29","Stephan Zagadou","Défenseur",18,"France / Côte d'Ivoire",0,0,0],[17,"35","Bocar Wade","Défenseur",18,"France",2,0,0],[17,"97","Lamine Ndiaye","Défenseur",21,"Sénégal",6,1,0],[17,"7","Amir Richardson","Milieu",24,"Maroc / France",13,0,0],[17,"11","Hakim Dongopandji","Milieu",19,"France / Centrafrique",7,0,1],[17,"12","Elias Jelert","Milieu",23,"Danemark",6,0,0],[17,"14","Rassoul Ndiaye","Milieu",25,"France / Sénégal",10,0,0],[17,"20","Djibril Ouziad","Milieu",19,"France",12,0,0],[17,"24","Guy-Noël Zohouri","Milieu",19,"France / Côte d'Ivoire",2,0,0],[17,"25","Ally Samatta","Milieu",33,"Tanzanie",12,2,0],[17,"26","Simon Ebonog","Milieu",22,"Cameroun / France",11,0,0],[17,"27","Enzo Koffi","Milieu",20,"France / Côte d'Ivoire",10,0,0],[17,"30","Sota Nakamura","Milieu",24,"Japon",11,1,1],[17,"32","Timothée Pembélé","Milieu",24,"France / RD Congo",3,0,0],[17,"33","Louis Moussier","Milieu",20,"France",1,0,0],[17,"34","Thomas Rousseau","Milieu",18,"France",0,0,0],[17,"38","Rayan Fofana","Milieu",20,"France / Côte d'Ivoire",10,2,1],[17,"78","Daren Mosengo","Milieu",20,"France / RD Congo",4,0,0],[17,"94","Abdoulaye Touré","Milieu",32,"France / Guinée",0,0,0],[17,"","Élysée Logbo","Attaquant",22,"France / Côte d'Ivoire",0,0,0],[17,"9","Josh Maja","Attaquant",27,"Nigeria / Angleterre",13,5,0],[17,"10","Felix Mambimbi","Attaquant",25,"Suisse / RD Congo",0,0,0],[17,"17","Kaito Mizuta","Attaquant",26,"Japon",10,0,2],[17,"19","Joan Tincrès","Attaquant",20,"France",1,0,0]];
+for(const [ci,num,n,pos,age,pays,m,b,x] of SQ)PL.push({real:2,sq:CLUBS[ci][0],ci,num,n,pos:pos||"Poste non indiqué",age,pays,c:CLUBS[ci][2],club:CLUBS[ci][1],m,...(pos=="Gardien"?{arr:x}:{b,pd:x})});
+const VID={"Désiré Doué":["Son but contre le FC Barcelone","Ligue des champions 2026-27 · vidéo officielle UEFA","https://fr.uefa.com/uefachampionsleague/video/02aa-21e0c120e27a-4aa23724876a-1000--le-but-de-desire-doue-pour-paris-face-au-fc-bacelona/"]};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let uid=0;
+function shirt(s,name,num){
+ const id="k"+(uid++),[a,b,c]=s.c;
+ const body="M62 22 L86 12 Q100 26 114 12 L138 22 L186 52 L166 90 L146 80 L146 188 L54 188 L54 80 L34 90 L14 52 Z";
+ let p="";
+ if(s.pat=="stripes")for(let x=54;x<146;x+=24)p+=`<rect x="${x+12}" y="0" width="12" height="200" fill="${b}"/>`;
+ if(s.pat=="pinstripe")for(let x=58;x<146;x+=12)p+=`<rect x="${x}" y="0" width="3" height="200" fill="${b}"/>`;
+ if(s.pat=="hoops")for(let y=30;y<200;y+=30)p+=`<rect x="0" y="${y}" width="200" height="15" fill="${b}"/>`;
+ if(s.pat=="sash")p=`<polygon points="40,40 80,20 170,190 130,200" fill="${b}"/>`;
+ if(s.pat=="halves")p=`<rect x="100" y="0" width="100" height="200" fill="${b}"/>`;
+ if(s.pat=="chevron")p=`<polyline points="50,60 100,100 150,60" fill="none" stroke="${b}" stroke-width="16"/>`;
+ if(s.pat=="checks")for(let y=0;y<200;y+=22)for(let x=(y/22%2)*22;x<200;x+=44)p+=`<rect x="${x}" y="${y}" width="22" height="22" fill="${b}"/>`;
+ if(s.pat=="fade")p=`<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="200" height="200" fill="url(#g${id})"/>`;
+ const ink=["#ffffff","#f5f0e6","#ffd400","#9be22d"].includes(a)?"#1a1a1a":"#ffffff";
+ const back=name||num?`<rect x="62" y="64" width="76" height="${name?72:52}" rx="6" fill="#0006"/>${name?`<text x="100" y="82" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="15" fill="#fff">${esc(name)}</text>`:""}<text x="100" y="${name?128:108}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="46" fill="#fff">${esc(num||"")}</text>`:
+  `<text x="100" y="66" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="13" fill="${ink}" opacity=".9">FM+</text>`;
+ return `<svg viewBox="0 0 200 200" role="img" aria-label="Maillot ${esc(s.n)}"><defs><clipPath id="${id}"><path d="${body}"/></clipPath></defs><g clip-path="url(#${id})"><rect width="200" height="200" fill="${a}"/>${p}<path d="M14 52 L62 22 L54 80 L34 90 Z M186 52 L138 22 L146 80 L166 90 Z" fill="${s.pat=="checks"||s.pat=="hoops"?a:"none"}"/></g><path d="${body}" fill="none" stroke="#0003" stroke-width="2"/><path d="M86 12 Q100 30 114 12" fill="none" stroke="${c}" stroke-width="6"/>${back}</svg>`;
+}
+const store={get(){try{return JSON.parse(localStorage.getItem("fm-cart")||"[]")}catch(e){return []}},set(v){try{localStorage.setItem("fm-cart",JSON.stringify(v))}catch(e){}}};
+let cart=store.get(),cat="Tous",pos="Tous",team="Tous",cur=null,size="M",sel=null;
+const fmt=n=>n.toLocaleString("fr-FR",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+" €";
+
+$("#heroShirts").innerHTML=shirt(SHIRTS[1])+shirt(SHIRTS[0],"FOOT MAX","10")+shirt(SHIRTS[3]);$("#heroShirts").querySelectorAll("svg:not(.cup)").forEach(x=>x.classList.add("sh"));
+
+function renderShop(){
+ const cats=["Tous",...new Set(SHIRTS.map(s=>s.cat))];
+ $("#cats").innerHTML=cats.map(c=>`<button class="chip${c==cat?" on":""}" data-c="${c}">${c}</button>`).join("");
+ $("#grid").innerHTML=SHIRTS.filter(s=>cat=="Tous"||s.cat==cat).map(s=>`<article class="item"><div class="pic">${shirt(s)}</div><div class="txt">${s.tag?`<span class="tag">${s.tag}</span>`:""}<h3>${s.n}</h3><p>${s.cat} · ${s.d}</p><div class="row"><span class="price">${fmt(s.p)}</span><button class="add" data-id="${s.id}">Choisir</button></div></div></article>`).join("");
+}
+$("#cats").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){cat=b.dataset.c;renderShop()}});
+$("#grid").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b)openShirt(b.dataset.id)});
+
+function openShirt(id,name="",num=""){
+ cur=SHIRTS.find(s=>s.id==id);size="M";
+ $("#mTitle").textContent="Maillot "+cur.n;$("#mDesc").textContent=cur.d;
+ $("#mName").value=name;$("#mNum").value=num;
+ drawModal();$("#modal").classList.add("open");$("#mClose").focus();
+}
+function drawModal(){
+ const n=$("#mName").value.trim().toUpperCase(),u=$("#mNum").value.replace(/\D/g,"");
+ $("#mPic").innerHTML=shirt(cur,n,u);
+ $("#mPrice").textContent=fmt(cur.p+(n?10:0));
+ $("#mSizes").innerHTML=["XS","S","M","L","XL","XXL"].map(z=>`<button class="${z==size?"on":""}" data-z="${z}">${z}</button>`).join("");
+}
+$("#mSizes").addEventListener("click",e=>{const b=e.target.closest("[data-z]");if(b){size=b.dataset.z;drawModal()}});
+$("#mName").addEventListener("input",drawModal);$("#mNum").addEventListener("input",drawModal);
+const close=()=>$("#modal").classList.remove("open");
+$("#mClose").addEventListener("click",close);
+$("#modal").addEventListener("click",e=>{if(e.target.id=="modal")close()});
+document.addEventListener("keydown",e=>{if(e.key=="Escape")close()});
+$("#mAdd").addEventListener("click",()=>{
+ const n=$("#mName").value.trim().toUpperCase(),u=$("#mNum").value.replace(/\D/g,"");
+ const k=[cur.id,size,n,u].join("|"),f=cart.find(l=>l.k==k);
+ f?f.q++:cart.push({k,id:cur.id,size,n,u,q:1});
+ store.set(cart);close();renderCart();
+ const b=$("#count");b.animate&&b.animate([{transform:"scale(1.6)"},{transform:"scale(1)"}],{duration:300});
+});
+
+function renderCart(){
+ const q=cart.reduce((a,l)=>a+l.q,0);$("#count").textContent=q;
+ const sub=cart.reduce((a,l)=>{const s=SHIRTS.find(x=>x.id==l.id);return a+(s.p+(l.n?10:0))*l.q},0);
+ const ship=sub==0||sub>=80?0:4.9;
+ $("#sub").textContent=fmt(sub);$("#ship").textContent=sub&&!ship?"Offerte":fmt(ship);$("#tot").textContent=fmt(+(sub+ship).toFixed(2));
+ $("#lines").innerHTML=cart.length?cart.map((l,i)=>{const s=SHIRTS.find(x=>x.id==l.id);return `<div class="line">${shirt(s,l.n,l.u)}<div><h3>${s.n}</h3><span class="note">Taille ${l.size}${l.n||l.u?" · flocage "+esc((l.n+" "+l.u).trim()):""}</span><div class="qty"><button data-m="${i}" aria-label="Retirer un">−</button><b>${l.q}</b><button data-p="${i}" aria-label="Ajouter un">+</button></div></div><b>${fmt((s.p+(l.n?10:0))*l.q)}</b></div>`}).join(""):`<div class="empty">Ton panier est vide.<br><a href="#boutique"><button class="add" style="margin-top:12px">Voir les maillots</button></a></div>`;
+ $("#msg").classList.remove("show");
+}
+$("#lines").addEventListener("click",e=>{const m=e.target.closest("[data-m]"),p=e.target.closest("[data-p]");
+ if(p)cart[p.dataset.p].q++;
+ if(m){const l=cart[m.dataset.m];l.q--;if(!l.q)cart.splice(m.dataset.m,1)}
+ if(m||p){store.set(cart);renderCart()}});
+$("#buy").addEventListener("click",()=>{if(cart.length)$("#msg").classList.add("show")});
+
+const ini=n=>n.split(" ").map(w=>w[0]).join("").slice(0,2);
+function renderPlayers(){
+ const q=$("#q").value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+ const P=["Tous","Attaquant","Milieu","Défenseur","Gardien"];
+ 
+ $("#poss").innerHTML=P.map(p=>`<button class="chip${p==pos?" on":""}" data-pos="${p}">${p}</button>`).join("");
+ const tf=p=>team=="Tous"||team=="Ronaldo"&&p.real==1||p.sq==team;
+ const list=PL.map((p,i)=>({...p,i})).filter(p=>tf(p)&&(pos=="Tous"||p.pos==pos)&&(p.n+" "+p.club+" "+p.pays).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").includes(q));
+ $("#plist").innerHTML=list.length?list.map(p=>`<button class="pl${p.i===sel?" on":""}" data-i="${p.i}"><span class="av" style="background:${p.c}">${ini(p.n)}</span><span><b>${p.n}</b><small>${p.pos} · ${p.club} · ${p.pays}</small></span><span class="note2">${p.real==1?"★":p.real==2?(p.num?esc(p.num):""):p.note.toFixed(1)}</span></button>`).join(""):`<p class="empty">Aucun joueur trouvé.</p>`;
+ renderFiche();
+}
+function renderFiche(){
+ if(sel==null){$("#fiche").innerHTML="";return}
+ const p=PL[sel],gk=p.pos=="Gardien";
+ if(p.real==2){const gk=p.pos=="Gardien",cn=CLUBS[p.ci][1],cu=CLUBS[p.ci][3];
+ const k=gk?[[p.m,"matchs joués"],[p.arr,"arrêts"]]:[[p.m,"matchs joués"],[p.b,"buts"],[p.pd,"passes décisives"],[p.b+p.pd,"buts + passes"]];
+ const mates=PL.filter(x=>x.sq==p.sq&&!("arr" in x)),rk=gk?0:1+mates.filter(x=>x.b>p.b).length;
+ const sum=p.m?(gk?`Cette saison, il a joué ${p.m} matchs et fait ${p.arr} arrêts.`:`Cette saison, il a joué ${p.m} matchs, marqué ${p.b} but${p.b>1?"s":""} et fait ${p.pd} passe${p.pd>1?"s":""} décisive${p.pd>1?"s":""}.${p.b?` C'est le n°${rk} des buteurs de l'équipe${mates.filter(x=>x.b==p.b).length>1?" (à égalité)":""}.`:""}`):"Il n'a pas encore joué de match cette saison avec l'équipe première, d'après la source.";
+ $("#fiche").innerHTML=`<article class="fiche"><div class="ftop"><span class="av" style="background:${p.c}">${esc(p.num||ini(p.n))}</span><div><h3>${esc(p.n)}</h3><p>${p.pos} · ${cn} · ${esc(p.pays)} · ${p.age} ans</p></div><div class="big">${gk?p.arr:p.b}<small>${gk?"arrêts":"buts"} en 2026-27</small></div></div>
+ <div class="fbody"><div><span class="tag" style="background:var(--pitch)">Vrai joueur · saison 2026-27</span><p class="resume" style="margin-top:8px">${sum}</p><div class="kpis">${k.map(([v,l])=>`<div class="kpi"><div class="big">${v}</div><span>${l}</span></div>`).join("")}</div>${VID[p.n]?`<a class="vid" href="${VID[p.n][2]}" target="_blank" rel="noopener"><span class="pl3"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span><span><b>Voir la vidéo : ${VID[p.n][0]}</b><small>${VID[p.n][1]} · s'ouvre sur le site de l'UEFA</small></span></a>`:""}</div>
+ <div><b>${gk?"Gardiens de l'équipe":"Meilleurs buteurs de l'équipe"}</b>${(gk?PL.filter(x=>x.sq==p.sq&&"arr" in x).sort((a,b)=>b.arr-a.arr).slice(0,5).map(x=>[x.n,x.arr]):mates.slice().sort((a,b)=>b.b-a.b||b.pd-a.pd).slice(0,6).map(x=>[x.n,x.b])).map(([a,v],i,arr)=>`<div class="bar"><span>${esc(a.split(" ").slice(-1)[0])}</span><i><u class="${a==p.n?"top":""}" style="width:${arr[0][1]?v/arr[0][1]*100:0}%"></u></i><em>${v}</em></div>`).join("")}
+ <p class="note">Source : <a href="${cu}">Foot Mercato</a>, effectif et stats de la saison 2026-27 consultés le 12 décembre 2026. Pas de photo ni de logo officiel.</p></div></div></article>`;return}
+ if(p.real){const mx=Math.max(...p.clubs.map(c=>c[1]));
+ $("#fiche").innerHTML=`<article class="fiche"><div class="ftop"><span class="av" style="background:${p.c}">${ini(p.n)}</span><div><h3>${p.n}</h3><p>${p.pos} · ${p.club} · ${p.pays} · ${p.age} ans</p></div><div class="big">${p.b}<small>buts officiels en carrière</small></div></div>
+ <div class="fbody"><div><span class="tag" style="background:var(--pitch)">Vrai joueur · vraies stats</span><p class="resume" style="margin-top:8px">${p.r}</p><div class="kpis">${[[p.m.toLocaleString("fr-FR"),"matchs officiels"],[p.b,"buts"],[p.pd,"passes décisives (environ)"],[p.por,"matchs avec le Portugal (146 buts)"]].map(([v,l])=>`<div class="kpi"><div class="big">${v}</div><span>${l}</span></div>`).join("")}</div>
+ <p class="note">${(p.b/p.m).toFixed(2).replace(".",",")} but par match sur toute sa carrière.</p></div>
+ <div><b>Buts par équipe</b>${p.clubs.map(([a,v])=>`<div class="bar"><span>${a}</span><i><u class="${v==mx?"top":""}" style="width:${v/mx*100}%"></u></i><em>${v}</em></div>`).join("")}
+ <p class="note">Source : <a href="${p.url}">${p.src}</a>, chiffres au ${p.date}. Les sites ne sont pas tous d'accord à un ou deux buts près.</p></div></div></article>`;return}
+ const k=gk?[[p.m,"matchs"],[14,"matchs sans but encaissé"],[Math.round(p.min/90),"matchs complets"],[p.min.toLocaleString("fr-FR"),"minutes jouées"]]
+  :[[p.m,"matchs"],[p.b,"buts"],[p.pd,"passes décisives"],[p.min.toLocaleString("fr-FR"),"minutes jouées"]];
+ const best=Math.max(...Object.values(p.att));
+ $("#fiche").innerHTML=`<article class="fiche"><div class="ftop"><span class="av" style="background:${p.c}">${ini(p.n)}</span><div><h3>${p.n}</h3><p>${p.pos} · ${p.club} · ${p.pays} · ${p.age} ans</p></div><div class="big">${p.note.toFixed(1)}<small>note moyenne /10</small></div></div>
+ <div class="fbody"><div><p class="resume">${p.r}</p><div class="kpis">${k.map(([v,l])=>`<div class="kpi"><div class="big">${v}</div><span>${l}</span></div>`).join("")}</div>
+ ${gk?"":`<p class="note">${(p.b/p.m).toFixed(2).replace(".",",")} but par match · un but ou une passe décisive toutes les ${Math.round(p.min/(p.b+p.pd||1))} minutes</p>`}</div>
+ <div><b>Points forts</b>${Object.entries(p.att).map(([a,v])=>`<div class="bar"><span>${a.replace("_"," ")}</span><i><u class="${v==best?"top":""}" style="width:${v}%"></u></i><em>${v}</em></div>`).join("")}
+ <button class="add" id="buyP" style="margin-top:10px">Son maillot floqué</button></div></div></article>`;
+ $("#buyP").addEventListener("click",()=>openShirt("eclair",p.n.split(" ").pop().toUpperCase().slice(0,12),String(8+sel)));
+}
+$("#q").addEventListener("input",renderPlayers);
+$("#teams").innerHTML=`<option value="Tous">Tous les joueurs (${PL.length})</option><option value="Ronaldo">Cristiano Ronaldo</option><optgroup label="Ligue 1 2026-27">${CLUBS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("")}</optgroup>`;
+$("#teams").addEventListener("change",e=>{team=e.target.value;renderPlayers()});
+$("#poss").addEventListener("click",e=>{const b=e.target.closest("[data-pos]");if(b){pos=b.dataset.pos;renderPlayers()}});
+$("#plist").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){sel=+b.dataset.i;renderPlayers();$("#fiche").scrollIntoView({behavior:"smooth",block:"start"})}});
+
+function route(){
+ const h=location.hash.slice(1),v=["joueurs","panier"].includes(h)?h:"boutique";
+ for(const x of ["boutique","joueurs","panier"])$("#v-"+x).hidden=x!=v;
+ document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.v==v));
+ if(h=="shop")$("#shop").scrollIntoView();else if(["joueurs","panier","boutique"].includes(h))scrollTo(0,0);
+}
+addEventListener("hashchange",route);
+sel=0;renderShop();renderCart();renderPlayers();route();
+}
+</script>
+</body>
+</html>
