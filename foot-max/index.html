@@ -383,9 +383,10 @@ function renderPlayers(){
  const tf=p=>team=="Tous"||team=="Ronaldo"&&p.real==1||p.sq==team;
  const list=PL.map((p,i)=>({...p,i})).filter(p=>(q||tf(p))&&(pos=="Tous"||p.pos==pos)&&(p.n+" "+p.club+" "+p.pays).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").includes(q));
  const more=list.length-lim;
- $("#plist").innerHTML=list.length?list.slice(0,lim).map(p=>`<button class="pl${p.i===sel?" on":""}" data-i="${p.i}"><span class="av" style="background:${p.c}">${ini(p.n)}</span><span><b>${p.n}</b><small>${p.pos} · ${p.club} · ${p.pays}</small></span><span class="note2">${p.real==1?"":p.real==2?(p.num?esc(p.num):""):p.note.toFixed(1)}</span></button>`).join(""):`<p class="empty">Aucun joueur trouvé.</p>`;
+ $("#plist").innerHTML=list.length?list.slice(0,lim).map(p=>`<button class="pl${p.i===sel?" on":""}" data-i="${p.i}"><span class="av" data-ph="${esc(p.n)}" style="background:${p.c}">${ini(p.n)}</span><span><b>${p.n}</b><small>${p.pos} · ${p.club} · ${p.pays}</small></span><span class="note2">${p.real==1?"":p.real==2?(p.num?esc(p.num):""):p.note.toFixed(1)}</span></button>`).join(""):`<p class="empty">Aucun joueur trouvé.</p>`;
  $("#more").hidden=more<=0;$("#more").textContent=`Voir plus de joueurs (encore ${more})`;
  renderFiche();
+ listPhotos();
 }
 const fr=(v,d=2)=>v.toFixed(d).replace(".",",");
 function det(p){
@@ -415,6 +416,20 @@ function det(p){
   fo=`<div class="forme"><div><b>Forme de la saison</b><small>${gk?"arrêts par match":"buts + passes par match"} comparés aux joueurs du même poste, et temps de jeu</small></div><div class="fn">${fr(n,1)}<small>/10 · ${lb}</small></div><i><u style="width:${n*10}%"></u></i></div>`;}
  return fo+`<dl class="det">${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>${cmp}`;
 }
+async function wikiBatch(lg,names){const out={};
+ for(let i=0;i<names.length;i+=50){const part=names.slice(i,i+50);
+  try{const j=await (await fetch(`https://${lg}.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages|description&piprop=thumbnail&pithumbsize=160&titles=${encodeURIComponent(part.join("|"))}`)).json();
+   const q=j.query||{},map={};for(const n of q.normalized||[])map[n.to]=n.from;for(const n of q.redirects||[])map[n.to]=map[n.from]||n.from;
+   for(const pg of Object.values(q.pages||{})){const orig=map[pg.title]||pg.title;
+    if(pg.thumbnail&&/foot|soccer/i.test(pg.description||""))out[orig]={src:pg.thumbnail.source,url:`https://${lg}.wikipedia.org/wiki/${encodeURIComponent(pg.title.replace(/ /g,"_"))}`}}}catch(e){}}
+ return out}
+let phBusy=false;
+async function listPhotos(){if(phBusy)return;phBusy=true;
+ try{let todo=[...new Set([...document.querySelectorAll("#plist [data-ph]")].map(e=>e.dataset.ph))].filter(n=>PH[n]===undefined);
+  for(const lg of ["fr","en"]){if(!todo.length)break;const got=await wikiBatch(lg,todo);for(const n in got)PH[n]=got[n];todo=todo.filter(n=>!got[n])}
+  for(const n of todo)PH[n]=null;
+  document.querySelectorAll("#plist [data-ph]").forEach(e=>{const r=PH[e.dataset.ph];if(r&&!e.querySelector("img")){const im=new Image();im.alt="";im.onload=()=>{e.textContent="";e.appendChild(im);e.classList.add("ph")};im.src=r.src}});
+ }finally{phBusy=false}}
 const PH={};
 async function photo(p){
  let r=PH[p.n];
