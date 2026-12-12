@@ -117,6 +117,7 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;pad
 .bar i u{display:block;height:100%;background:var(--pitch);border-radius:6px}
 .bar i u.top{background:var(--acc)}
 .bar em{font-style:normal;font-weight:600;text-align:right}
+.forme{margin-top:16px;background:var(--pitch2);border-radius:12px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}.forme small{display:block;color:var(--soft);font-size:13px}.forme .fn{font:700 38px "Barlow Condensed",sans-serif;text-align:right}.forme .fn small{font:600 13px Barlow,sans-serif}.forme i{grid-column:1/-1;display:block;height:10px;border-radius:5px;background:var(--bg);overflow:hidden}.forme u{display:block;height:100%;background:var(--acc)}
 .det{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:16px 0 0;font-size:15px}.det dt{color:var(--soft);font-weight:600}.det dd{margin:0}
 .cmp{margin-top:16px}.cmp .cl{margin-top:10px;font-weight:600}.cmp .cl small{color:var(--soft);font-weight:400}
 .resume{font-size:17px;margin:0 0 12px}
@@ -374,7 +375,10 @@ function det(p){
   const ks=gk?[["arr","arrêts / match"]]:[["b","buts / match"],["pd","passes / match"]];
   cmp=`<div class="cmp"><b>Comparé aux ${grp.length} ${p.pos.toLowerCase()}s ${gl}</b>`+ks.map(([k,l])=>{const a=av(k),m=me(k),top=Math.max(a,m)||1,pc=1+grp.filter(x=>x[k]/x.m>m).length;
    return `<div class="cl">${l} <small>· n°${pc} sur ${grp.length}</small></div><div class="bar"><span>${esc(p.n.split(" ").slice(-1)[0])}</span><i><u class="top" style="width:${m/top*100}%"></u></i><em>${fr(m)}</em></div><div class="bar"><span>Moyenne</span><i><u style="width:${a/top*100}%"></u></i><em>${fr(a)}</em></div>`}).join("")+`</div>`;}
- return `<dl class="det">${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>${cmp}`;
+ let fo="";
+ if(p.m&&grp.length>4&&mx){const v=x=>gk?x.arr/x.m:(x.b+x.pd)/x.m,me=v(p),pct=grp.filter(x=>v(x)<me).length/grp.length,n=Math.round((7*pct+3*Math.min(p.m/mx,1))*10)/10,lb=n>=8?"en feu":n>=6?"en forme":n>=4?"correcte":"en retrait";
+  fo=`<div class="forme"><div><b>Forme de la saison</b><small>${gk?"arrêts par match":"buts + passes par match"} comparés aux joueurs du même poste, et temps de jeu</small></div><div class="fn">${fr(n,1)}<small>/10 · ${lb}</small></div><i><u style="width:${n*10}%"></u></i></div>`;}
+ return fo+`<dl class="det">${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>${cmp}`;
 }
 function renderFiche(){
  if(sel==null){$("#fiche").innerHTML="";return}
