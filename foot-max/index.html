@@ -24,6 +24,7 @@ header .wrap{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:
 nav{display:flex;gap:6px;flex-wrap:wrap}
 nav a{color:#fff;text-decoration:none;font-weight:600;padding:10px 14px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
 nav a.on{background:#fff;color:var(--pitch)}
+@media (max-width:430px){nav{gap:2px}nav a{padding:10px 9px;font-size:15px}}
 .count{background:var(--acc);color:#fff;border-radius:99px;font-size:13px;padding:0 7px;line-height:20px}
 .demo{background:var(--hl);color:#2a2100;font-size:14px;text-align:center;padding:6px 12px}
 .hero{background:radial-gradient(circle at 75% 45%,#1d8a55 0,transparent 55%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cg fill='%23ffd76a' fill-opacity='.22'%3E%3Cpath d='M33 20h24v8c0 9-5 15-12 15s-12-6-12-15z'/%3E%3Cpath d='M33 23h-5c0 7 4 10 7 11l1-3c-2-1-4-3-4-5h2zM57 23h5c0 7-4 10-7 11l-1-3c2-1 4-3 4-5h-2z'/%3E%3Crect x='42' y='42' width='6' height='8'/%3E%3Crect x='36' y='50' width='18' height='6' rx='1'/%3E%3C/g%3E%3C/svg%3E") 0 0/36px 36px,var(--pitch);color:#fff;overflow:hidden;position:relative}
@@ -146,6 +147,7 @@ footer b{color:#fff}
  <nav>
   <a href="#boutique" data-v="boutique">Boutique</a>
   <a href="#joueurs" data-v="joueurs">Joueurs</a>
+  <a href="#resumes" data-v="resumes">Résumés</a>
   <a href="#panier" data-v="panier">Panier <span class="count" id="count">0</span></a>
  </nav>
 </div></header>
@@ -184,6 +186,19 @@ footer b{color:#fff}
    <h3>Et pour avoir tous les joueurs du monde ?</h3>
    <p style="margin:0">Il faudrait brancher l'app sur un service de données sportives (une « API foot ») qui envoie automatiquement les joueurs, les clubs et les stats à jour après chaque match. Certains sont gratuits avec des limites, les plus complets sont payants. Pour l'instant, l'app a toute la Ligue 1, presque toute la Ligue des champions et Cristiano Ronaldo.</p>
   </div>
+ </section>
+</div>
+
+<div id="v-resumes" hidden>
+ <section class="wrap">
+  <div class="head"><h2>Résumés de Ligue 1</h2></div>
+  <div class="more" style="margin-top:0">
+   <h3>Tous les matchs en vidéo</h3>
+   <p>Les résumés officiels et les replays de tous les matchs de Ligue 1 sont sur <b>Ligue 1+</b>, la plateforme de la Ligue. Ils arrivent quelques heures après chaque match, au plus tard le lundi matin.</p>
+   <p><a class="add" style="display:inline-block;text-decoration:none;padding:12px 18px;border-radius:12px;font-weight:700" href="https://ligue1.com/fr/offres-ligue1plus" target="_blank" rel="noopener">Voir les résumés sur Ligue 1+</a></p>
+   <p class="note">Ligue 1+ est payant (à partir de 11,99 € par mois). Les vidéos s'ouvrent sur le site officiel : Foot Max + n'héberge aucune vidéo de match.</p>
+  </div>
+  <div class="more"><h3>Les 18 clubs de la saison 2026-27</h3><div class="chips" id="rclubs"></div><p class="note">Touche un club pour voir ses joueurs et leurs stats.</p></div>
  </section>
 </div>
 
@@ -415,12 +430,14 @@ $("#poss").addEventListener("click",e=>{const b=e.target.closest("[data-pos]");i
 $("#plist").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){sel=+b.dataset.i;renderPlayers();$("#fiche").scrollIntoView({behavior:"smooth",block:"start"})}});
 
 function route(){
- const h=location.hash.slice(1),v=["joueurs","panier"].includes(h)?h:"boutique";
- for(const x of ["boutique","joueurs","panier"])$("#v-"+x).hidden=x!=v;
+ const h=location.hash.slice(1),v=["joueurs","panier","resumes"].includes(h)?h:"boutique";
+ for(const x of ["boutique","joueurs","panier","resumes"])$("#v-"+x).hidden=x!=v;
  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.v==v));
- if(h=="shop")$("#shop").scrollIntoView();else if(["joueurs","panier","boutique"].includes(h))scrollTo(0,0);
+ if(h=="shop")$("#shop").scrollIntoView();else if(["joueurs","panier","boutique","resumes"].includes(h))scrollTo(0,0);
 }
 addEventListener("hashchange",route);
+$("#rclubs").innerHTML=CLUBS.filter(c=>c[4]).map(c=>`<button class="chip" data-club="${c[0]}">${c[1]}</button>`).join("");
+$("#rclubs").addEventListener("click",e=>{const b=e.target.closest("[data-club]");if(!b)return;team=b.dataset.club;$("#teams").value=team;$("#q").value="";lim=60;sel=null;renderPlayers();location.hash="joueurs"});
 sel=null;renderShop();renderCart();renderPlayers();route();
 }
 </script>
