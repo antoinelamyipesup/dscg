@@ -621,8 +621,9 @@ sel=null;renderShop();renderCart();renderPlayers();route();
 <div id="mus" hidden><div class="mh"><b>GIMS &amp; Sting · Reste</b><button id="mclose" aria-label="Couper la musique">✕</button></div><div id="mframe"></div></div>
 <script>
 (function(){const b=document.getElementById("snd"),m=document.getElementById("mus"),f=document.getElementById("mframe");
-function set(on){if(on)f.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/DksVPWfxeUM?autoplay=1&playsinline=1&loop=1&playlist=DksVPWfxeUM" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="GIMS et Sting, Reste (clip officiel)"></iframe>';else f.innerHTML="";m.hidden=!on;b.textContent=on?"🔊":"🔇";b.setAttribute("aria-label",on?"Couper la musique":"Mettre la musique")}
-b.onclick=()=>set(m.hidden);document.getElementById("mclose").onclick=()=>set(false)})();
+function set(on){if(on)f.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/DksVPWfxeUM?autoplay=1&playsinline=1&start=35" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="GIMS et Sting, Reste (clip officiel)"></iframe>';else f.innerHTML="";m.hidden=!on;b.textContent=on?"🔊":"🔇";b.setAttribute("aria-label",on?"Couper la musique":"Mettre la musique")}
+let auto=true;b.onclick=e=>{e.stopPropagation();auto=false;set(m.hidden)};document.getElementById("mclose").onclick=e=>{e.stopPropagation();auto=false;set(false)};
+const first=()=>{removeEventListener("pointerdown",first,true);if(auto&&m.hidden)set(true);auto=false};addEventListener("pointerdown",first,true)})();
 </script>
 </body>
 </html>
