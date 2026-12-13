@@ -1245,5 +1245,13 @@ const fix=root=>{if(!root||root.nodeType!=1)return;const L=root.matches&&root.ma
 fix(document.body);new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(fix)}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href]");if(a&&ext(a)){e.preventDefault()}},true)})();
 </script>
+<script>
+/* Mise à jour automatique (appli sur l'écran d'accueil) */
+var APPV="2026-12-13.34";
+(function(){let busy=false,last=0;async function chk(){const now=Date.now();if(busy||now-last<30000||!/^https?:/.test(location.protocol))return;busy=true;last=now;
+ try{const r=await fetch(location.pathname+"?v="+now,{cache:"no-store"});const t=await r.text();const m=t.match(/var APPV="([^"]+)"/);
+  if(m&&m[1]!==APPV){let k=0;try{k=+sessionStorage.getItem("fmreload")||0}catch(e){}if(now-k>60000){try{sessionStorage.setItem("fmreload",now)}catch(e){}location.replace(location.pathname+"?v="+m[1]+location.hash)}}}catch(e){}finally{busy=false}}
+ addEventListener("load",chk);document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")chk()});addEventListener("pageshow",chk)})();
+</script>
 </body>
 </html>
