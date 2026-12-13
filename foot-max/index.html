@@ -928,7 +928,7 @@ function cmpTable(a,b){const gk=x=>x.pos=="Gardien",fa=formeN(a),fb=formeN(b),pm
  const rows=R.map(([l,x,y,tx,ty,hi])=>{const win=hi===0||x==y?0:x>y?1:2;if(win==1)wa++;if(win==2)wb++;return `<tr><td class="${win==1?"w":""}">${tx??x}</td><th>${l}</th><td class="${win==2?"w":""}">${ty??y}</td></tr>`}).join("");
  const hd=p=>`<div class="cmph"><span class="av kv">${kit(p)}</span><b>${esc(p.n)}</b><small>${p.pos} · ${CLUBS[p.ci][1]}</small></div>`;
  $("#cmpT").innerHTML=`<div class="cmpg">${hd(a)}<span class="vs">VS</span>${hd(b)}</div><table class="cmpt">${rows}</table>
- <p class="cmpw">${wa==wb?"Égalité parfaite !":`<b>${esc((wa>wb?a:b).n)}</b> gagne ${Math.max(wa,wb)} catégories sur ${R.length-1}`}</p>
+ <p class="cmpw">${wa==wb?"Égalité parfaite !":`<b>${esc((wa>wb?a:b).n)}</b> gagne ${Math.max(wa,wb)} catégorie${Math.max(wa,wb)>1?"s":""} sur ${R.length-1}`}</p>
  ${a.pos!=b.pos?'<p class="note">Attention : ils ne jouent pas au même poste, la comparaison est moins juste.</p>':""}
  <p class="note">Stats de la saison 2026-27 avec leur club (source Foot Mercato, relevées le 12 décembre 2026). La forme est notée par rapport aux joueurs du même poste de leur championnat.</p>`}
 $("#cmpz").addEventListener("click",e=>{const b=e.target.closest("[data-cb]");
