@@ -236,7 +236,7 @@ footer b{color:#fff}
    <p class="note">Source : <a href="https://www.footmercato.net/france/ligue-1/2026-2027/tableau" target="_blank" rel="noopener">Foot Mercato</a> (top 10), <a href="https://morning-foot.com/transferts-ligue-1-2026-officiels-2/" target="_blank" rel="noopener">Morning Foot</a> (liste par club, mise à jour le 7 juillet 2026 : les montants peuvent varier selon les sites) et <a href="https://www.maxifoot.fr/mercato/transfert-etranger.php" target="_blank" rel="noopener">Maxifoot</a> (gros transferts étrangers).</p></div>
   <div class="more"><h3>Rumeurs</h3><p style="margin:0 0 8px">Ce ne sont <b>pas</b> des transferts faits : juste ce que disent les journaux. Le mercato d'hiver ouvre en janvier.</p><div id="mrum"></div></div>
   <h3 class="sec" style="margin-top:28px">Vidéos</h3>
-  <div class="more" style="margin-top:0"><h3>Résumé PSG 2-0 Paris FC</h3><p style="margin:0 0 8px">Samedi 12 décembre 2026, 14e journée. Vidéo YouTube officielle d'ITV Sport, diffuseur de la Ligue 1 au Royaume-Uni (commentaires en anglais).</p><div id="vids"></div></div>
+  <div class="more" style="margin-top:0"><h3>Résumés vidéo du PSG</h3><p style="margin:0 0 8px">Vidéos YouTube officielles d'ITV Sport, diffuseur de la Ligue 1 au Royaume-Uni (commentaires en anglais). Tu les retrouves aussi en ouvrant le match sur la page du club.</p><div id="vids"></div></div>
   <h3 class="sec" style="margin-top:28px">Résumés</h3>
   <div class="more" style="margin-top:0">
    <h3>Tous les matchs en vidéo</h3>
@@ -648,7 +648,7 @@ function renderTeam(id){const[lg,si]=id.split("-"),L=LG[lg],i=+si;if(!L||!L.t[i]
  <p class="note">Source : <a href="https://www.maxifoot.fr/${L.u}.htm" target="_blank" rel="noopener">calendrier ${L.n} Maxifoot</a>, à jour le 12 décembre 2026. Seuls les scores sont disponibles pour ce championnat (pas les compos).${lg=="LIGA"?" Les matchs de la 23e journée Real Sociedad-Real Madrid et Barça-Atlético ont été joués en avance, début décembre.":""}</p>
  ${mercFor(me)}`;mercFill(me);
 }
-const VIDS=[["PSG","PFC","12/12/2026","Résumé PSG 2-0 Paris FC","b_pooC_eSSI","ITV Sport"]];
+const VIDS=[["PSG","PFC","12/12/2026","Résumé PSG 2-0 Paris FC","b_pooC_eSSI","ITV Sport"],["HAC","PSG","31/10/2026","Résumé Le Havre 1-5 PSG (triplé d'Hakimi)","zQn_ys1P3GI","ITV Sport"],["PSG","LMFC","10/10/2026","Résumé PSG 3-1 Le Mans","YvWK_Qqi4KI","ITV Sport"]];
 const vidHTML=list=>list.map(v=>`<div class="yt"><b>${esc(v[3])}</b><div class="ytf"><iframe src="https://www.youtube-nocookie.com/embed/${v[4]}?playsinline=1&rel=0" title="${esc(v[3])}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><small>Source : chaîne YouTube officielle ${esc(v[5])}.</small></div>`).join("");
 function loadX(){}
 $("#vids").innerHTML=vidHTML(VIDS);
