@@ -79,6 +79,11 @@ section{padding-block:36px}
 @keyframes lp{50%{opacity:.25}}
 .lbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--line)}.lbar u{display:block;height:100%;background:var(--acc)}
 .sr .av{width:44px;height:44px}
+#tq{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;margin:4px 0 6px;box-sizing:border-box}
+.tsug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tsug:empty{display:none}.tsug button{font:inherit;font-weight:700;padding:8px 12px;border-radius:10px;border:1px solid var(--pt);background:var(--pitch2);color:var(--ink);cursor:pointer;min-height:40px}
+.shbox{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.shbtn{font:inherit;font-weight:800;background:var(--pitch);color:#fff;border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer}.shf{margin:0 0 10px}
+.shmsg{flex-basis:100%;font-weight:700;color:var(--pt)}
 .chsep{flex-basis:100%;font-weight:700;margin-top:6px;color:var(--ink)}
 .chip.on{background:var(--pitch);color:#fff;border-color:var(--pt)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
@@ -284,6 +289,7 @@ details.trd p{margin:8px 0 2px;font-size:15px;background:var(--card);border-radi
  <section class="wrap" id="mdj"></section>
  <section class="wrap" id="jds"></section>
  <section class="wrap" id="savais"></section>
+ <section class="wrap"><div class="shbox"><b>📤 Fais découvrir Foot Max + à tes potes</b><button class="shbtn" type="button">Partager l'appli</button><small class="shmsg" hidden></small></div></section>
  <div class="wrap"><a class="jpromo" href="#jeux"><span>🎮</span><span><b>Quiz foot et compo de rêve</b><small>Teste tes connaissances et crée ton équipe idéale</small></span><span>›</span></a></div>
  <div class="hero"><div class="wrap">
   <div>
@@ -325,7 +331,7 @@ details.trd p{margin:8px 0 2px;font-size:15px;background:var(--card);border-radi
  <section class="wrap">
   <div class="search">
    <input id="q" type="search" placeholder="Cherche un joueur, un club, un pays (dans toutes les équipes)…" aria-label="Chercher un joueur">
-   <label style="flex:1 1 220px">Équipe<select id="teams"></select></label>
+   <label style="flex:1 1 220px">Équipe<input id="tq" type="search" placeholder="Tape une équipe : PSG, Lyon, Barça…" autocomplete="off"><select id="teams"></select><span id="tsug" class="tsug"></span></label>
    <div class="chips" id="poss"></div>
   </div>
   <div id="fiche"></div>
@@ -445,7 +451,7 @@ details.trd p{margin:8px 0 2px;font-size:15px;background:var(--card);border-radi
  </div>
 </div>
 
-<footer><div class="wrap"><b>Foot Max +</b> · maquette de démonstration, décembre 2026. Les maillots sont des créations originales, sans logo de club ni de marque.</div></footer>
+<footer><div class="wrap"><button class="shbtn shf" type="button">📤 Partager l'appli</button><small class="shmsg" hidden></small><br><b>Foot Max +</b> · maquette de démonstration, décembre 2026. Les maillots sont des créations originales, sans logo de club ni de marque.</div></footer>
 
 <script>
 {
@@ -572,7 +578,7 @@ function renderPlayers(){
  
  $("#poss").innerHTML=P.map(p=>`<button class="chip${p==pos?" on":""}" data-pos="${p}">${p}</button>`).join("");
  const tf=p=>team=="Tous"||team=="Ronaldo"&&p.real==1||p.sq==team;
- const list=PL.map((p,i)=>({...p,i})).filter(p=>(q||tf(p))&&(pos=="Tous"||p.pos==pos)&&(p.n+" "+p.club+" "+p.pays).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").includes(q));
+ const list=PL.map((p,i)=>({...p,i})).filter(p=>(q||tf(p))&&(pos=="Tous"||p.pos==pos)&&((p.n+" "+p.club+" "+p.pays).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").includes(q)||q.length>1&&typeof clubHitC=="function"&&clubHitC(q,p.club,p.sq)));
  const more=list.length-lim;
  $("#plist").innerHTML=list.length?list.slice(0,lim).map(p=>`<button class="pl${p.i===sel?" on":""}" data-i="${p.i}"><span class="av kv" data-ph="${esc(p.n)}">${kit(p)}</span><span><b>${p.n}</b><small>${p.pos} · ${p.club} · ${p.pays}</small></span><span class="note2">${p.real==1?"":p.real==2?(p.num?esc(p.num):""):p.note.toFixed(1)}</span></button>`).join(""):`<p class="empty">Aucun joueur trouvé.</p>`;
  $("#more").hidden=more<=0;$("#more").textContent=`Voir plus de joueurs (encore ${more})`;
@@ -1240,6 +1246,14 @@ $("#jcarte").addEventListener("click",e=>{const t=e.target,id=t.id||"";const cs=
  else if(cs){cSlot=+cs.dataset.cs;renderCartes()}});
 
 /* ---- Recherche globale ---- */
+const ALG=[["paris saint germain", "paris sg", "psg", "paris", "paname"], ["olympique de marseille", "marseille", "om", "l om"], ["paris fc", "pfc"], ["olympique lyonnais", "lyon", "ol"], ["as monaco", "monaco", "asm"], ["lille osc", "lille", "losc"], ["stade brestois", "brest", "sb29"], ["ogc nice", "nice", "ogcn"], ["stade rennais", "rennes", "srfc"], ["fc lorient", "lorient", "fcl"], ["toulouse fc", "toulouse", "tfc", "tef"], ["rc lens", "lens", "rcl"], ["le mans fc", "le mans", "lmfc"], ["rc strasbourg", "strasbourg", "rcsa", "racing strasbourg"], ["aj auxerre", "auxerre", "aja"], ["estac troyes", "troyes", "estac"], ["angers sco", "angers", "sco"], ["le havre ac", "le havre", "hac"], ["real madrid", "real", "rma", "madrid"], ["fc barcelone", "barcelone", "barca", "barça", "fcb", "barcelona"], ["cote", "calcio come", "como"], ["betis seville", "betis", "real betis"], ["borussia dortmund", "dortmund", "bvb"], ["liverpool", "lfc", "reds"], ["aston villa", "villa", "avl"], ["manchester city", "man city", "city", "mci", "mcfc"], ["galatasaray", "gala", "gs"], ["inter milan", "inter", "internazionale"], ["fc porto", "porto"], ["club bruges", "bruges", "brugge"], ["villarreal", "sous marin jaune"], ["fenerbahce", "fener"], ["atletico de madrid", "atletico madrid", "atletico", "atleti", "atm"], ["manchester united", "man united", "man u", "united", "mu", "mufc"], ["shakhtar donetsk", "shakhtar"], ["vfb stuttgart", "stuttgart", "vfb"], ["naples", "napoli", "ssc napoli"], ["rb leipzig", "leipzig", "rbl"], ["as rome", "rome", "roma"], ["psv eindhoven", "psv", "eindhoven"], ["slavia prague", "slavia"], ["aek athenes", "aek"], ["feyenoord", "feyenoord rotterdam"], ["arsenal", "gunners", "afc"], ["chelsea", "cfc", "blues"], ["tottenham", "spurs", "tottenham hotspur"], ["newcastle", "newcastle united", "magpies"], ["nottingham forest", "forest"], ["crystal palace", "palace"], ["leeds united", "leeds"], ["fc seville", "seville", "sevilla"], ["athletic bilbao", "bilbao", "athletic"], ["real sociedad", "la real", "sociedad"], ["fc valence", "valence", "valencia"], ["la corogne", "deportivo", "depor"], ["espanyol barcelone", "espanyol"], ["lazio rome", "lazio"], ["milan ac", "ac milan", "milan", "acm"], ["juventus turin", "juventus", "juve"], ["atalanta bergame", "atalanta"], ["bologne", "bologna"], ["parme", "parma"], ["venise", "venezia"], ["bayern munich", "bayern", "fcb", "munich", "fc bayern"], ["bayer leverkusen", "leverkusen", "bayer"], ["eintracht francfort", "francfort", "eintracht", "frankfurt"], ["werder breme", "breme", "werder", "bremen"], ["borussia m gladbach", "gladbach", "monchengladbach", "bmg"], ["fc cologne", "cologne", "koln"], ["hambourg sv", "hambourg", "hsv", "hamburg"], ["schalke 04", "schalke", "s04"], ["union berlin", "union"], ["fribourg", "freiburg"], ["mayence", "mainz"], ["augsbourg", "augsburg"], ["saint etienne", "asse", "sainte", "les verts"], ["red star", "red star fc"], ["grenoble foot 38", "grenoble", "gf38"], ["benfica", "benfica lisbonne", "slb"], ["sporting portugal", "sporting lisbonne", "sporting", "scp"], ["ajax amsterdam", "ajax"], ["celtic glasgow", "celtic"], ["rangers", "glasgow rangers"], ["al nassr", "nassr"], ["al hilal", "hilal"], ["flamengo", "mengao"], ["inter miami", "miami"]];
+const nzc=t=>String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[-'’./]/g," ").replace(/\s+/g," ").trim();
+const ALI2=(()=>{const m={};for(const g of ALG)for(const a of g)(m[a]=m[a]||[]).push(...g);return m})();
+function clubKeys(name,code){const n=nzc(name),k=[n];if(code)k.push(nzc(code));const w=n.split(" ").filter(x=>x.length>1&&!["fc","de","ac","as","rc","sc","la","le"].includes(x));if(n.split(" ").length>1)k.push(n.split(" ").map(x=>x[0]).join(""));for(const a of ALI2[n]||[])k.push(a);return [...new Set(k)]}
+const CHC={};function clubHitC(q,n,c){const k=q+"|"+n;return k in CHC?CHC[k]:(CHC[k]=clubHit(q,n,c))}
+function clubScore(q,name,code){q=nzc(q);const K=clubKeys(name,code),qw=q.split(" ");return K.some(k=>k==q)?0:K.some(k=>k.startsWith(q))?1:K.some(k=>qw.every(x=>k.split(" ").some(y=>y.startsWith(x))))?2:3}
+function clubHit(q,name,code){q=nzc(q);if(!q)return false;const qw=q.split(" ");return clubKeys(name,code).some(k=>k.includes(q)||qw.every(x=>k.split(" ").some(y=>y.startsWith(x))))}
+
 const nz=t=>String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[-'’.]/g," ").replace(/\s+/g," ").trim();
 function sGo(a){const[t,v,x]=a.split("|");$("#srch").hidden=true;document.body.style.overflow="";
  if(t=="p"){sel=+v;team="Tous";const tt=$("#teams");if(tt)tt.value="Tous";$("#q").value="";location.hash="joueurs";setTimeout(()=>{renderPlayers();const f=$("#fiche");if(f)scrollTo({top:f.getBoundingClientRect().top+scrollY-$("header").offsetHeight-8})},50)}
@@ -1249,10 +1263,10 @@ function sRun(){const q=nz($("#sq").value),el=$("#sres");if(q.length<2){el.inner
  const has=n=>nz(n).includes(q),out=[],seen=new Set();
  const pl=PL.map((p,i)=>[p,i]).filter(([p])=>has(p.n)).sort((a,b)=>(nz(a[0].n).startsWith(q)?0:1)-(nz(b[0].n).startsWith(q)?0:1)||(b[0].m||0)-(a[0].m||0));
  if(pl.length)out.push(`<h4>Joueurs (${pl.length})</h4>`+pl.slice(0,8).map(([p,i])=>`<button class="sr" data-s="p|${i}"><span class="av kv">${kit(p)}</span><span><b>${esc(p.n)}</b><small>${p.pos} · ${esc(p.club)}</small></span></button>`).join("")+(pl.length>8?`<p class="note">Et ${pl.length-8} autres : précise ta recherche.</p>`:""));
- const cl=[];for(const c of CLUBS)if(has(c[1])||has(c[0])&&q.length>=2&&nz(c[0])==q){seen.add(nz(c[1]));cl.push(`<button class="sr" data-s="h|club-${c[0]}">${crest(c[1],c[2],c[0])}<span><b>${esc(c[1])}</b><small>${c[4]?"Ligue 1":"Ligue des champions"} · voir ses matchs</small></span></button>`)}
- for(const k in LG)LG[k].t.forEach((n,i)=>{if(has(n)&&!seen.has(nz(n))){seen.add(nz(n));cl.push(`<button class="sr" data-s="h|t-${k}-${i}">${crest(n)}<span><b>${esc(n)}</b><small>${esc(LG[k].n)}</small></span></button>`)}});
- for(const k in RANK)if(RANK[k].w)RANK[k].rows.forEach(r=>{if(has(r[0])&&!seen.has(nz(r[0]))){seen.add(nz(r[0]));cl.push(`<button class="sr" data-s="r|${k}|${esc(r[0])}">${crest(r[0])}<span><b>${esc(r[0])}</b><small>Championnat : ${RANK[k].t} · voir le classement</small></span></button>`)}});
- if(cl.length)out.push(`<h4>Clubs (${cl.length})</h4>`+cl.slice(0,10).join(""));
+ const cl=[];for(const c of CLUBS)if(clubHit(q,c[1],c[0])){seen.add(nz(c[1]));cl.push([clubScore(q,c[1],c[0]),`<button class="sr" data-s="h|club-${c[0]}">${crest(c[1],c[2],c[0])}<span><b>${esc(c[1])}</b><small>${c[4]?"Ligue 1":"Ligue des champions"} · voir ses matchs</small></span></button>`])}
+ for(const k in LG)LG[k].t.forEach((n,i)=>{if(clubHit(q,n)&&!seen.has(nz(n))){seen.add(nz(n));cl.push([clubScore(q,n),`<button class="sr" data-s="h|t-${k}-${i}">${crest(n)}<span><b>${esc(n)}</b><small>${esc(LG[k].n)}</small></span></button>`])}});
+ for(const k in RANK)if(RANK[k].w)RANK[k].rows.forEach(r=>{if(clubHit(q,r[0])&&!seen.has(nz(r[0]))){seen.add(nz(r[0]));cl.push([clubScore(q,r[0]),`<button class="sr" data-s="r|${k}|${esc(r[0])}">${crest(r[0])}<span><b>${esc(r[0])}</b><small>Championnat : ${RANK[k].t} · voir le classement</small></span></button>`])}});
+ cl.sort((a,b)=>a[0]-b[0]);if(cl.length)out.push(`<h4>Clubs (${cl.length})</h4>`+cl.slice(0,10).map(x=>x[1]).join(""));
  const st=Object.keys(STADE).filter(k=>CL(k)&&(has(STADE[k][0])||has(STADE[k][1])));
  if(st.length)out.push(`<h4>Stades (${st.length})</h4>`+st.slice(0,6).map(k=>`<button class="sr" data-s="h|club-${k}"><span class="sic">🏟️</span><span><b>${esc(STADE[k][0])}</b><small>${esc(STADE[k][1])} · ${esc(CL(k)[1])} · ${STADE[k][2]} places</small></span></button>`).join(""));
  const se=FIFA.rows.map((r,i)=>[r,i]).filter(([r])=>has(r[0]));
@@ -1263,6 +1277,18 @@ $("#sX").addEventListener("click",()=>{$("#srch").hidden=true;document.body.styl
 $("#srch").addEventListener("click",e=>{if(e.target.id=="srch"){$("#srch").hidden=true;document.body.style.overflow=""}const b=e.target.closest("[data-s]");if(b)sGo(b.dataset.s)});
 $("#sq").addEventListener("input",sRun);
 $("#sq").addEventListener("keydown",e=>{if(e.key=="Escape")$("#sX").click();if(e.key=="Enter"){const b=$("#sres [data-s]");if(b)b.click()}});
+
+$("#tq").addEventListener("input",()=>{const q=$("#tq").value,el=$("#tsug");if(nzc(q).length<1){el.innerHTML="";return}
+ const seen=new Set(),o=[...$("#teams").options].filter(x=>x.value!="Tous"&&!seen.has(x.value)&&seen.add(x.value)).filter(x=>clubHit(q,x.textContent,x.value)).sort((a,b)=>clubScore(q,a.textContent,a.value)-clubScore(q,b.textContent,b.value)).slice(0,8);
+ el.innerHTML=o.length?o.map(x=>`<button type="button" data-tv="${esc(x.value)}">${crest(x.textContent)}${esc(x.textContent)}</button>`).join(""):`<small class="note">Aucune équipe trouvée.</small>`});
+$("#tsug").addEventListener("click",e=>{const b=e.target.closest("[data-tv]");if(!b)return;e.preventDefault();team=b.dataset.tv;$("#teams").value=team;$("#tq").value="";$("#tsug").innerHTML="";$("#q").value="";lim=60;sel=null;renderPlayers()});
+
+/* ---- Partager l'appli ---- */
+const SHU="https://antoinelamyipesup.github.io/dscg/foot-max/";
+document.addEventListener("click",async e=>{const b=e.target.closest(".shbtn");if(!b)return;const m=b.parentElement.querySelector(".shmsg"),say=t=>{if(m){m.textContent=t;m.hidden=false;setTimeout(()=>m.hidden=true,4000)}};
+ const d={title:"Foot Max +",text:"Classements, joueurs, jeux et actu foot : découvre Foot Max + !",url:SHU};
+ if(navigator.share){try{await navigator.share(d)}catch(err){}return}
+ try{await navigator.clipboard.writeText(SHU);say("✅ Lien copié ! Colle-le dans un message.")}catch(err){say("Copie ce lien : "+SHU)}});
 
 renderMdj();renderJds();renderSavais();renderMap();setInterval(renderMdj,30000);
 sel=null;renderShop();renderCart();renderPlayers();route();
@@ -1299,7 +1325,7 @@ const D={"Boutique":"Shop","Joueurs":"Players","Équipes":"Teams","Actu":"News",
 "Classements":"Standings","Qui a le plus de chances de gagner ?":"Who is most likely to win?","Ligue des champions":"Champions League","Ligue Europa":"Europa League","Ligue des nations":"Nations League","Coupe du monde":"World Cup","Qui va gagner ?":"Who will win?",
 "Club":"Club","Pts":"Pts","J":"P","G":"W","N":"D","P":"L","Diff":"GD","V":"W","D":"L","Buteurs et passeurs de Ligue 1":"Ligue 1 top scorers and assists","Buteurs":"Scorers","Passeurs":"Assists","Buts + passes":"Goals + assists",
 "Ballon d'or féminin":"Women's Ballon d'Or","Entraîneur de l'année":"Coach of the year","Club de l'année":"Club of the year","Tous les Ballons d'or":"All Ballon d'Or winners","Grandes coupes":"Major cups","Derniers vainqueurs":"Recent winners",
-"Rechercher":"Search","Stades":"Stadiums","Sélections":"National teams","🌍 Reste du monde":"🌍 Rest of the world","🌍 Classement FIFA":"🌍 FIFA ranking","Pays-Bas":"Netherlands","Belgique":"Belgium","Turquie":"Türkiye","Écosse":"Scotland","Arabie saoudite":"Saudi Arabia","Brésil":"Brazil","MLS Est":"MLS East","MLS Ouest":"MLS West","Sélection":"Team","Jeux 🎮":"Games 🎮","Jeux":"Games","Quiz, compo de rêve, votes et légendes":"Quiz, dream team, votes and legends","Les légendes":"Legends","🇫🇷 Équipe de France":"🇫🇷 France national team","Équipe de France":"France national team","🗺️ La carte des stades de Ligue 1":"🗺️ Ligue 1 stadium map",
+"Rechercher":"Search","Stades":"Stadiums","Sélections":"National teams","Partager l'appli":"Share the app","📤 Partager l'appli":"📤 Share the app","📤 Fais découvrir Foot Max + à tes potes":"📤 Show Foot Max + to your friends","🌍 Reste du monde":"🌍 Rest of the world","🌍 Classement FIFA":"🌍 FIFA ranking","Pays-Bas":"Netherlands","Belgique":"Belgium","Turquie":"Türkiye","Écosse":"Scotland","Arabie saoudite":"Saudi Arabia","Brésil":"Brazil","MLS Est":"MLS East","MLS Ouest":"MLS West","Sélection":"Team","Jeux 🎮":"Games 🎮","Jeux":"Games","Quiz, compo de rêve, votes et légendes":"Quiz, dream team, votes and legends","Les légendes":"Legends","🇫🇷 Équipe de France":"🇫🇷 France national team","Équipe de France":"France national team","🗺️ La carte des stades de Ligue 1":"🗺️ Ligue 1 stadium map",
 "Ton panier":"Your cart","Tes maillots floqués":"Your printed shirts","Ton panier est vide.":"Your cart is empty.","Sous-total":"Subtotal","Livraison":"Delivery","Offerte":"Free","Commander":"Checkout","Fermer":"Close","Taille":"Size","Numéro":"Number","Ajouter au panier":"Add to cart","Nom":"Name",
 "☆ En faire mon club favori":"☆ Make it my favourite club","⭐ Mon club favori":"⭐ My favourite club","🆚 Face-à-face avec un autre club":"🆚 Head-to-head with another club","Choisis l'adversaire":"Pick the opponent","Prochains matchs":"Upcoming matches","Ligue 1 : tous les matchs":"Ligue 1: all matches",
 "buts marqués":"goals scored","encaissés":"conceded","🎬 Vidéos":"🎬 Videos","Titulaires":"Starting XI","Remplaçants":"Substitutes","Changements":"Substitutions","Cartons":"Cards","Le stade":"The stadium","Ville":"City","Places":"Seats","Ouverture":"Opened","Infos et rumeurs récentes":"Latest news and rumours",
@@ -1328,7 +1354,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
 </script>
 <script>
 /* Mise à jour automatique (appli sur l'écran d'accueil) */
-var APPV="2026-12-13.37";
+var APPV="2026-12-13.38";
 (function(){let busy=false,last=0;async function chk(){const now=Date.now();if(busy||now-last<30000||!/^https?:/.test(location.protocol))return;busy=true;last=now;
  try{const r=await fetch(location.pathname+"?v="+now,{cache:"no-store"});const t=await r.text();const m=t.match(/var APPV="([^"]+)"/);
   if(m&&m[1]!==APPV){let k=0;try{k=+sessionStorage.getItem("fmreload")||0}catch(e){}if(now-k>60000){try{sessionStorage.setItem("fmreload",now)}catch(e){}location.replace(location.pathname+"?v="+m[1]+location.hash)}}}catch(e){}finally{busy=false}}
