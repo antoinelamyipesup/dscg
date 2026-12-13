@@ -130,7 +130,7 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;pad
 .resume{font-size:17px;margin:0 0 12px}
 .vid{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;background:#111;color:#fff;border-radius:14px;padding:14px;margin-top:14px;text-decoration:none}
 .vid .pl3{width:64px;height:64px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center}
-.vid b{display:block;font-size:18px}.vid small{color:#bbb}
+.vid b{display:block;font-size:18px}.yt{margin-top:10px}.yt b{display:block;font-size:18px;margin-bottom:6px}.ytf{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.ytf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.yt small{display:block;color:var(--soft);margin-top:6px}.vid small{color:#bbb}
 .more{background:var(--pitch2);border-radius:16px;padding:20px;margin-top:28px}
 .more h3{font-size:26px;margin-bottom:6px}
 footer{background:var(--pitch);color:#d8f0e2;padding:24px 0;font-size:14px;margin-top:20px}
@@ -206,7 +206,7 @@ footer b{color:#fff}
    <p class="note">Source : <a href="https://www.footmercato.net/france/ligue-1/2026-2027/tableau" target="_blank" rel="noopener">Foot Mercato</a> (top 10), <a href="https://morning-foot.com/transferts-ligue-1-2026-officiels-2/" target="_blank" rel="noopener">Morning Foot</a> (liste par club, mise à jour le 7 juillet 2026 : les montants peuvent varier selon les sites) et <a href="https://www.maxifoot.fr/mercato/transfert-etranger.php" target="_blank" rel="noopener">Maxifoot</a> (gros transferts étrangers).</p></div>
   <div class="more"><h3>Rumeurs</h3><p style="margin:0 0 8px">Ce ne sont <b>pas</b> des transferts faits : juste ce que disent les journaux. Le mercato d'hiver ouvre en janvier.</p><div id="mrum"></div></div>
   <h3 class="sec" style="margin-top:28px">Vidéos</h3>
-  <div class="more" style="margin-top:0"><h3>Les buts de PSG 2-0 Paris FC</h3><p style="margin:0 0 8px">Samedi 12 décembre 2026, 14e journée. Vidéos officielles de Ligue 1+, le diffuseur de la Ligue 1.</p><div id="vids"></div></div>
+  <div class="more" style="margin-top:0"><h3>Résumé PSG 2-0 Paris FC</h3><p style="margin:0 0 8px">Samedi 12 décembre 2026, 14e journée. Vidéo YouTube officielle d'ITV Sport, diffuseur de la Ligue 1 au Royaume-Uni (commentaires en anglais).</p><div id="vids"></div></div>
   <h3 class="sec" style="margin-top:28px">Résumés</h3>
   <div class="more" style="margin-top:0">
    <h3>Tous les matchs en vidéo</h3>
@@ -599,9 +599,9 @@ function renderTeam(id){const[lg,si]=id.split("-"),L=LG[lg],i=+si;if(!L||!L.t[i]
  <p class="note">Source : <a href="https://www.maxifoot.fr/${L.u}.htm" target="_blank" rel="noopener">calendrier ${L.n} Maxifoot</a>, à jour le 12 décembre 2026. Seuls les scores sont disponibles pour ce championnat (pas les compos).${lg=="LIGA"?" Les matchs de la 23e journée Real Sociedad-Real Madrid et Barça-Atlético ont été joués en avance, début décembre.":""}</p>
  ${mercFor(me)}`;mercFill(me);
 }
-const VIDS=[["PSG","PFC","12/12/2026","Penalty de Vitinha (1-0)","2131788650828505089"],["PSG","PFC","12/12/2026","Arrêt de Kévin Trapp devant Ferran Torres","2131794833656148343"],["PSG","PFC","12/12/2026","But de Quentin Ndjantou (2-0)","2131797092951601613"]];
-const vidHTML=list=>list.map(v=>`<div class="vid"><b>${esc(v[3])}</b><blockquote class="twitter-tweet" data-dnt="true" data-conversation="none" data-lang="fr"><a href="https://twitter.com/ligue1plus/status/${v[4]}">Voir la vidéo sur X (Ligue 1+)</a></blockquote></div>`).join("")+`<p class="note">Source : compte officiel <a href="https://x.com/ligue1plus" target="_blank" rel="noopener">@ligue1plus</a>. Si la vidéo ne s'affiche pas, touche le lien pour l'ouvrir sur X.</p>`;
-function loadX(el){if(window.twttr&&twttr.widgets){twttr.widgets.load(el);return}if(!document.getElementById("xw")){const sc=document.createElement("script");sc.id="xw";sc.async=true;sc.src="https://platform.twitter.com/widgets.js";document.body.appendChild(sc)}}
+const VIDS=[["PSG","PFC","12/12/2026","Résumé PSG 2-0 Paris FC","b_pooC_eSSI","ITV Sport"]];
+const vidHTML=list=>list.map(v=>`<div class="yt"><b>${esc(v[3])}</b><div class="ytf"><iframe src="https://www.youtube-nocookie.com/embed/${v[4]}?playsinline=1&rel=0" title="${esc(v[3])}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><small>Source : chaîne YouTube officielle ${esc(v[5])}. <a href="https://www.youtube.com/watch?v=${v[4]}" target="_blank" rel="noopener">Ouvrir sur YouTube</a></small></div>`).join("");
+function loadX(){}
 $("#vids").innerHTML=vidHTML(VIDS);
 const vidsFor=k=>{const l=VIDS.filter(v=>v[0]==k||v[1]==k);return l.length?`<h3 class="sec">Vidéos</h3><div class="more" style="margin-top:0" id="cvid">${vidHTML(l)}</div>`:""};
 const PRON={"L1": ["titre de Ligue 1", "ligue-1", [["PSG", 98.61], ["Monaco", 0.55], ["Marseille", 0.24], ["Lyon", 0.21], ["Paris FC", 0.17], ["Lille", 0.16]]], "C1": ["1re place de la phase de ligue (pas encore la victoire finale)", "uefa-champions-league", [["Real Madrid", 90.22], ["FC Barcelone", 7.86], ["Paris SG", 1.63]]], "PL": ["titre de Premier League", "premier-league", [["Arsenal", 70.28], ["Manchester City", 16.43], ["Liverpool", 5.14], ["Brighton", 4.57], ["Brentford", 0.96], ["Bournemouth", 0.8]]], "LIGA": ["titre de Liga", "la-liga", [["FC Barcelone", 85.06], ["Real Madrid", 14.19], ["Atlético Madrid", 0.69], ["Betis Séville", 0.06]]], "SA": ["titre de Serie A", "serie-a", [["Inter Milan", 46.36], ["AS Rome", 22.55], ["Lazio Rome", 11.83], ["Milan AC", 10.14], ["Calcio Côme", 8.37], ["Juventus Turin", 0.64]]], "BL": ["titre de Bundesliga", "bundesliga", [["Bayern Munich", 68.63], ["Borussia Dortmund", 17.49], ["Bayer Leverkusen", 9.59], ["Fribourg", 2.26], ["RB Leipzig", 1.8]]]};
