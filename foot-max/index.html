@@ -84,6 +84,7 @@ section{padding-block:36px}
 .shbox{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
 .shbtn{font:inherit;font-weight:800;background:var(--pitch);color:#fff;border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer}.shf{margin:0 0 10px}
 .shmsg{flex-basis:100%;font-weight:700;color:var(--pt)}
+.xs.xdr{touch-action:none;cursor:grab}.xghost{position:fixed;z-index:50;pointer-events:none;opacity:.95;transition:none;filter:drop-shadow(0 8px 14px #0008)}.xs.xfrom{opacity:.35}.xs.xto{outline:3px dashed var(--hl,#ffd400);outline-offset:2px;border-radius:12px}
 .chsep{flex-basis:100%;font-weight:700;margin-top:6px;color:var(--ink)}
 .chip.on{background:var(--pitch);color:#fff;border-color:var(--pt)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
@@ -963,8 +964,8 @@ const xiP=i=>{const v=XI[i];if(!v)return null;const[n,sq]=v.split("|");return PL
 const lastN=n=>n.split(" ").length>1?n.split(" ").slice(1).join(" "):n;
 function renderXI(){const el=$("#jxi"),ps=XIP.map((x,i)=>xiP(i)),n=ps.filter(Boolean).length;
  const tb=ps.reduce((s,p)=>s+(p&&p.pos!="Gardien"?p.b:0),0),tp=ps.reduce((s,p)=>s+(p&&p.pos!="Gardien"?p.pd:0),0);
- el.innerHTML=`<div class="xih"><h3>⭐ Ma compo de rêve (4-3-3)</h3><p>Touche un rond pour choisir un joueur. Ton équipe reste enregistrée sur ton téléphone.</p></div>
- <div class="pitchx">${XIR.map(r=>`<div class="xr">${r.map(i=>{const p=ps[i];return `<button class="xs${i===xiPick?" on":""}" data-xs="${i}">${p?`<span class="av kv">${kit({...p,c:CLUBS[p.ci][2]})}</span><b>${esc(lastN(p.n))}</b>`:`<span class="xadd">+</span><b>${XIP[i]}</b>`}</button>`}).join("")}</div>`).join("")}</div>
+ el.innerHTML=`<div class="xih"><h3>⭐ Ma compo de rêve (4-3-3)</h3><p>Touche un rond pour choisir un joueur. Pour échanger deux joueurs, fais glisser un rond sur un autre. Ton équipe reste enregistrée sur ton téléphone.</p></div>
+ <div class="pitchx">${XIR.map(r=>`<div class="xr">${r.map(i=>{const p=ps[i];return `<button class="xs${i===xiPick?" on":""}${p?" xdr":""}" data-xs="${i}">${p?`<span class="av kv">${kit({...p,c:CLUBS[p.ci][2]})}</span><b>${esc(lastN(p.n))}</b>`:`<span class="xadd">+</span><b>${XIP[i]}</b>`}</button>`}).join("")}</div>`).join("")}</div>
  <div id="xipk"></div>
  <p class="xit">${n}/11 joueurs${n?` · ${tb} buts et ${tp} passes décisives cette saison`:""}</p>
  <div class="xib"><button class="cta" id="xiSh"${n?"":" disabled"}>📤 Partager ma compo</button><button class="ghost" id="xiClr"${n?"":" disabled"}>Tout effacer</button></div>
@@ -977,7 +978,19 @@ function pickList(){const q=($("#xiQ").value||"").toLowerCase().normalize("NFD")
  const sc=p=>ps=="Gardien"?p.arr||0:p.b*2+p.pd;
  const l=PL.filter(p=>p.real==2&&p.pos==ps&&!taken.has(p.n+"|"+p.sq)&&(p.n+" "+CLUBS[p.ci][1]).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").includes(q)).sort((a,b)=>sc(b)-sc(a)).slice(0,25);
  $("#xiL").innerHTML=l.map(p=>`<button class="pl" data-xp="${PL.indexOf(p)}"><span class="av kv">${kit({...p,c:CLUBS[p.ci][2]})}</span><span><b>${esc(p.n)}</b><small>${CLUBS[p.ci][1]} · ${p.m} matchs · ${ps=="Gardien"?`${p.arr} arrêts`:`${p.b} buts, ${p.pd} passes`}</small></span></button>`).join("")||'<p class="empty">Aucun joueur trouvé.</p>'}
-$("#jxi").addEventListener("click",e=>{const s=e.target.closest("[data-xs]"),p=e.target.closest("[data-xp]");
+/* glisser pour échanger deux joueurs */
+let xd=null,xdSkip=false;
+$("#jxi").addEventListener("pointerdown",e=>{const b=e.target.closest(".xs.xdr");if(!b||e.button>0)return;xd={i:+b.dataset.xs,x:e.clientX,y:e.clientY,b,g:null,id:e.pointerId}});
+addEventListener("pointermove",e=>{if(!xd||e.pointerId!==xd.id)return;const dx=e.clientX-xd.x,dy=e.clientY-xd.y;
+ if(!xd.g){if(Math.hypot(dx,dy)<8)return;const r=xd.b.getBoundingClientRect();xd.g=xd.b.cloneNode(true);xd.g.classList.add("xghost");Object.assign(xd.g.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px"});document.body.appendChild(xd.g);xd.b.classList.add("xfrom");xd.r=r}
+ e.preventDefault();xd.g.style.transform=`translate(${dx}px,${dy}px) scale(1.08)`;
+ document.querySelectorAll(".xs.xto").forEach(x=>x.classList.remove("xto"));xd.g.style.display="none";const t=document.elementFromPoint(e.clientX,e.clientY);xd.g.style.display="";const ts=t&&t.closest(".xs");if(ts&&ts!==xd.b)ts.classList.add("xto")},{passive:false});
+addEventListener("pointerup",e=>{if(!xd||e.pointerId!==xd.id)return;const d=xd;xd=null;if(!d.g)return;
+ d.g.style.display="none";const t=document.elementFromPoint(e.clientX,e.clientY);d.g.remove();d.b.classList.remove("xfrom");xdSkip=true;setTimeout(()=>xdSkip=false,50);
+ const ts=t&&t.closest("#jxi .xs");if(ts&&+ts.dataset.xs!==d.i){const j=+ts.dataset.xs;for(let k=0;k<11;k++)if(XI[k]===undefined)XI[k]=null;[XI[d.i],XI[j]]=[XI[j],XI[d.i]];LS.set("fmxi",JSON.stringify(XI));xiPick=null}
+ renderXI()});
+addEventListener("pointercancel",()=>{if(xd&&xd.g){xd.g.remove();xd.b.classList.remove("xfrom")}xd=null});
+$("#jxi").addEventListener("click",e=>{if(xdSkip)return;const s=e.target.closest("[data-xs]"),p=e.target.closest("[data-xp]");
  if(s){xiPick=xiPick==+s.dataset.xs?null:+s.dataset.xs;renderXI();if(xiPick!=null)$("#xipk").scrollIntoView({behavior:"smooth",block:"start"})}
  else if(p){const x=PL[+p.dataset.xp];XI[xiPick]=x.n+"|"+x.sq;LS.set("fmxi",JSON.stringify(XI));xiPick=null;renderXI()}
  else if(e.target.id=="xiX"){xiPick=null;renderXI()}
@@ -1361,7 +1374,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
 </script>
 <script>
 /* Mise à jour automatique (appli sur l'écran d'accueil) */
-var APPV="2026-12-13.39";
+var APPV="2026-12-13.40";
 (function(){let busy=false,last=0;async function chk(){const now=Date.now();if(busy||now-last<30000||!/^https?:/.test(location.protocol))return;busy=true;last=now;
  try{const r=await fetch(location.pathname+"?v="+now,{cache:"no-store"});const t=await r.text();const m=t.match(/var APPV="([^"]+)"/);
   if(m&&m[1]!==APPV){let k=0;try{k=+sessionStorage.getItem("fmreload")||0}catch(e){}if(now-k>60000){try{sessionStorage.setItem("fmreload",now)}catch(e){}location.replace(location.pathname+"?v="+m[1]+location.hash)}}}catch(e){}finally{busy=false}}
