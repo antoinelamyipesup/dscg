@@ -130,7 +130,7 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;pad
 .resume{font-size:17px;margin:0 0 12px}
 .vid{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;background:#111;color:#fff;border-radius:14px;padding:14px;margin-top:14px;text-decoration:none}
 .vid .pl3{width:64px;height:64px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center}
-.vid b{display:block;font-size:18px}.hrow{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}.hrow>b{min-width:52px;font-family:"Barlow Condensed",sans-serif;font-size:20px;color:var(--pitch)}.hrow small{display:block;color:var(--soft);font-size:14px}.frow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;font:inherit;text-align:left;cursor:pointer;color:inherit}.frow span{color:var(--soft)}.frow em{font-style:normal;font-family:"Barlow Condensed",sans-serif;font-weight:800;color:var(--pitch);font-size:20px}.res.done{background:var(--pitch);color:#fff}.choc{display:block;text-decoration:none;color:inherit;background:#fff;border-left:5px solid var(--acc);border-radius:12px;padding:12px 14px;margin-bottom:10px}.choc small{color:var(--soft)}.choc b{display:block;font-size:18px;margin:2px 0}.choc span{color:var(--ink,#222)}.yt{margin-top:10px}.yt b{display:block;font-size:18px;margin-bottom:6px}.ytf{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.ytf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.yt small{display:block;color:var(--soft);margin-top:6px}.vid small{color:#bbb}
+.vid b{display:block;font-size:18px}.hrow{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}.hrow>b{min-width:52px;font-family:"Barlow Condensed",sans-serif;font-size:20px;color:var(--pitch)}.hrow small{display:block;color:var(--soft);font-size:14px}.frow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;font:inherit;text-align:left;cursor:pointer;color:inherit}.frow span{color:var(--soft)}.frow em{font-style:normal;font-family:"Barlow Condensed",sans-serif;font-weight:800;color:var(--pitch);font-size:20px}.res.done{background:var(--pitch);color:#fff}.choc{display:block;text-decoration:none;color:inherit;background:#fff;border-left:5px solid var(--acc);border-radius:12px;padding:12px 14px;margin-bottom:10px}.choc small{color:var(--soft)}.choc b{display:block;font-size:18px;margin:2px 0}.choc span{color:var(--ink,#222)}.prem{background:#111;color:#fff;border-radius:20px;padding:24px;max-width:520px;margin:0 auto;border:3px solid #ffd400}.pprice b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:56px;color:#ffd400;line-height:1}.pprice small{color:#ccc}.pl2{list-style:none;padding:0;margin:18px 0}.pl2 li{padding:9px 0;border-bottom:1px solid #333}.pmsg{background:#ffd400;color:#111;border-radius:12px;padding:12px;font-weight:700;margin:12px 0 0}.yt{margin-top:10px}.yt b{display:block;font-size:18px;margin-bottom:6px}.ytf{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.ytf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.yt small{display:block;color:var(--soft);margin-top:6px}.vid small{color:#bbb}
 .more{background:var(--pitch2);border-radius:16px;padding:20px;margin-top:28px}
 .more h3{font-size:26px;margin-bottom:6px}
 footer{background:var(--pitch);color:#d8f0e2;padding:24px 0;font-size:14px;margin-top:20px}
@@ -167,7 +167,7 @@ footer b{color:#fff}
   <div>
    <h1>Des maillots qui donnent envie de jouer.</h1>
    <p>Des designs Foot Max + originaux, avec ton nom et ton numéro dans le dos. Choisis ta taille, ajoute au panier, c'est tout.</p>
-   <p style="display:flex;gap:10px;flex-wrap:wrap"><a href="#shop"><button class="cta">Voir les maillots</button></a> <a href="#joueurs"><button class="ghost">Fiches joueurs</button></a></p>
+   <p style="display:flex;gap:10px;flex-wrap:wrap"><a href="#shop"><button class="cta">Voir les maillots</button></a> <a href="#joueurs"><button class="ghost">Fiches joueurs</button></a> <a href="#premium"><button class="ghost">Premium ⭐</button></a></p>
   </div>
   <div class="shirts" id="heroShirts"></div>
  </div></div>
@@ -175,6 +175,26 @@ footer b{color:#fff}
   <div class="head"><h2>Les maillots</h2><div class="chips" id="cats"></div></div>
   <div class="grid" id="grid"></div>
   <p class="note">Prix et modèles d'exemple pour la maquette.</p>
+ </section>
+</div>
+
+<div id="v-premium" hidden>
+ <div class="pband"><div class="wrap"><h2>Foot Max + Premium ⭐</h2><p>Encore plus de foot, pour les vrais fans</p></div></div>
+ <section class="wrap">
+  <div class="prem">
+   <div class="pprice"><b>13,99 €</b><small>par mois · sans engagement</small></div>
+   <ul class="pl2">
+    <li>⚽ <b>Flocage offert</b> sur tous les maillots (au lieu de 10 €)</li>
+    <li>🏷️ <b>-10 %</b> sur toute la boutique</li>
+    <li>🚫 <b>Zéro pub</b> dans l'appli</li>
+    <li>📊 <b>Stats avancées</b> des joueurs et des clubs</li>
+    <li>🔔 <b>Alertes de ton club</b> (scores, transferts), si tu les actives</li>
+    <li>⭐ <b>Badge Premium</b> sur ton profil</li>
+   </ul>
+   <button class="add" id="premBtn" style="width:100%;padding:16px;border-radius:14px;font-size:20px;font-weight:800">S'abonner pour 13,99 €/mois</button>
+   <p id="premMsg" class="pmsg" hidden>Bientôt disponible ! L'abonnement n'est pas encore ouvert : aucun paiement n'est demandé.</p>
+  </div>
+  <p class="note">Version de démo : l'abonnement n'existe pas encore, aucun paiement et aucune carte bancaire ne sont demandés.</p>
  </section>
 </div>
 
@@ -517,13 +537,14 @@ $("#poss").addEventListener("click",e=>{const b=e.target.closest("[data-pos]");i
 $("#plist").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){sel=+b.dataset.i;renderPlayers();const y=$("#fiche").getBoundingClientRect().top+scrollY-$("header").offsetHeight-8;scrollTo({top:y,behavior:"smooth"})}});
 
 function route(){
- const h=location.hash.slice(1),v=["joueurs","panier","resumes","classements","equipes"].includes(h)?h:h.startsWith("club-")||h.startsWith("t-")?"club":"boutique";
+ const h=location.hash.slice(1),v=["joueurs","panier","resumes","classements","equipes","premium"].includes(h)?h:h.startsWith("club-")||h.startsWith("t-")?"club":"boutique";
  if(h=="resumes")loadX($("#vids"));if(h.startsWith("club-"))renderClub(h.slice(5));else if(h.startsWith("t-"))renderTeam(h.slice(2));
- for(const x of ["boutique","joueurs","panier","resumes","classements","club","equipes"])$("#v-"+x).hidden=x!=v;
+ for(const x of ["boutique","joueurs","panier","resumes","classements","club","equipes","premium"])$("#v-"+x).hidden=x!=v;
  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.v==(v=="club"?"equipes":v)));
- if(h=="shop")$("#shop").scrollIntoView();else if(["joueurs","panier","boutique","resumes","classements","equipes"].includes(h)||v=="club")scrollTo(0,0);
+ if(h=="shop")$("#shop").scrollIntoView();else if(["joueurs","panier","boutique","resumes","classements","equipes","premium"].includes(h)||v=="club")scrollTo(0,0);
 }
 addEventListener("hashchange",route);
+$("#premBtn").addEventListener("click",()=>{$("#premMsg").hidden=false});
 $("#rclubs").innerHTML=CLUBS.filter(c=>c[4]).map(c=>`<button class="chip" data-club="${c[0]}">${c[1]}</button>`).join("");
 $("#rclubs").addEventListener("click",e=>{const b=e.target.closest("[data-club]");if(b)location.hash="club-"+b.dataset.club});
 const RANK={
