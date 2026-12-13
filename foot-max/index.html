@@ -236,7 +236,7 @@ footer b{color:#fff}
    <p class="note">Source : <a href="https://www.footmercato.net/france/ligue-1/2026-2027/tableau" target="_blank" rel="noopener">Foot Mercato</a> (top 10), <a href="https://morning-foot.com/transferts-ligue-1-2026-officiels-2/" target="_blank" rel="noopener">Morning Foot</a> (liste par club, mise à jour le 7 juillet 2026 : les montants peuvent varier selon les sites) et <a href="https://www.maxifoot.fr/mercato/transfert-etranger.php" target="_blank" rel="noopener">Maxifoot</a> (gros transferts étrangers).</p></div>
   <div class="more"><h3>Rumeurs</h3><p style="margin:0 0 8px">Ce ne sont <b>pas</b> des transferts faits : juste ce que disent les journaux. Le mercato d'hiver ouvre en janvier.</p><div id="mrum"></div></div>
   <h3 class="sec" style="margin-top:28px">Vidéos</h3>
-  <div class="more" style="margin-top:0"><h3>Résumés vidéo du PSG</h3><p style="margin:0 0 8px">Vidéos YouTube officielles d'ITV Sport, diffuseur de la Ligue 1 au Royaume-Uni (commentaires en anglais). Tu les retrouves aussi en ouvrant le match sur la page du club.</p><div id="vids"></div></div>
+  <div class="more" style="margin-top:0"><h3>Vidéos Ligue 1+ : PSG 2-0 Paris FC</h3><p style="margin:0 0 8px">Vidéos officielles du compte X @ligue1plus. Tu les retrouves aussi en ouvrant le match sur la page du club.</p><div id="vids"></div></div>
   <h3 class="sec" style="margin-top:28px">Résumés</h3>
   <div class="more" style="margin-top:0">
    <h3>Tous les matchs en vidéo</h3>
@@ -566,9 +566,10 @@ const NEXT=[["AJA", "TFC", "ven. 11 déc., 20h45", "1-1"], ["PSG", "PFC", "sam. 
 const CL=k=>CLUBS.find(c=>c[0]==k);
 const SH={PSG:"PSG",OM:"OM",PFC:"\"Paris FC\"",OL:"OL",ASM:"Monaco",LOSC:"LOSC",SB29:"Brest",OGCN:"Nice",SRFC:"Rennes",FCL:"Lorient",TFC:"Toulouse",RCL:"Lens",LMFC:"\"Le Mans\"",RCSA:"Strasbourg",AJA:"Auxerre",ESTAC:"Troyes",SCO:"Angers",HAC:"\"Le Havre\""};
 const XV=[["PSG","PFC","Penalty de Vitinha (1-0)","2131788650828505089"],["PSG","PFC","Arrêt de Kévin Trapp devant Ferran Torres","2131794833656148343"],["PSG","PFC","But de Quentin Ndjantou (2-0)","2131797092951601613"]];
+const xvHTML=(l,lazy)=>l.map(v=>`<div class="yt"><b>${esc(v[2])}</b><iframe class="xf" ${lazy?"data-src":"loading=\"lazy\" src"}="https://platform.twitter.com/embed/Tweet.html?id=${v[3]}&dnt=true&lang=fr&theme=light&hideThread=true" title="${esc(v[2])}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe><a class="xbtn" href="https://x.com/ligue1plus/status/${v[3]}" target="_blank" rel="noopener">▶ Voir la vidéo sur X</a></div>`).join("");
 function l1vid(x){const yt=VIDS.filter(v=>v[0]==x.h&&v[1]==x.a),xv=XV.filter(v=>v[0]==x.h&&v[1]==x.a);
  if(!yt.length&&!xv.length)return `<div class="mvid"><b>🎬 Vidéos</b><small>Pas encore de vidéo officielle intégrable pour ce match.</small></div>`;
- return `<div class="mvid"><b>🎬 Vidéos</b>${yt.length?vidHTML(yt):""}${xv.map(v=>`<div class="yt"><b>${esc(v[2])}</b><iframe class="xf" data-src="https://platform.twitter.com/embed/Tweet.html?id=${v[3]}&dnt=true&lang=fr&theme=light&hideThread=true" title="${esc(v[2])}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe><small>Vidéo officielle Ligue 1+ (@ligue1plus).</small></div>`).join("")}</div>`}
+ return `<div class="mvid"><b>🎬 Vidéos</b>${yt.length?vidHTML(yt):""}${xvHTML(xv,true)}</div>`}
 function sheet(x,me){const side=x.h==me?0:1,n=[CL(x.h)[1],CL(x.a)[1]];
  const li=(a)=>a.length?a.map(esc).join(", "):"—";
  const per=i=>`<div class="sh"><b>${n[i]}</b>
@@ -659,10 +660,10 @@ function renderTeam(id){const[lg,si]=id.split("-"),L=LG[lg],i=+si;if(!L||!L.t[i]
  <p class="note">Source : <a href="https://www.maxifoot.fr/${L.u}.htm" target="_blank" rel="noopener">calendrier ${L.n} Maxifoot</a>, à jour le 12 décembre 2026. Seuls les scores sont disponibles pour ce championnat (pas les compos).${lg=="LIGA"?" Les matchs de la 23e journée Real Sociedad-Real Madrid et Barça-Atlético ont été joués en avance, début décembre.":""}</p>
  ${mercFor(me)}`;mercFill(me);
 }
-const VIDS=[["PSG","PFC","12/12/2026","Résumé PSG 2-0 Paris FC","b_pooC_eSSI","ITV Sport"],["HAC","PSG","31/10/2026","Résumé Le Havre 1-5 PSG (triplé d'Hakimi)","zQn_ys1P3GI","ITV Sport"],["PSG","LMFC","10/10/2026","Résumé PSG 3-1 Le Mans","YvWK_Qqi4KI","ITV Sport"]];
+const VIDS=[];
 const vidHTML=list=>list.map(v=>`<div class="yt"><b>${esc(v[3])}</b><div class="ytf"><iframe src="https://www.youtube-nocookie.com/embed/${v[4]}?playsinline=1&rel=0" title="${esc(v[3])}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><small>Source : chaîne YouTube officielle ${esc(v[5])}.</small></div>`).join("");
 function loadX(){}
-$("#vids").innerHTML=vidHTML(VIDS);
+
 const vidsFor=k=>{const l=VIDS.filter(v=>v[0]==k||v[1]==k);return l.length?`<h3 class="sec">Vidéos</h3><div class="more" style="margin-top:0" id="cvid">${vidHTML(l)}</div>`:""};
 const PRON={"L1": ["titre de Ligue 1", "ligue-1", [["PSG", 98.61], ["Monaco", 0.55], ["Marseille", 0.24], ["Lyon", 0.21], ["Paris FC", 0.17], ["Lille", 0.16]]], "C1": ["gagner la Ligue des champions (la finale est le 5 juin 2027)", "", [["FC Barcelone", 18.55], ["Paris SG", 15.36], ["Real Madrid", 14.06], ["Arsenal", 14.01], ["Manchester City", 7.26], ["Bayern Munich", 7.12], ["Liverpool", 5.77], ["Inter Milan", 3.28]], '<a href="https://www.si.com/soccer/supercomputer-predicts-champions-league-standings-playoffs-race-dramatic-matchday-6" target="_blank" rel="noopener">Sports Illustrated</a> (chiffres Opta après la 6e journée, publiés le 10 décembre 2026)'], "PL": ["titre de Premier League", "premier-league", [["Arsenal", 70.28], ["Manchester City", 16.43], ["Liverpool", 5.14], ["Brighton", 4.57], ["Brentford", 0.96], ["Bournemouth", 0.8]]], "LIGA": ["titre de Liga", "la-liga", [["FC Barcelone", 85.06], ["Real Madrid", 14.19], ["Atlético Madrid", 0.69], ["Betis Séville", 0.06]]], "SA": ["titre de Serie A", "serie-a", [["Inter Milan", 46.36], ["AS Rome", 22.55], ["Lazio Rome", 11.83], ["Milan AC", 10.14], ["Calcio Côme", 8.37], ["Juventus Turin", 0.64]]], "BL": ["titre de Bundesliga", "bundesliga", [["Bayern Munich", 68.63], ["Borussia Dortmund", 17.49], ["Bayer Leverkusen", 9.59], ["Fribourg", 2.26], ["RB Leipzig", 1.8]]]};
 const C1J6=[["2026-12-08", "Bayern Munich", "Slavia Prague", "3-5"], ["2026-12-08", "FC Barcelone", "Manchester City", "2-1"], ["2026-12-08", "Aston Villa", "Paris SG", "1-1"], ["2026-12-08", "Manchester United", "RB Leipzig", "1-1"], ["2026-12-08", "Viking", "Feyenoord", "3-2"], ["2026-12-08", "Villarreal", "Sabah", "4-2"], ["2026-12-08", "AEK Athènes", "Galatasaray", "3-3"], ["2026-12-08", "Naples", "FC Bruges", "2-1"], ["2026-12-08", "AS Rome", "Sporting Portugal", "0-0"], ["2026-12-09", "Betis Séville", "Côme", "0-0"], ["2026-12-09", "Slovan Bratislava", "Shakhtar Donetsk", "0-3"], ["2026-12-09", "Arsenal", "Real Madrid", "2-4"], ["2026-12-09", "Dortmund", "Inter Milan", "2-1"], ["2026-12-09", "LASK Linz", "Fenerbahçe", "2-2"], ["2026-12-09", "RC Lens", "Bodø/Glimt", "4-0"], ["2026-12-09", "Liverpool", "FC Porto", "1-2"], ["2026-12-09", "PSV Eindhoven", "Atlético Madrid", "1-1"], ["2026-12-09", "Stuttgart", "Lille", "0-1"]];
@@ -719,7 +720,7 @@ function renderRank(){const R=RANK[lig];
 }
 $("#ligs").addEventListener("click",e=>{const b=e.target.closest("[data-lig]");if(b){lig=b.dataset.lig;renderRank()}});
 $("#tbl").addEventListener("click",e=>{const t=e.target.closest("[data-club]");if(t)location.hash="club-"+t.dataset.club});
-renderRank();renderFav();renderBO();renderCup();
+$("#vids").innerHTML=xvHTML(XV,false);renderRank();renderFav();renderBO();renderCup();
 $("#fav").addEventListener("click",e=>{const b=e.target.closest("[data-lig]");if(b){lig=b.dataset.lig;renderRank();$("#ligs").scrollIntoView({behavior:"smooth"})}});
 $("#cupch").addEventListener("click",e=>{const b=e.target.closest("[data-cup]");if(b){cup=b.dataset.cup;renderCup()}});
 sel=null;renderShop();renderCart();renderPlayers();route();
