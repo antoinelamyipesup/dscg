@@ -246,6 +246,7 @@ footer b{color:#fff}
 a{color:light-dark(#0645ad,#9ccfff)}
 details.choc summary{list-style:none;cursor:pointer;display:block;position:relative;padding-right:44px}details.choc summary::-webkit-details-marker{display:none}
 details.choc summary small,details.choc summary span{display:block}details.choc p{margin:10px 0 6px;font-size:16px;line-height:1.5;border-top:1px solid var(--line);padding-top:10px}
+details.leg>summary{position:relative;padding-right:44px;list-style:none}details.leg>summary::-webkit-details-marker{display:none}.legx{font-size:16px;line-height:1.5;border-top:1px solid var(--line);padding-top:10px}
 .plus{position:absolute;right:0;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:var(--pitch);color:#fff;font-style:normal;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;transition:transform .2s}
 details[open]>summary .plus{transform:translateY(-50%) rotate(45deg);background:var(--acc)}
 details.trd{display:block}details.trd summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr);gap:2px;position:relative;padding-right:44px}details.trd summary::-webkit-details-marker{display:none}
@@ -1103,10 +1104,11 @@ const LEG=[
  ["Karim Benzema","France","Attaquant",[["Sélections","97"],["Buts en Bleu","37"],["Ballon d'or","2022"]],"Ballon d'or 2022.","Karim_Benzema"],
  ["Johan Cruyff","Pays-Bas","Attaquant",[["Ballons d'or","3"]],"Ballon d'or en 1971, 1973 et 1974.","Johan_Cruyff"],
  ["Lionel Messi","Argentine","Attaquant",[["Ballons d'or","8"]],"Champion du monde 2022 avec l'Argentine, le record de Ballons d'or.","Lionel_Messi"]];
+const LEGX={"Zinédine Zidane": "Né à Marseille en 1972, il a joué à Cannes, Bordeaux, à la Juventus puis au Real Madrid. En finale de la Coupe du monde 1998, il marque deux buts de la tête contre le Brésil (3-0). En 2002, il offre la Ligue des champions au Real avec une reprise de volée restée célèbre. Devenu entraîneur, il gagne trois Ligues des champions de suite avec le Real (2016, 2017, 2018).", "Michel Platini": "Formé à Nancy, il passe par Saint-Étienne puis brille à la Juventus. À l'Euro 1984, joué en France, il marque 9 buts en un seul tournoi : un record qui tient toujours. Il a ensuite été sélectionneur des Bleus, puis président de l'UEFA à partir de 2007.", "Thierry Henry": "Né aux Ulis en 1977, il débute à Monaco. À Arsenal, il devient le meilleur buteur de l'histoire du club (228 buts) et gagne la Premier League 2004 sans perdre un seul match. Avec Barcelone, il remporte la Ligue des champions 2009.", "Raymond Kopa": "Né Raymond Kopaszewski en 1931, dans une famille venue de Pologne, il a grandi dans le Nord. Après Reims, il part au Real Madrid et gagne trois Coupes d'Europe des clubs champions de suite (1957, 1958, 1959). À la Coupe du monde 1958, il forme un duo redoutable avec Just Fontaine. Il est mort en 2017.", "Just Fontaine": "Né à Marrakech en 1933, il joue à Nice puis à Reims. En 1958, il marque 13 buts en seulement 6 matchs de Coupe du monde, et la France finit 3e. Une grave blessure à la jambe l'oblige à arrêter sa carrière en 1962, à 28 ans. Il est mort en 2023.", "Jean-Pierre Papin": "Avec l'OM, il est meilleur buteur du championnat de France cinq saisons de suite (1988 à 1992). Ses reprises de volée acrobatiques étaient si célèbres qu'on les appelait des « papinades ». Il part ensuite au Milan AC puis au Bayern Munich, avec qui il gagne la Coupe UEFA 1996.", "Olivier Giroud": "Champion de France avec Montpellier en 2012, il joue ensuite à Arsenal, Chelsea (Ligue des champions 2021) et à l'AC Milan (champion d'Italie 2022). Son but en « coup du scorpion » avec Arsenal a reçu le prix Puskás du plus beau but de l'année 2017. Après Los Angeles, il revient en France à Lille en 2025.", "Antoine Griezmann": "Né à Mâcon en 1991, il est parti très jeune en Espagne, à la Real Sociedad. Meilleur buteur de l'Euro 2016 avec 6 buts, il marque aussi un penalty en finale de la Coupe du monde 2018. À l'Atlético de Madrid, il est devenu le meilleur buteur de l'histoire du club.", "Karim Benzema": "Né à Lyon en 1987, il est formé à l'OL. Au Real Madrid, de 2009 à 2023, il gagne cinq Ligues des champions. Il remporte le Ballon d'or 2022, puis part jouer en Arabie saoudite, à Al-Ittihad.", "Johan Cruyff": "Avec l'Ajax Amsterdam, il gagne trois Coupes d'Europe des clubs champions de suite (1971, 1972, 1973). Il est le symbole du « football total », où chaque joueur sait attaquer et défendre, et a laissé son nom à un dribble : le « Cruyff turn ». Entraîneur de Barcelone, il offre au club sa première Coupe d'Europe en 1992. Il est mort en 2016.", "Lionel Messi": "Né à Rosario en 1987, il arrive à Barcelone à 13 ans et devient le meilleur buteur de l'histoire du club (672 buts). Il joue ensuite au PSG, puis à l'Inter Miami à partir de 2023. Avec l'Argentine, il gagne la Copa América 2021 et 2024, et la Coupe du monde 2022, où il est élu meilleur joueur."};
 function renderLeg(){const el=$("#legs");if(!el)return;
  const boC=n=>BOH.filter(x=>x[1]==n).map(x=>x[0]).sort((a,b)=>a-b);
  el.innerHTML=LEG.map(([n,pays,pos,st,txt,wk])=>{const bo=boC(n),s=st.map(([l,v])=>l.startsWith("Ballon")&&bo.length?[bo.length>1?"Ballons d'or":"Ballon d'or",bo.length>1?String(bo.length):String(bo[0])]:[l,v]);
-  return `<details class="leg"><summary><span class="av kv">${kit({n,num:"",c:pays=="France"?"#1b2a5c":pays=="Argentine"?"#6cb4e4":"#f36c21"})}</span><span><b>${n}</b><small>${pos} · ${pays}</small></span></summary><div class="kpis">${s.map(([l,v])=>`<div class="kpi"><div class="big">${v}</div><span>${l}</span></div>`).join("")}</div><p>${txt}</p>${bo.length?`<p class="note">Ballon d'or : ${bo.join(", ")}.</p>`:""}<p class="note"><a href="https://fr.wikipedia.org/wiki/${wk}" target="_blank" rel="noopener">Sa page Wikipédia</a></p></details>`}).join("")+
+  return `<details class="leg"><summary><span class="av kv">${kit({n,num:"",c:pays=="France"?"#1b2a5c":pays=="Argentine"?"#6cb4e4":"#f36c21"})}</span><span><b>${n}</b><small>${pos} · ${pays}</small></span><em class="plus" aria-hidden="true">+</em></summary><div class="kpis">${s.map(([l,v])=>`<div class="kpi"><div class="big">${v}</div><span>${l}</span></div>`).join("")}</div><p>${txt}</p>${LEGX[n]?`<p class="legx">${LEGX[n]}</p><p class="note">Résumé Foot Max + · source : Wikipédia.</p>`:""}${bo.length?`<p class="note">Ballon d'or : ${bo.join(", ")}.</p>`:""}<p class="note"><a href="https://fr.wikipedia.org/wiki/${wk}" target="_blank" rel="noopener">Sa page Wikipédia</a></p></details>`}).join("")+
  `<p class="note">Sélections et buts en équipe de France : ${BLEUS_SRC}. Ballons d'or : palmarès de l'onglet Classement.</p>`}
 
 /* ---- Stats des Bleus ---- */
@@ -1129,10 +1131,28 @@ function factsAll(){const F=[];
  F.push("Raymond Kopa est le premier Français à avoir gagné le Ballon d'or, en 1958.");
  F.push("Michel Platini a gagné trois Ballons d'or de suite : 1983, 1984 et 1985.");
  const bo={};BOH.forEach(x=>bo[x[2]]=(bo[x[2]]||0)+1);const fr2=bo["France"];if(fr2)F.push(`La France compte ${fr2} Ballons d'or dans le palmarès de l'appli, de Kopa (1958) à Dembélé.`);
- const cdm={};CUPS.CDM.r.forEach(x=>cdm[x[1]]=(cdm[x[1]]||0)+1);const top=Object.entries(cdm).sort((a,b)=>b[1]-a[1])[0];F.push(`${top[0]} est le pays qui a gagné le plus de Coupes du monde : ${top[1]}.`);
+ const cdm={};CUPS.CDM.r.forEach(x=>cdm[x[1]]=(cdm[x[1]]||0)+1);const top=Object.entries(cdm).sort((a,b)=>b[1]-a[1])[0];F.push(`Le pays qui a gagné le plus de Coupes du monde : ${top[0]}, avec ${top[1]} titres.`);
  F.push("L'Espagne a gagné la Coupe du monde 2026 contre l'Argentine, 1-0 après prolongation, grâce à un but de Ferran Torres.");
+ const cr=[];CUPS.LDC.r.forEach(x=>{if(["Paris SG","Marseille","Olympique de Marseille"].includes(x[1]))cr.push(x)});
+ for(const t of [
+  "Le tout premier match de l'équipe de France a eu lieu le 1er mai 1904 à Bruxelles, contre la Belgique : 3-3. (Source : FFF)",
+  "La première Coupe du monde a été jouée en 1930 en Uruguay, et c'est l'Uruguay qui l'a gagnée. (Source : FIFA)",
+  "Pelé est le seul joueur à avoir gagné trois Coupes du monde : 1958, 1962 et 1970 avec le Brésil. (Source : FIFA)",
+  "Les cartons jaune et rouge sont apparus en Coupe du monde en 1970. L'idée est venue d'un arbitre anglais, Ken Aston, en regardant des feux de circulation. (Source : FIFA)",
+  "On ne peut pas être hors-jeu directement sur une touche, un corner ou un coup de pied de but. (Source : Lois du jeu, IFAB)",
+  "Un but marqué directement sur corner s'appelle un « but olympique » : le premier, en 1924, a été marqué contre l'Uruguay, champion olympique. (Source : Wikipédia)",
+  "La « panenka », ce penalty tiré tout doucement au milieu, vient du Tchécoslovaque Antonín Panenka, qui l'a réussi en finale de l'Euro 1976. (Source : UEFA)",
+  "Le premier Ballon d'or, en 1956, a été gagné par l'Anglais Stanley Matthews. (Source : France Football)",
+  "L'arbitrage vidéo (VAR) a été utilisé pour la première fois en Coupe du monde en 2018, en Russie. (Source : FIFA)",
+  "Le plus gros score d'un match international officiel : Australie 31-0 Samoa américaines, en 2001. (Source : FIFA)",
+  "Le gardien brésilien Rogério Ceni a marqué plus de 100 buts dans sa carrière, surtout sur coups francs et penaltys. (Source : Wikipédia)",
+  "Un ballon de match officiel (taille 5) mesure entre 68 et 70 cm de tour. (Source : Lois du jeu, IFAB)",
+  "Depuis 2022, une équipe peut faire 5 remplacements par match, au lieu de 3 avant. (Source : IFAB)",
+  "La France a gagné l'Euro deux fois : en 1984 avec Platini, et en 2000 avec un but en or de David Trezeguet en finale contre l'Italie. (Source : UEFA)",
+  "Johan Cruyff portait le numéro 14, un numéro rare pour une star à son époque. (Source : Wikipédia)"])F.push(t);
+ if(cr.length)F.push(`Le PSG a gagné la Ligue des champions ${cr.filter(x=>x[1]=="Paris SG").length} fois (${cr.filter(x=>x[1]=="Paris SG").map(x=>x[0]).join(", ")}) ; avant lui, l'OM était le seul club français à l'avoir gagnée, en 1993.`);
  const big=Object.keys(STADE).filter(k=>CL(k)&&CL(k)[4]).sort((a,b)=>capN(b)-capN(a));F.push(`Le plus grand stade de Ligue 1 est ${STADE[big[0]][0]} (${STADE[big[0]][2]} places) et le plus petit ${STADE[big[big.length-1]][0]} (${STADE[big[big.length-1]][2]} places).`);
- return F}
+ const ns=Object.keys(STADE).filter(k=>CL(k)&&CL(k)[4]).length,S=F.slice(0,ns),O=F.slice(ns),R=[];let j=0;O.forEach((x,i)=>{R.push(x);if(i%2==1&&j<S.length)R.push(S[j++])});return R}
 let sfi=null;
 function renderSavais(){const el=$("#savais");if(!el)return;const F=factsAll();if(sfi==null)sfi=Math.floor(Date.now()/864e5)%F.length;
  el.innerHTML=`<div class="savais"><b>💡 Le savais-tu ?</b><p>${esc(F[sfi%F.length])}</p><button class="ghost" id="sfN">Une autre anecdote</button></div>`;
@@ -1308,7 +1328,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
 </script>
 <script>
 /* Mise à jour automatique (appli sur l'écran d'accueil) */
-var APPV="2026-12-13.36";
+var APPV="2026-12-13.37";
 (function(){let busy=false,last=0;async function chk(){const now=Date.now();if(busy||now-last<30000||!/^https?:/.test(location.protocol))return;busy=true;last=now;
  try{const r=await fetch(location.pathname+"?v="+now,{cache:"no-store"});const t=await r.text();const m=t.match(/var APPV="([^"]+)"/);
   if(m&&m[1]!==APPV){let k=0;try{k=+sessionStorage.getItem("fmreload")||0}catch(e){}if(now-k>60000){try{sessionStorage.setItem("fmreload",now)}catch(e){}location.replace(location.pathname+"?v="+m[1]+location.hash)}}}catch(e){}finally{busy=false}}
