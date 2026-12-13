@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,6 +30,7 @@ header{background:var(--pitch);color:#fff;position:sticky;top:0;z-index:5}
 header .wrap{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap}
 .brand{font-size:30px;letter-spacing:.5px;margin-right:auto;color:#fff;text-decoration:none}
 .brand b{color:var(--hl)}
+.brand{display:inline-flex;align-items:center;gap:8px}.blogo{width:36px;height:36px;flex:none;filter:drop-shadow(0 1px 2px #0006)}
 nav{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}nav::-webkit-scrollbar{display:none}nav a{flex:none}
 .sec{margin:8px 0 10px;font-size:26px}.match{display:block;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--card)}.match summary{display:flex;gap:12px;align-items:center;cursor:pointer;list-style:none}.match summary::-webkit-details-marker{display:none}.mt{display:flex;flex-direction:column;gap:2px;min-width:0}.mt small{color:var(--soft);font-size:13px}.mt b{font-size:17px}.mt em{font-style:normal;background:var(--pitch);color:#fff;border-radius:6px;padding:0 7px;margin:0 4px}.res{flex:none;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff}.res.V{background:#13683f}.res.N{background:#5c625f}.res.D{background:var(--acc)}.sh{background:var(--pitch2);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px}.sh p{margin:6px 0}.lb{display:block;color:var(--soft);font-size:13px;font-weight:600}.cd{display:inline-block;width:9px;height:12px;border-radius:2px;margin-right:4px;vertical-align:-1px}.cd.j{background:#ffd400}.cd.r{background:#e0261b}
 #pron .bar{grid-template-columns:9.5em minmax(0,1fr) 4em}#pron .bar i{background:var(--bg)}
@@ -62,6 +64,21 @@ section{padding-block:36px}
 .head h2{font-size:clamp(32px,4.5vw,46px)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{background:var(--pitch2);color:var(--ink);border:1px solid var(--line)}
+#srch{position:fixed;inset:0;z-index:40;background:#000b;display:flex;justify-content:center;align-items:flex-start;padding:12px}
+#srch[hidden]{display:none}
+.sbox{background:var(--card);color:var(--ink);width:100%;max-width:640px;max-height:calc(100dvh - 24px);overflow:auto;border-radius:16px;padding:12px;border:1px solid var(--line)}
+.srow{display:flex;gap:8px;position:sticky;top:-12px;background:var(--card);padding:4px 0 8px}
+#sq{flex:1;font:inherit;font-size:18px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--pitch2);color:var(--ink);min-height:48px}
+#sX{width:48px;border-radius:10px;border:1px solid var(--line);background:var(--pitch2);color:var(--ink);font-size:18px;cursor:pointer}
+#sres h4{margin:12px 0 4px;font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--soft)}
+.sr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;padding:8px 4px;cursor:pointer;min-height:48px}
+.sr b{display:block}.sr small{color:var(--soft);font-size:14px}.sr .av,.sr svg{flex:none}
+.sr .sic{width:34px;text-align:center;font-size:22px;flex:none}
+.mdr.lv{position:relative;outline:2px solid var(--acc);outline-offset:-2px}
+.ldot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-right:5px;animation:lp 1.2s infinite}
+@keyframes lp{50%{opacity:.25}}
+.lbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--line)}.lbar u{display:block;height:100%;background:var(--acc)}
+.sr .av{width:44px;height:44px}
 .chsep{flex-basis:100%;font-weight:700;margin-top:6px;color:var(--ink)}
 .chip.on{background:var(--pitch);color:#fff;border-color:var(--pt)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
@@ -243,7 +260,8 @@ details.trd p{margin:8px 0 2px;font-size:15px;background:var(--card);border-radi
 </head>
 <body>
 <header><div class="wrap">
- <a class="brand" href="#boutique">FOOT MAX <b>+</b></a>
+ <a class="brand" href="#boutique"><svg class="blogo" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="hdg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14935a"/><stop offset="1" stop-color="#0b6b3f"/></linearGradient><clipPath id="hdc"><circle cx="46" cy="56" r="27"/></clipPath></defs><rect width="100" height="100" rx="22" fill="url(#hdg)"/><g stroke="#ffd400" stroke-width="4.5" stroke-linecap="round"><line x1="6" y1="44" x2="15" y2="44"/><line x1="4" y1="56" x2="16" y2="56"/><line x1="6" y1="68" x2="15" y2="68"/></g><circle cx="46" cy="56" r="27" fill="#fff"/><g clip-path="url(#hdc)" fill="#0b3d26" stroke="#0b3d26" stroke-width="2"><polygon points="46.0,46.5 55.0,53.1 51.6,63.7 40.4,63.7 37.0,53.1"/><line x1="46.0" y1="46.5" x2="46.0" y2="33.7"/><line x1="55.0" y1="53.1" x2="67.2" y2="49.1"/><line x1="51.6" y1="63.7" x2="59.1" y2="74.1"/><line x1="40.4" y1="63.7" x2="32.9" y2="74.1"/><line x1="37.0" y1="53.1" x2="24.8" y2="49.1"/><polygon points="46.0,36.4 39.8,31.9 42.2,24.6 49.8,24.6 52.2,31.9"/><polygon points="64.7,49.9 67.0,42.7 74.7,42.7 77.0,49.9 70.8,54.4"/><polygon points="57.5,71.9 65.2,71.9 67.5,79.1 61.4,83.6 55.2,79.1"/><polygon points="34.5,71.9 36.8,79.1 30.6,83.6 24.5,79.1 26.8,71.9"/><polygon points="27.3,49.9 21.2,54.4 15.0,49.9 17.3,42.7 25.0,42.7"/></g><circle cx="46" cy="56" r="27" fill="none" stroke="#0b3d26" stroke-width="2.5"/><circle cx="76" cy="25" r="17" fill="#ffd400" stroke="#0b6b3f" stroke-width="3.5"/><path d="M76 15.5v19M66.5 25h19" stroke="#d02818" stroke-width="6" stroke-linecap="round"/></svg>FOOT MAX <b>+</b></a>
+ <button id="sbtn" class="lang" aria-label="Rechercher">🔍</button>
  <button id="lang" class="lang">EN</button>
  <nav>
   <a href="#boutique" data-v="boutique">Boutique</a>
@@ -255,6 +273,7 @@ details.trd p{margin:8px 0 2px;font-size:15px;background:var(--card);border-radi
   <a href="#panier" data-v="panier" aria-label="Panier"><span class="pico">🛒</span><span class="ptx">Panier</span> <span class="count" id="count">0</span></a>
  </nav>
 </div></header>
+<div id="srch" hidden><div class="sbox"><div class="srow"><input id="sq" type="search" placeholder="Joueur, club, stade, pays…" autocomplete="off" enterkeyhint="search"><button id="sX" aria-label="Fermer">✕</button></div><div id="sres"><p class="note">Tape au moins 2 lettres. Exemples : Mbappé, Lens, Vélodrome, Brésil.</p></div></div></div>
 <div class="demo">Version de démo : aucun vrai paiement, aucune donnée bancaire demandée.</div>
 <div class="inst" id="inst" hidden><span>📲 <b>Mets Foot Max + sur ton écran d'accueil</b> : touche <b>Partager</b> <span class="shr">⬆️</span> en bas de Safari, puis <b>« Sur l'écran d'accueil »</b>.</span><button id="instX" aria-label="Fermer">✕</button></div>
 
@@ -1032,9 +1051,10 @@ const pday=t=>new Date(t+36e5).toISOString().slice(0,10);
 function renderMdj(){const el=$("#mdj");if(!el)return;const L=mdjList(),now=Date.now(),today=pday(now);
  let day=L.filter(x=>pday(x.t)==today),tit="Matchs du jour";
  if(!day.length){const nx=L.find(x=>x.t>now);if(!nx){el.innerHTML="";return}day=L.filter(x=>pday(x.t)==pday(nx.t));tit="Prochains matchs · "+nx.lab.split(",")[0]}
- el.innerHTML=`<div class="mdj"><h3>📺 ${tit}</h3>${day.map(x=>{const live=!x.s&&now>=x.t&&now<x.t+2*36e5,done=!x.s&&now>=x.t+2*36e5;
-  return `<a class="mdr" href="#club-${x.h}"><span class="mdh">${x.s?"Fini":x.hr}</span><span class="mdt"><b>${esc(NC(x.h))}</b><em>${x.s?x.s:live?"en cours":done?"terminé":"–"}</em><b>${esc(NC(x.a))}</b></span><span class="mdc">Ligue 1+</span></a>`}).join("")}
- <p class="note">Ligue 1, 14e journée. Horaires et chaîne : <a href="https://www.psg.fr/content/programme-de-la-14e-journee-de-ligue-1-2026-2027" target="_blank" rel="noopener">programme officiel (PSG.fr)</a>. Les scores arrivent à chaque mise à jour de l'appli.</p></div>`}
+ el.innerHTML=`<div class="mdj"><h3>📺 ${tit}</h3>${day.map(x=>{const live=!x.s&&now>=x.t&&now<x.t+2*36e5,done=!x.s&&now>=x.t+2*36e5,mn=live?lmin(now-x.t):"";
+  return `<a class="mdr${live?" lv":""}" href="#club-${x.h}"><span class="mdh">${x.s?"Fini":live?`<i class="ldot"></i>${mn}`:x.hr}</span><span class="mdt"><b>${esc(NC(x.h))}</b><em>${x.s?x.s:live?"EN DIRECT":done?"terminé":"–"}</em><b>${esc(NC(x.a))}</b></span><span class="mdc">Ligue 1+</span>${live?`<span class="lbar"><u style="width:${Math.min(100,(now-x.t)/63e3)}%"></u></span>`:""}</a>`}).join("")}
+ <p class="note">Ligue 1, 14e journée. Horaires et chaîne : <a href="https://www.psg.fr/content/programme-de-la-14e-journee-de-ligue-1-2026-2027" target="_blank" rel="noopener">programme officiel (PSG.fr)</a>. ${day.some(x=>!x.s&&now>=x.t&&now<x.t+2*36e5)?" <b>En direct :</b> la minute est estimée d'après l'heure du coup d'envoi (pauses et arrêts de jeu non comptés). Le score s'affiche après le match, à la mise à jour de l'appli : aucune source gratuite et autorisée ne donne le score en direct à une appli comme la nôtre.":" Les scores arrivent à chaque mise à jour de l'appli."}</p></div>`}
+function lmin(ms){const m=Math.floor(ms/6e4)+1;return m<=45?m+"'":m<=62?"Mi-temps":m<=107?(m-17)+"'":"90'+"}
 
 /* ---- Calendrier .ics du club favori ---- */
 function futFor(k){const now=Date.now(),c=[];
@@ -1199,7 +1219,32 @@ $("#jcarte").addEventListener("click",e=>{const t=e.target,id=t.id||"";const cs=
  else if(cp){CG.xi[cSlot]=cp.dataset.cp;cSlot=null;cSave();renderCartes()}
  else if(cs){cSlot=+cs.dataset.cs;renderCartes()}});
 
-renderMdj();renderJds();renderSavais();renderMap();setInterval(renderMdj,60000);
+/* ---- Recherche globale ---- */
+const nz=t=>String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[-'’.]/g," ").replace(/\s+/g," ").trim();
+function sGo(a){const[t,v,x]=a.split("|");$("#srch").hidden=true;document.body.style.overflow="";
+ if(t=="p"){sel=+v;team="Tous";const tt=$("#teams");if(tt)tt.value="Tous";$("#q").value="";location.hash="joueurs";setTimeout(()=>{renderPlayers();const f=$("#fiche");if(f)scrollTo({top:f.getBoundingClientRect().top+scrollY-$("header").offsetHeight-8})},50)}
+ else if(t=="h"){location.hash=v}
+ else if(t=="r"){lig=v;renderRank();location.hash="classements";setTimeout(()=>{const r=[...document.querySelectorAll("#tbl tbody tr")].find(r=>r.innerText.includes(x));if(r){r.classList.add("favr");r.scrollIntoView({block:"center"})}},80)}}
+function sRun(){const q=nz($("#sq").value),el=$("#sres");if(q.length<2){el.innerHTML=`<p class="note">Tape au moins 2 lettres. Exemples : Mbappé, Lens, Vélodrome, Brésil.</p>`;return}
+ const has=n=>nz(n).includes(q),out=[],seen=new Set();
+ const pl=PL.map((p,i)=>[p,i]).filter(([p])=>has(p.n)).sort((a,b)=>(nz(a[0].n).startsWith(q)?0:1)-(nz(b[0].n).startsWith(q)?0:1)||(b[0].m||0)-(a[0].m||0));
+ if(pl.length)out.push(`<h4>Joueurs (${pl.length})</h4>`+pl.slice(0,8).map(([p,i])=>`<button class="sr" data-s="p|${i}"><span class="av kv">${kit(p)}</span><span><b>${esc(p.n)}</b><small>${p.pos} · ${esc(p.club)}</small></span></button>`).join("")+(pl.length>8?`<p class="note">Et ${pl.length-8} autres : précise ta recherche.</p>`:""));
+ const cl=[];for(const c of CLUBS)if(has(c[1])||has(c[0])&&q.length>=2&&nz(c[0])==q){seen.add(nz(c[1]));cl.push(`<button class="sr" data-s="h|club-${c[0]}">${crest(c[1],c[2],c[0])}<span><b>${esc(c[1])}</b><small>${c[4]?"Ligue 1":"Ligue des champions"} · voir ses matchs</small></span></button>`)}
+ for(const k in LG)LG[k].t.forEach((n,i)=>{if(has(n)&&!seen.has(nz(n))){seen.add(nz(n));cl.push(`<button class="sr" data-s="h|t-${k}-${i}">${crest(n)}<span><b>${esc(n)}</b><small>${esc(LG[k].n)}</small></span></button>`)}});
+ for(const k in RANK)if(RANK[k].w)RANK[k].rows.forEach(r=>{if(has(r[0])&&!seen.has(nz(r[0]))){seen.add(nz(r[0]));cl.push(`<button class="sr" data-s="r|${k}|${esc(r[0])}">${crest(r[0])}<span><b>${esc(r[0])}</b><small>Championnat : ${RANK[k].t} · voir le classement</small></span></button>`)}});
+ if(cl.length)out.push(`<h4>Clubs (${cl.length})</h4>`+cl.slice(0,10).join(""));
+ const st=Object.keys(STADE).filter(k=>CL(k)&&(has(STADE[k][0])||has(STADE[k][1])));
+ if(st.length)out.push(`<h4>Stades (${st.length})</h4>`+st.slice(0,6).map(k=>`<button class="sr" data-s="h|club-${k}"><span class="sic">🏟️</span><span><b>${esc(STADE[k][0])}</b><small>${esc(STADE[k][1])} · ${esc(CL(k)[1])} · ${STADE[k][2]} places</small></span></button>`).join(""));
+ const se=FIFA.rows.map((r,i)=>[r,i]).filter(([r])=>has(r[0]));
+ if(se.length)out.push(`<h4>Sélections (${se.length})</h4>`+se.slice(0,6).map(([r,i])=>`<button class="sr" data-s="${r[0]=="France"?"h|club-FRA":"r|FIFA|"+esc(r[0])}">${crest(r[0])}<span><b>${esc(r[0])}</b><small>${i+1}<sup>${i?"e":"er"}</sup> au classement FIFA${r[0]=="France"?" · page des Bleus":""}</small></span></button>`).join(""));
+ el.innerHTML=out.length?out.join(""):`<p class="empty">Rien trouvé pour « ${esc($("#sq").value)} ». Vérifie l'orthographe ou essaie un autre mot.</p>`}
+$("#sbtn").addEventListener("click",()=>{$("#srch").hidden=false;document.body.style.overflow="hidden";const i=$("#sq");i.focus();sRun()});
+$("#sX").addEventListener("click",()=>{$("#srch").hidden=true;document.body.style.overflow=""});
+$("#srch").addEventListener("click",e=>{if(e.target.id=="srch"){$("#srch").hidden=true;document.body.style.overflow=""}const b=e.target.closest("[data-s]");if(b)sGo(b.dataset.s)});
+$("#sq").addEventListener("input",sRun);
+$("#sq").addEventListener("keydown",e=>{if(e.key=="Escape")$("#sX").click();if(e.key=="Enter"){const b=$("#sres [data-s]");if(b)b.click()}});
+
+renderMdj();renderJds();renderSavais();renderMap();setInterval(renderMdj,30000);
 sel=null;renderShop();renderCart();renderPlayers();route();
 }
 </script>
@@ -1234,7 +1279,7 @@ const D={"Boutique":"Shop","Joueurs":"Players","Équipes":"Teams","Actu":"News",
 "Classements":"Standings","Qui a le plus de chances de gagner ?":"Who is most likely to win?","Ligue des champions":"Champions League","Ligue Europa":"Europa League","Ligue des nations":"Nations League","Coupe du monde":"World Cup","Qui va gagner ?":"Who will win?",
 "Club":"Club","Pts":"Pts","J":"P","G":"W","N":"D","P":"L","Diff":"GD","V":"W","D":"L","Buteurs et passeurs de Ligue 1":"Ligue 1 top scorers and assists","Buteurs":"Scorers","Passeurs":"Assists","Buts + passes":"Goals + assists",
 "Ballon d'or féminin":"Women's Ballon d'Or","Entraîneur de l'année":"Coach of the year","Club de l'année":"Club of the year","Tous les Ballons d'or":"All Ballon d'Or winners","Grandes coupes":"Major cups","Derniers vainqueurs":"Recent winners",
-"🌍 Reste du monde":"🌍 Rest of the world","🌍 Classement FIFA":"🌍 FIFA ranking","Pays-Bas":"Netherlands","Belgique":"Belgium","Turquie":"Türkiye","Écosse":"Scotland","Arabie saoudite":"Saudi Arabia","Brésil":"Brazil","MLS Est":"MLS East","MLS Ouest":"MLS West","Sélection":"Team","Jeux 🎮":"Games 🎮","Jeux":"Games","Quiz, compo de rêve, votes et légendes":"Quiz, dream team, votes and legends","Les légendes":"Legends","🇫🇷 Équipe de France":"🇫🇷 France national team","Équipe de France":"France national team","🗺️ La carte des stades de Ligue 1":"🗺️ Ligue 1 stadium map",
+"Rechercher":"Search","Stades":"Stadiums","Sélections":"National teams","🌍 Reste du monde":"🌍 Rest of the world","🌍 Classement FIFA":"🌍 FIFA ranking","Pays-Bas":"Netherlands","Belgique":"Belgium","Turquie":"Türkiye","Écosse":"Scotland","Arabie saoudite":"Saudi Arabia","Brésil":"Brazil","MLS Est":"MLS East","MLS Ouest":"MLS West","Sélection":"Team","Jeux 🎮":"Games 🎮","Jeux":"Games","Quiz, compo de rêve, votes et légendes":"Quiz, dream team, votes and legends","Les légendes":"Legends","🇫🇷 Équipe de France":"🇫🇷 France national team","Équipe de France":"France national team","🗺️ La carte des stades de Ligue 1":"🗺️ Ligue 1 stadium map",
 "Ton panier":"Your cart","Tes maillots floqués":"Your printed shirts","Ton panier est vide.":"Your cart is empty.","Sous-total":"Subtotal","Livraison":"Delivery","Offerte":"Free","Commander":"Checkout","Fermer":"Close","Taille":"Size","Numéro":"Number","Ajouter au panier":"Add to cart","Nom":"Name",
 "☆ En faire mon club favori":"☆ Make it my favourite club","⭐ Mon club favori":"⭐ My favourite club","🆚 Face-à-face avec un autre club":"🆚 Head-to-head with another club","Choisis l'adversaire":"Pick the opponent","Prochains matchs":"Upcoming matches","Ligue 1 : tous les matchs":"Ligue 1: all matches",
 "buts marqués":"goals scored","encaissés":"conceded","🎬 Vidéos":"🎬 Videos","Titulaires":"Starting XI","Remplaçants":"Substitutes","Changements":"Substitutions","Cartons":"Cards","Le stade":"The stadium","Ville":"City","Places":"Seats","Ouverture":"Opened","Infos et rumeurs récentes":"Latest news and rumours",
@@ -1263,7 +1308,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
 </script>
 <script>
 /* Mise à jour automatique (appli sur l'écran d'accueil) */
-var APPV="2026-12-13.35";
+var APPV="2026-12-13.36";
 (function(){let busy=false,last=0;async function chk(){const now=Date.now();if(busy||now-last<30000||!/^https?:/.test(location.protocol))return;busy=true;last=now;
  try{const r=await fetch(location.pathname+"?v="+now,{cache:"no-store"});const t=await r.text();const m=t.match(/var APPV="([^"]+)"/);
   if(m&&m[1]!==APPV){let k=0;try{k=+sessionStorage.getItem("fmreload")||0}catch(e){}if(now-k>60000){try{sessionStorage.setItem("fmreload",now)}catch(e){}location.replace(location.pathname+"?v="+m[1]+location.hash)}}}catch(e){}finally{busy=false}}
