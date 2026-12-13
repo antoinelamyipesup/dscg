@@ -210,6 +210,20 @@ footer b{color:#fff}
 .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.vgrid>div{display:flex;flex-direction:column;gap:6px}
 .vbtn{padding:9px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer}.vbtn.on{background:#ffd400;color:#111;border-color:#ffd400;font-weight:700}
 .lang{background:transparent;color:#fff;border:2px solid #fff8;border-radius:10px;padding:6px 10px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;min-height:40px}
+.chd{display:flex;justify-content:space-between;align-items:center;background:var(--pitch2);border:1px solid var(--line);border-radius:16px;padding:12px 16px}.chd b{display:block;font-size:20px}.chd small{color:var(--soft)}
+.cst{font-size:34px;font-weight:800;color:var(--pitch);text-align:center;line-height:1}.cst small{display:block;font-size:12px;color:var(--soft);font-weight:600}
+.cvs{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0;padding:14px 16px;border-radius:16px;background:linear-gradient(120deg,#14234b,#0b6b3f);color:#fff}.cvs small{display:block;opacity:.85}.cvs b{display:block;font-size:20px}.cvs .cta{padding:12px 16px;border-radius:12px;font-weight:800;white-space:nowrap}
+.ccard{width:96px;border-radius:14px;padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#111;cursor:pointer;box-shadow:0 3px 10px #0004;position:relative;background:linear-gradient(160deg,#e9eef0,#b9c3c7)}
+.ccard.ar{background:linear-gradient(160deg,#f4f7f8,#9fb0b8)}.ccard.or{background:linear-gradient(160deg,#fff3b0,#e0b23a)}.ccard.br{background:linear-gradient(160deg,#f0d9c4,#b9835a)}
+.ccard .cr{position:absolute;left:6px;top:4px;text-align:center;line-height:1}.ccard .cr b{font-size:20px;display:block}.ccard .cr small{font-size:10px;font-weight:800}
+.ccard .av{width:52px;height:52px;margin-left:18px}.ccard .cn{font-size:13px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ccard .cc{font-size:10px;opacity:.8;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ccard.empty{background:#fff3;border:3px dashed #fff;color:#fff;font-size:26px;font-weight:800;min-height:96px;justify-content:center;box-shadow:none}.ccard.empty small{font-size:11px}
+.cpitch .xr{gap:2px}.cpitch .ccard{width:31%;max-width:96px}
+.cgrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.cmatch{background:var(--pitch2);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.csb{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;font-weight:700;gap:8px}.csb b{font-size:40px;background:#14234b;color:#fff;border-radius:12px;padding:2px 14px}
+.clog{margin:12px 0;max-height:300px;overflow:auto}.clog p{margin:6px 0;padding:8px 10px;background:var(--card);border-radius:10px;font-size:15px}
+.cres{text-align:center;padding:12px;border-radius:14px}.cres b{font-size:26px}.cres.V{background:#1d8a5522}.cres.D{background:#ff3d2e22}.cres.N{background:#8a8f8c22}
 @media(prefers-reduced-motion:no-preference){.item{transition:transform .15s}.item:hover{transform:translateY(-3px)}}
 </style>
 <script>try{var t=localStorage.getItem("fmtheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -347,8 +361,8 @@ footer b{color:#fff}
 </div>
 
 <div id="v-jeux" hidden>
- <div class="pband"><div class="wrap"><h2>Jeux 🎮</h2><p>Quiz, compo de rêve, votes et légendes</p></div></div>
- <section class="wrap"><div class="chips" id="jgch" style="margin-bottom:14px"></div><div id="jquiz"></div><div id="jxi" hidden></div><div id="vote" hidden></div><div id="jleg" hidden><h3 class="sec">Les légendes</h3><div id="legs"></div><div id="bleus"></div></div></section>
+ <div class="pband"><div class="wrap"><h2>Jeux 🎮</h2><p>Cartes Max, quiz, compo de rêve, votes et légendes</p></div></div>
+ <section class="wrap"><div class="chips" id="jgch" style="margin-bottom:14px"></div><div id="jcarte" hidden></div><div id="jquiz"></div><div id="jxi" hidden></div><div id="vote" hidden></div><div id="jleg" hidden><h3 class="sec">Les légendes</h3><div id="legs"></div><div id="bleus"></div></div></section>
 </div>
 
 <div id="v-equipes" hidden>
@@ -924,9 +938,9 @@ function xiCanvas(){const W=1080,H=1350,c=document.createElement("canvas");c.wid
 function shareXI(){const c=xiCanvas();c.toBlob(async b=>{if(!b)return;const f=new File([b],"ma-compo-foot-max.png",{type:"image/png"});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Ma compo de rêve Foot Max +"});return}}catch(e){if(e.name=="AbortError")return}
  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();a.remove()},"image/png")}
-let jg="quiz";
-function renderJeux(){$("#jgch").innerHTML=[["quiz","🧠 Quiz foot"],["xi","⭐ Compo de rêve"],["vote","🗳️ Votes"],["leg","🏆 Légendes"]].map(([k,l])=>`<button class="chip${k==jg?" on":""}" data-jg="${k}">${l}</button>`).join("");
- $("#jquiz").hidden=jg!="quiz";$("#jxi").hidden=jg!="xi";$("#vote").hidden=jg!="vote";$("#jleg").hidden=jg!="leg";if(jg=="quiz")renderQuiz();else if(jg=="xi")renderXI();else if(jg=="vote")renderVote();else{renderLeg();$("#bleus").innerHTML=bleusHTML()}}
+let jg="carte";
+function renderJeux(){$("#jgch").innerHTML=[["carte","🃏 Cartes Max"],["quiz","🧠 Quiz foot"],["xi","⭐ Compo de rêve"],["vote","🗳️ Votes"],["leg","🏆 Légendes"]].map(([k,l])=>`<button class="chip${k==jg?" on":""}" data-jg="${k}">${l}</button>`).join("");
+ $("#jcarte").hidden=jg!="carte";$("#jquiz").hidden=jg!="quiz";$("#jxi").hidden=jg!="xi";$("#vote").hidden=jg!="vote";$("#jleg").hidden=jg!="leg";if(jg=="carte")renderCartes();else if(jg=="quiz")renderQuiz();else if(jg=="xi")renderXI();else if(jg=="vote")renderVote();else{renderLeg();$("#bleus").innerHTML=bleusHTML()}}
 $("#jgch").addEventListener("click",e=>{const b=e.target.closest("[data-jg]");if(b){jg=b.dataset.jg;renderJeux()}});
 
 /* ---- Comparateur de joueurs ---- */
@@ -1083,6 +1097,73 @@ function renderVote(){const el=$("#vote");if(!el)return;const pi=Math.floor(Date
  $("#vmS").onchange=e=>{vm=+e.target.value;renderVote()}}
 $("#vote").addEventListener("click",e=>{const p=e.target.closest("[data-pv]"),m=e.target.closest("[data-mv]");
  if(p){VT["p"+Math.floor(Date.now()/864e5)]=p.dataset.pv}else if(m){const x=MATCHS[vm];VT["m"+x.j+x.h+x.a]=m.dataset.mv}else return;LS.set("fmvote",JSON.stringify(VT));renderVote()});
+
+/* ---- Jeu : Cartes Max (cartes joueurs + mini-matchs) ---- */
+const CPOS={"Gardien":"GB","Défenseur":"DEF","Milieu":"MIL","Attaquant":"ATT"};
+const crRate=p=>{const f=formeN(p);let r=55+(f==null?(p.m?2:0):f)*2.8+Math.min(p.m||0,15)*.5;return Math.max(50,Math.min(91,Math.round(r)))};
+const CPOOL=PL.filter(p=>p.real==2&&CLUBS[p.ci][4]==1&&p.m>=1);
+const cKey=p=>p.n+"|"+p.sq,cGet=k=>{const[n,sq]=k.split("|");return PL.find(p=>p.n==n&&p.sq==sq)||null};
+const RT=new Map();const rt=p=>{if(!RT.has(p))RT.set(p,crRate(p));return RT.get(p)};
+let CG=(()=>{try{return JSON.parse(LS.get("fmcarte"))||null}catch(e){return null}})(),cMatch=null,cSlot=null,cRec=null;
+const cSave=()=>LS.set("fmcarte",JSON.stringify(CG));
+function cStart(){const by=ps=>shuffle(CPOOL.filter(p=>p.pos==ps&&rt(p)<68));const col=[...by("Gardien").slice(0,2),...by("Défenseur").slice(0,6),...by("Milieu").slice(0,5),...by("Attaquant").slice(0,5)].map(cKey);
+ CG={col,xi:[],lv:0,w:0,d:0,l:0};cAuto();cSave()}
+const shuffle=a=>shuf(a);
+function cAuto(){const col=CG.col.map(cGet).filter(Boolean),used=new Set();CG.xi=XIP.map(ps=>{const b=col.filter(p=>p.pos==ps&&!used.has(cKey(p))).sort((a,b)=>rt(b)-rt(a))[0];if(b){used.add(cKey(b));return cKey(b)}return null})}
+const cXI=()=>CG.xi.map(k=>k&&cGet(k));
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:50;
+function tStr(xi){const r=i=>xi[i]?rt(xi[i]):45;return{all:Math.round(avg(xi.map((p,i)=>r(i)))),att:avg([5,6,7,8,9,10].map(r)),def:avg([0,1,2,3,4].map(r))}}
+const OPP=(()=>{const L=CLUBS.filter(c=>c[4]).map(c=>{const sq=PL.filter(p=>p.real==2&&p.sq==c[0]),used=new Set();const xi=XIP.map(ps=>{const b=sq.filter(p=>p.pos==ps&&!used.has(p)).sort((a,b)=>rt(b)-rt(a))[0];if(b)used.add(b);return b||null});return{k:c[0],n:c[1],xi,s:tStr(xi)}});L.sort((a,b)=>a.s.all-b.s.all);const top=L[L.length-1].s.all;L.forEach((o,i)=>{const e=Math.round(60+i/(L.length-1)*(top-60));o.s={all:e,att:e,def:e}});return L})();
+function card(p,extra=""){const r=rt(p),tier=r>=80?"or":r>=70?"ar":"br";return `<div class="ccard ${tier}" ${extra}><div class="cr"><b>${r}</b><small>${CPOS[p.pos]}</small></div><span class="av kv">${kit({...p,c:CLUBS[p.ci][2]})}</span><b class="cn">${esc(lastN(p.n))}</b><small class="cc">${esc(SH&&SH[p.sq]?String(SH[p.sq]).replace(/"/g,""):CLUBS[p.ci][1])}</small></div>`}
+function renderCartes(){const el=$("#jcarte");if(!CG){el.innerHTML=`<div class="qz"><h3>🃏 Cartes Max</h3><p>Monte ton équipe de vrais joueurs de Ligue 1, chacun avec une note calculée d'après sa saison. Affronte les 18 clubs de Ligue 1, du plus faible au plus fort. Chaque victoire te permet de recruter un nouveau joueur.</p><p class="note">100 % gratuit : pas d'argent, pas de packs à acheter. Ta progression reste sur ton téléphone.</p><button class="cta" id="cGo">Recevoir mes 18 premières cartes</button></div>`;return}
+ if(cMatch)return renderCMatch();
+ if(cRec)return renderCRec();
+ const xi=cXI(),s=tStr(xi),opp=OPP[Math.min(CG.lv,OPP.length-1)],done=CG.lv>=OPP.length;
+ el.innerHTML=`<div class="chd"><div><b>Niveau ${Math.min(CG.lv+1,18)}/18</b><small>${CG.w} V · ${CG.d} N · ${CG.l} D · ${CG.col.length} cartes</small></div><div class="cst">${s.all}<small>note équipe</small></div></div>
+ ${done?`<div class="qz"><h3>🏆 Tu as battu les 18 clubs !</h3><p>Ton club est le meilleur de Ligue 1. Tu peux rejouer le dernier niveau ou recommencer de zéro.</p></div>`:""}
+ <div class="cvs"><div><small>Prochain adversaire</small><b>${esc(opp.n)}</b><small>note ${opp.s.all}</small></div><button class="cta" id="cPlay">⚽ Jouer le match</button></div>
+ <h3 class="sec" style="font-size:21px">Ton équipe (4-3-3)</h3><div class="pitchx cpitch">${XIR.map(r=>`<div class="xr">${r.map(i=>xi[i]?card(xi[i],`data-cs="${i}"`):`<div class="ccard empty" data-cs="${i}">+<small>${CPOS[XIP[i]]}</small></div>`).join("")}</div>`).join("")}</div>
+ <p class="note" style="text-align:center">Touche une carte pour la changer.</p><div class="xib"><button class="ghost" id="cAuto">Meilleure équipe auto</button><button class="ghost" id="cReset">Recommencer de zéro</button></div>
+ <div id="cpick"></div>
+ <details class="ff"><summary>📚 Ma collection (${CG.col.length})</summary><div class="cgrid">${CG.col.map(cGet).filter(Boolean).sort((a,b)=>rt(b)-rt(a)).map(p=>card(p)).join("")}</div></details>
+ <p class="note">Les notes (50 à 91) viennent des vraies stats de la saison 2026-27 (Foot Mercato, 12 décembre 2026) : forme et temps de jeu. Les matchs sont une simulation, pas de vrais résultats.</p>`;
+ if(cSlot!=null){const ps=XIP[cSlot],inXI=new Set(CG.xi.filter(Boolean)),L=CG.col.map(cGet).filter(p=>p&&p.pos==ps&&!inXI.has(cKey(p))).sort((a,b)=>rt(b)-rt(a));
+  $("#cpick").innerHTML=`<div class="xipk"><div class="xph"><b>Choisis ton ${ps.toLowerCase()}</b><button class="ghost" id="cpX">Fermer</button></div>${L.length?`<div class="cgrid">${L.map(p=>card(p,`data-cp="${esc(cKey(p))}"`)).join("")}</div>`:'<p class="empty">Pas d\'autre carte à ce poste. Gagne des matchs pour en recruter !</p>'}</div>`;$("#cpick").scrollIntoView({behavior:"smooth",block:"start"})}}
+/* match */
+const ATK=[["🎯 Frappe","frappe"],["🎩 Dribble","dribble"],["🔁 Une-deux","passe"]],DEF=[["⚡ Pressing","pressing"],["🧱 Bloc bas","bloc"],["🚩 Piège du hors-jeu","horsjeu"]];
+const BEAT={frappe:"bloc",dribble:"pressing",passe:"horsjeu"},LOSE={frappe:"horsjeu",dribble:"bloc",passe:"pressing"};
+const DBEAT={pressing:"passe",bloc:"dribble",horsjeu:"frappe"},DLOSE={pressing:"dribble",bloc:"frappe",horsjeu:"passe"};
+const SNAME={bloc:"défendait en bloc bas",pressing:"faisait un pressing haut",horsjeu:"tentait le piège du hors-jeu",frappe:"a tenté une frappe",dribble:"a tenté un dribble",passe:"a joué un une-deux"};
+function cNewMatch(){const opp=OPP[Math.min(CG.lv,OPP.length-1)],me=tStr(cXI()),share=Math.max(.25,Math.min(.75,.5+(me.all-opp.s.all)/40));
+ const ev=[];const mins=shuffle([8,14,21,29,36,44,52,58,63,71,77,84,89]).slice(0,7).sort((a,b)=>a-b);for(const m of mins)ev.push({m,us:Math.random()<share});
+ cMatch={opp,me,ev,i:0,g:[0,0],log:[],wait:true}}
+function scorer(xi,att){const pool=(att?[8,9,10,8,9,10,5,6,7]:[5,6,7,8,9,10]).map(i=>xi[i]).filter(Boolean);return pool.length?pick1(pool):null}
+function cPlayMove(mv){const M=cMatch,e=M.ev[M.i],me=M.me,op=M.opp.s;let p,txt;
+ if(e.us){const st=pick1(Object.keys(DBEAT));p=.32+(me.att-op.def)/45+(BEAT[mv]==st?.28:LOSE[mv]==st?-.18:0);const goal=Math.random()<Math.max(.05,Math.min(.85,p));
+  const sc=scorer(cXI(),1);txt=`${e.m}' Tu as joué « ${ATK.find(a=>a[1]==mv)[0].split(" ").slice(1).join(" ")} », ${M.opp.n} ${SNAME[st]}. `+(goal?`⚽ <b>BUT de ${esc(sc?lastN(sc.n):"ton équipe")} !</b>`:BEAT[mv]==st?"Belle action, mais le gardien sort le ballon !":"L'action est stoppée.");if(goal)M.g[0]++}
+ else{const st=pick1(Object.keys(BEAT));p=.30+(op.att-me.def)/45+(DBEAT[mv]==st?-.25:DLOSE[mv]==st?.2:0);const goal=Math.random()<Math.max(.05,Math.min(.85,p));
+  const sc=scorer(M.opp.xi,1);txt=`${e.m}' ${M.opp.n} ${SNAME[st]}, tu as choisi « ${DEF.find(a=>a[1]==mv)[0].split(" ").slice(1).join(" ")} ». `+(goal?`😬 But de ${esc(sc?lastN(sc.n):M.opp.n)}.`:DBEAT[mv]==st?"✅ Parfait, ta défense récupère le ballon !":"Ouf, le tir passe à côté !");if(goal)M.g[1]++}
+ M.log.push(txt);M.i++;if(M.i>=M.ev.length)cEnd();renderCartes()}
+function cEnd(){const M=cMatch;M.over=true;const[a,b]=M.g;if(a>b){CG.w++;M.res="V";const won=CG.lv;CG.lv=Math.min(CG.lv+1,OPP.length);
+  const have=new Set(CG.col),lvl=M.opp.s.all;cRec=shuffle(CPOOL.filter(p=>!have.has(cKey(p))&&Math.abs(rt(p)-(lvl+3))<=6)).slice(0,3).map(cKey);if(cRec.length<3)cRec=shuffle(CPOOL.filter(p=>!have.has(cKey(p)))).slice(0,3).map(cKey)}
+ else if(a==b){CG.d++;M.res="N"}else{CG.l++;M.res="D"}cSave()}
+function renderCMatch(){const M=cMatch,el=$("#jcarte"),e=M.ev[M.i];
+ el.innerHTML=`<div class="cmatch"><div class="csb"><span>Toi</span><b>${M.g[0]} - ${M.g[1]}</b><span>${esc(M.opp.n)}</span></div><i class="qzb"><u style="width:${M.i/M.ev.length*100}%"></u></i>
+ <div class="clog">${M.log.slice().reverse().map(t=>`<p>${t}</p>`).join("")||'<p>Coup d\'envoi ! À chaque action, choisis ta tactique.</p>'}</div>
+ ${M.over?`<div class="cres ${M.res}"><b>${M.res=="V"?"🏆 Victoire !":M.res=="N"?"🤝 Match nul":"😢 Défaite"}</b><p>${M.res=="V"?"Tu passes au niveau suivant et tu peux recruter un joueur.":M.res=="N"?"Pas mal ! Rejoue pour gagner et passer au niveau suivant.":"Change ton équipe ou ta tactique, et retente ta chance."}</p><button class="cta" id="cBack">Continuer</button></div>`
+ :`<div class="cact"><p><b>${e.m}' ${e.us?"⚽ Tu as le ballon près de la surface ! Que fais-tu ?":"🛡️ "+esc(M.opp.n)+" attaque ! Comment tu défends ?"}</b></p><div class="qzo">${(e.us?ATK:DEF).map(([l,k])=>`<button class="qo" data-mv="${k}">${l}</button>`).join("")}</div></div>`}</div>`}
+function renderCRec(){$("#jcarte").innerHTML=`<div class="qz"><h3>🎉 Recrutement</h3><p>Choisis un joueur qui rejoint ta collection :</p><div class="cgrid">${cRec.map(k=>cGet(k)).filter(Boolean).map(p=>card(p,`data-cr="${esc(cKey(p))}"`)).join("")}</div></div>`}
+$("#jcarte").addEventListener("click",e=>{const t=e.target,id=t.id||"";const cs=t.closest("[data-cs]"),cp=t.closest("[data-cp]"),cr=t.closest("[data-cr]"),mv=t.closest("[data-mv]");
+ if(id=="cGo"){cStart();renderCartes()}
+ else if(id=="cPlay"){cNewMatch();renderCartes();$("#jcarte").scrollIntoView({block:"start"})}
+ else if(mv&&cMatch&&!cMatch.over)cPlayMove(mv.dataset.mv)
+ else if(id=="cBack"){cMatch=null;renderCartes();$("#jcarte").scrollIntoView({block:"start"})}
+ else if(cr){CG.col.push(cr.dataset.cr);cRec=null;cAuto();cSave();renderCartes()}
+ else if(id=="cAuto"){cAuto();cSave();renderCartes()}
+ else if(id=="cReset"){CG=null;cMatch=null;cRec=null;LS.set("fmcarte",null);renderCartes()}
+ else if(id=="cpX"){cSlot=null;renderCartes()}
+ else if(cp){CG.xi[cSlot]=cp.dataset.cp;cSlot=null;cSave();renderCartes()}
+ else if(cs){cSlot=+cs.dataset.cs;renderCartes()}});
 
 renderMdj();renderJds();renderSavais();renderMap();setInterval(renderMdj,60000);
 sel=null;renderShop();renderCart();renderPlayers();route();
