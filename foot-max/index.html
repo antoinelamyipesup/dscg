@@ -109,7 +109,7 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;pad
 .note2{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:26px;color:var(--pitch)}
 .fiche{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:20px}
 .ftop{background:var(--pitch);color:#fff;padding:22px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center}
-.ftop .av{width:84px;height:84px;font-size:34px;border:3px solid #fff}.av.ph{overflow:hidden;background:#fff!important}.av img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}.phc{padding:0 22px 16px;margin:0}
+.ftop .av{width:84px;height:84px;font-size:34px;border:3px solid #fff}.av.ph{overflow:hidden;background:#fff!important}.av.kv{background:#eef4f0;border:2px solid #d6e4da}.ftop .av.kv{border:3px solid #fff}.kit{width:88%;height:88%;display:block}.ftop .av.kv{position:relative}.ftop .av.pho{position:absolute;right:-12px;bottom:-10px;width:44px;height:44px;border:3px solid #fff}.av img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}.phc{padding:0 22px 16px;margin:0}
 .ftop h3{font-size:clamp(30px,4vw,42px)}
 .ftop p{margin:2px 0 0;color:#d8f0e2}
 .ftop .big{font-size:56px;color:var(--hl);text-align:center}
@@ -391,6 +391,8 @@ $("#lines").addEventListener("click",e=>{const m=e.target.closest("[data-m]"),p=
 $("#buy").addEventListener("click",()=>{if(cart.length)$("#msg").classList.add("show")});
 
 const ini=n=>n.split(" ").map(w=>w[0]).join("").slice(0,2);
+function kit(p){const c=/^#[0-9a-f]{6}$/i.test(p.c||"")?p.c:"#0b6b3f",h=c.slice(1),L=(.299*parseInt(h.slice(0,2),16)+.587*parseInt(h.slice(2,4),16)+.114*parseInt(h.slice(4),16))/255,ink=L>.62?"#111":"#fff",num=p.num?String(p.num):"",tx=esc(num||ini(p.n));
+ return `<svg class="kit" viewBox="0 0 100 100" aria-hidden="true"><path d="M33 14 L18 20 L5 40 L18 49 L25 41 L25 90 L75 90 L75 41 L82 49 L95 40 L82 20 L67 14 Q50 28 33 14Z" fill="${c}" stroke="${ink}" stroke-opacity=".35" stroke-width="2.5" stroke-linejoin="round"/><path d="M33 14 Q50 28 67 14" fill="none" stroke="${ink}" stroke-width="4"/><path d="M5 40 L18 49 M95 40 L82 49" stroke="${ink}" stroke-width="4"/><text x="50" y="${num?66:68}" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="${tx.length>2?26:34}" fill="${ink}">${tx}</text>${num?`<text x="50" y="82" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="11" fill="${ink}" fill-opacity=".85">${esc(ini(p.n))}</text>`:""}</svg>`}
 function renderPlayers(){
  const q=$("#q").value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
  const P=["Tous","Attaquant","Milieu","Défenseur","Gardien"];
@@ -399,7 +401,7 @@ function renderPlayers(){
  const tf=p=>team=="Tous"||team=="Ronaldo"&&p.real==1||p.sq==team;
  const list=PL.map((p,i)=>({...p,i})).filter(p=>(q||tf(p))&&(pos=="Tous"||p.pos==pos)&&(p.n+" "+p.club+" "+p.pays).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").includes(q));
  const more=list.length-lim;
- $("#plist").innerHTML=list.length?list.slice(0,lim).map(p=>`<button class="pl${p.i===sel?" on":""}" data-i="${p.i}"><span class="av" data-ph="${esc(p.n)}" style="background:${p.c}">${ini(p.n)}</span><span><b>${p.n}</b><small>${p.pos} · ${p.club} · ${p.pays}</small></span><span class="note2">${p.real==1?"":p.real==2?(p.num?esc(p.num):""):p.note.toFixed(1)}</span></button>`).join(""):`<p class="empty">Aucun joueur trouvé.</p>`;
+ $("#plist").innerHTML=list.length?list.slice(0,lim).map(p=>`<button class="pl${p.i===sel?" on":""}" data-i="${p.i}"><span class="av kv" data-ph="${esc(p.n)}">${kit(p)}</span><span><b>${p.n}</b><small>${p.pos} · ${p.club} · ${p.pays}</small></span><span class="note2">${p.real==1?"":p.real==2?(p.num?esc(p.num):""):p.note.toFixed(1)}</span></button>`).join(""):`<p class="empty">Aucun joueur trouvé.</p>`;
  $("#more").hidden=more<=0;$("#more").textContent=`Voir plus de joueurs (encore ${more})`;
  renderFiche();
  listPhotos();
@@ -455,7 +457,7 @@ async function photo(p){
   PH[p.n]=r}
  const el=$("#fiche .ftop .av");
  if(!r||!el||PL[sel]!==p)return;
- const im=new Image();im.alt=p.n;im.onload=()=>{if(PL[sel]!==p)return;el.textContent="";el.appendChild(im);el.classList.add("ph");
+ const im=new Image();im.alt=p.n;im.onload=()=>{if(PL[sel]!==p)return;const sp=document.createElement("span");sp.className="av ph pho";sp.appendChild(im);el.appendChild(sp);
   const c=document.createElement("p");c.className="note phc";c.innerHTML=`Photo : <a href="${r.url}" target="_blank" rel="noopener">Wikipédia</a>, sous licence libre (Wikimedia Commons).`;$("#fiche .fiche").appendChild(c)};
  im.src=r.src;
 }
@@ -467,12 +469,12 @@ function renderFiche(){
  const k=gk?[[p.m,"matchs joués"],[p.arr,"arrêts"]]:[[p.m,"matchs joués"],[p.b,"buts"],[p.pd,"passes décisives"],[p.b+p.pd,"buts + passes"]];
  const mates=PL.filter(x=>x.sq==p.sq&&!("arr" in x)),rk=gk?0:1+mates.filter(x=>x.b>p.b).length;
  const sum=p.m?(gk?`Cette saison, il a joué ${p.m} matchs et fait ${p.arr} arrêts.`:`Cette saison, il a joué ${p.m} matchs, marqué ${p.b} but${p.b>1?"s":""} et fait ${p.pd} passe${p.pd>1?"s":""} décisive${p.pd>1?"s":""}.${p.b?` C'est le n°${rk} des buteurs de l'équipe${mates.filter(x=>x.b==p.b).length>1?" (à égalité)":""}.`:""}`):"Il n'a pas encore joué de match cette saison avec l'équipe première, d'après la source.";
- $("#fiche").innerHTML=`<article class="fiche"><div class="ftop"><span class="av" style="background:${p.c}">${esc(p.num||ini(p.n))}</span><div><h3>${esc(p.n)}</h3><p>${p.pos} · ${cn} · ${esc(p.pays)} · ${p.age} ans</p></div><div class="big">${gk?p.arr:p.b}<small>${gk?"arrêts":"buts"} en 2026-27</small></div></div>
+ $("#fiche").innerHTML=`<article class="fiche"><div class="ftop"><span class="av kv">${kit(p)}</span><div><h3>${esc(p.n)}</h3><p>${p.pos} · ${cn} · ${esc(p.pays)} · ${p.age} ans</p></div><div class="big">${gk?p.arr:p.b}<small>${gk?"arrêts":"buts"} en 2026-27</small></div></div>
  <div class="fbody"><div><span class="tag" style="background:var(--pitch)">Saison 2026-27</span><p class="resume" style="margin-top:8px">${sum}</p><div class="kpis">${k.map(([v,l])=>`<div class="kpi"><div class="big">${v}</div><span>${l}</span></div>`).join("")}</div>${det(p)}${VID[p.n]?`<a class="vid" href="${VID[p.n][2]}" target="_blank" rel="noopener"><span class="pl3"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span><span><b>Voir la vidéo : ${VID[p.n][0]}</b><small>${VID[p.n][1]} · s'ouvre sur le site de l'UEFA</small></span></a>`:""}</div>
  <div><b>${gk?"Gardiens de l'équipe":"Meilleurs buteurs de l'équipe"}</b>${(gk?PL.filter(x=>x.sq==p.sq&&"arr" in x).sort((a,b)=>b.arr-a.arr).slice(0,5).map(x=>[x.n,x.arr]):mates.slice().sort((a,b)=>b.b-a.b||b.pd-a.pd).slice(0,6).map(x=>[x.n,x.b])).map(([a,v],i,arr)=>`<div class="bar"><span>${esc(a.split(" ").slice(-1)[0])}</span><i><u class="${a==p.n?"top":""}" style="width:${arr[0][1]?v/arr[0][1]*100:0}%"></u></i><em>${v}</em></div>`).join("")}
  <p class="note">Source : <a href="${cu}">Foot Mercato</a>, effectif et stats de la saison 2026-27 consultés le 12 décembre 2026. Pas de logo officiel.</p></div></div></article>`;return}
  if(p.real){const mx=Math.max(...p.clubs.map(c=>c[1]));
- $("#fiche").innerHTML=`<article class="fiche"><div class="ftop"><span class="av" style="background:${p.c}">${ini(p.n)}</span><div><h3>${p.n}</h3><p>${p.pos} · ${p.club} · ${p.pays} · ${p.age} ans</p></div><div class="big">${p.b}<small>buts officiels en carrière</small></div></div>
+ $("#fiche").innerHTML=`<article class="fiche"><div class="ftop"><span class="av kv">${kit(p)}</span><div><h3>${p.n}</h3><p>${p.pos} · ${p.club} · ${p.pays} · ${p.age} ans</p></div><div class="big">${p.b}<small>buts officiels en carrière</small></div></div>
  <div class="fbody"><div><span class="tag" style="background:var(--pitch)">Stats en carrière</span><p class="resume" style="margin-top:8px">${p.r}</p><div class="kpis">${[[p.m.toLocaleString("fr-FR"),"matchs officiels"],[p.b,"buts"],[p.pd,"passes décisives (environ)"],[p.por,"matchs avec le Portugal (146 buts)"]].map(([v,l])=>`<div class="kpi"><div class="big">${v}</div><span>${l}</span></div>`).join("")}</div>
  <p class="note">${(p.b/p.m).toFixed(2).replace(".",",")} but par match sur toute sa carrière.</p></div>
  <div><b>Buts par équipe</b>${p.clubs.map(([a,v])=>`<div class="bar"><span>${a}</span><i><u class="${v==mx?"top":""}" style="width:${v/mx*100}%"></u></i><em>${v}</em></div>`).join("")}
@@ -480,7 +482,7 @@ function renderFiche(){
  const k=gk?[[p.m,"matchs"],[14,"matchs sans but encaissé"],[Math.round(p.min/90),"matchs complets"],[p.min.toLocaleString("fr-FR"),"minutes jouées"]]
   :[[p.m,"matchs"],[p.b,"buts"],[p.pd,"passes décisives"],[p.min.toLocaleString("fr-FR"),"minutes jouées"]];
  const best=Math.max(...Object.values(p.att));
- $("#fiche").innerHTML=`<article class="fiche"><div class="ftop"><span class="av" style="background:${p.c}">${ini(p.n)}</span><div><h3>${p.n}</h3><p>${p.pos} · ${p.club} · ${p.pays} · ${p.age} ans</p></div><div class="big">${p.note.toFixed(1)}<small>note moyenne /10</small></div></div>
+ $("#fiche").innerHTML=`<article class="fiche"><div class="ftop"><span class="av kv">${kit(p)}</span><div><h3>${p.n}</h3><p>${p.pos} · ${p.club} · ${p.pays} · ${p.age} ans</p></div><div class="big">${p.note.toFixed(1)}<small>note moyenne /10</small></div></div>
  <div class="fbody"><div><p class="resume">${p.r}</p><div class="kpis">${k.map(([v,l])=>`<div class="kpi"><div class="big">${v}</div><span>${l}</span></div>`).join("")}</div>
  ${gk?"":`<p class="note">${(p.b/p.m).toFixed(2).replace(".",",")} but par match · un but ou une passe décisive toutes les ${Math.round(p.min/(p.b+p.pd||1))} minutes</p>`}</div>
  <div><b>Points forts</b>${Object.entries(p.att).map(([a,v])=>`<div class="bar"><span>${a.replace("_"," ")}</span><i><u class="${v==best?"top":""}" style="width:${v}%"></u></i><em>${v}</em></div>`).join("")}
