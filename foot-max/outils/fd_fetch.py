@@ -2,7 +2,12 @@
 La clé vient du secret GitHub FD_KEY : elle n'est jamais écrite dans le dépôt."""
 import json, os, sys, time, urllib.request, urllib.error, datetime as dt
 
-KEY = os.environ.get("FD_KEY", "").strip()
+import re as _re
+_raw = os.environ.get("FD_KEY", "")
+# garde seulement les lettres et chiffres (enlève espaces, guillemets, « X-Auth-Token: »...)
+_m = _re.findall(r"[0-9a-fA-F]{32}", _raw)
+KEY = _m[-1] if _m else _re.sub(r"[^0-9A-Za-z]", "", _raw)
+print("clé reçue :", len(_raw), "caractères ; après nettoyage :", len(KEY), "(une clé football-data en a 32)")
 if not KEY:
     sys.exit("FD_KEY manquant : ajoute le secret dans Settings > Secrets and variables > Actions")
 BASE = "https://api.football-data.org/v4/"
