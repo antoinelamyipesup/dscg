@@ -84,6 +84,7 @@ section{padding-block:36px}
 .shbox{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
 .fmv{display:block;width:100%;max-width:360px;margin:0 auto;border-radius:14px;background:#000;aspect-ratio:9/16}
 .cocab{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}.cocab h3{margin:0 0 8px;font-size:21px}.cocab p{margin:0 0 12px}.cocab small{display:block;margin-top:10px;color:var(--soft)}
+.amts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 14px}.amt{font:inherit;background:var(--bg,#fff);color:inherit;border:2px solid var(--line);border-radius:14px;padding:12px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:72px}.amt b{font-size:26px}.amt span{font-size:14px;color:var(--soft)}.amt.on{border-color:#ffd400;background:#ffd40026;box-shadow:0 0 0 2px #ffd400}.cocago{font:inherit;font-weight:800;font-size:20px;background:#ffd400;color:#1a1a1a;border:0;border-radius:12px;padding:14px 18px;min-height:52px;cursor:pointer;width:100%}.dpage h2{margin:0 0 8px}
 .cocabtn{font:inherit;font-weight:800;font-size:18px;background:#ffd400;color:#1a1a1a;border:0;border-radius:12px;padding:12px 18px;min-height:48px;cursor:pointer}
 .shbtn{font:inherit;font-weight:800;background:var(--pitch);color:#fff;border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer}.shf{margin:0 0 10px}
 .shmsg{flex-basis:100%;font-weight:700;color:var(--pt)}
@@ -272,6 +273,7 @@ details.trd p{margin:8px 0 2px;font-size:15px;background:var(--card);border-radi
 <body>
 <header><div class="wrap">
  <a class="brand" href="#boutique"><svg class="blogo" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="hdg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14935a"/><stop offset="1" stop-color="#0b6b3f"/></linearGradient><clipPath id="hdc"><circle cx="46" cy="56" r="27"/></clipPath></defs><rect width="100" height="100" rx="22" fill="url(#hdg)"/><g stroke="#ffd400" stroke-width="4.5" stroke-linecap="round"><line x1="6" y1="44" x2="15" y2="44"/><line x1="4" y1="56" x2="16" y2="56"/><line x1="6" y1="68" x2="15" y2="68"/></g><circle cx="46" cy="56" r="27" fill="#fff"/><g clip-path="url(#hdc)" fill="#0b3d26" stroke="#0b3d26" stroke-width="2"><polygon points="46.0,46.5 55.0,53.1 51.6,63.7 40.4,63.7 37.0,53.1"/><line x1="46.0" y1="46.5" x2="46.0" y2="33.7"/><line x1="55.0" y1="53.1" x2="67.2" y2="49.1"/><line x1="51.6" y1="63.7" x2="59.1" y2="74.1"/><line x1="40.4" y1="63.7" x2="32.9" y2="74.1"/><line x1="37.0" y1="53.1" x2="24.8" y2="49.1"/><polygon points="46.0,36.4 39.8,31.9 42.2,24.6 49.8,24.6 52.2,31.9"/><polygon points="64.7,49.9 67.0,42.7 74.7,42.7 77.0,49.9 70.8,54.4"/><polygon points="57.5,71.9 65.2,71.9 67.5,79.1 61.4,83.6 55.2,79.1"/><polygon points="34.5,71.9 36.8,79.1 30.6,83.6 24.5,79.1 26.8,71.9"/><polygon points="27.3,49.9 21.2,54.4 15.0,49.9 17.3,42.7 25.0,42.7"/></g><circle cx="46" cy="56" r="27" fill="none" stroke="#0b3d26" stroke-width="2.5"/><circle cx="76" cy="25" r="17" fill="#ffd400" stroke="#0b6b3f" stroke-width="3.5"/><path d="M76 15.5v19M66.5 25h19" stroke="#d02818" stroke-width="6" stroke-linecap="round"/></svg>FOOT MAX <b>+</b></a>
+ <button id="cocah" class="lang" type="button" aria-label="Payez-moi un coca" title="Payez-moi un coca">🥤</button>
  <button id="sbtn" class="lang" aria-label="Rechercher">🔍</button>
  <button id="lang" class="lang">EN</button>
  <nav>
@@ -314,6 +316,21 @@ details.trd p{margin:8px 0 2px;font-size:15px;background:var(--card);border-radi
  </section>
 </div>
 
+<div id="v-don" hidden>
+ <section class="wrap" style="padding-top:18px"><div class="cocab dpage">
+  <h2>🥤 Payez-moi un coca</h2>
+  <p>Foot Max + a été créée par un jeune fan de foot et de Gims, qui a tout fait lui-même. Si l'appli te plaît, tu peux offrir un coca à son créateur. Choisis combien tu veux donner :</p>
+  <div class="amts">
+   <button class="amt" type="button" data-a="1"><b>1 €</b><span>🥤 Un petit coca</span></button>
+   <button class="amt on" type="button" data-a="2"><b>2 €</b><span>🥤🥤 Une canette</span></button>
+   <button class="amt" type="button" data-a="5"><b>5 €</b><span>🍕 Coca + part de pizza</span></button>
+   <button class="amt" type="button" data-a="10"><b>10 €</b><span>⭐ Fan n°1</span></button>
+  </div>
+  <button class="cocago" type="button">Offrir <span id="damt">2 €</span> sur PayPal</button>
+  <p style="margin-top:12px"><button class="ghost dfree" type="button">Choisir un autre montant</button></p>
+  <small>Le paiement se fait sur PayPal, sur le compte d'un parent. C'est un don libre et facultatif : l'appli reste 100 % gratuite et rien n'est débloqué en échange. Si tu es mineur, demande d'abord à un adulte.</small>
+ </div></section>
+</div>
 <div id="v-premium" hidden>
  <div class="pband"><div class="wrap"><h2>Foot Max + Premium ⭐</h2><p>Encore plus de foot, pour les vrais fans</p></div></div>
  <section class="wrap">
@@ -686,12 +703,12 @@ $("#poss").addEventListener("click",e=>{const b=e.target.closest("[data-pos]");i
 $("#plist").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){sel=+b.dataset.i;renderPlayers();const y=$("#fiche").getBoundingClientRect().top+scrollY-$("header").offsetHeight-8;scrollTo({top:y,behavior:"smooth"})}});
 
 function route(){
- const h=location.hash.slice(1),v=["joueurs","panier","resumes","classements","equipes","premium","jeux"].includes(h)?h:h.startsWith("club-")||h.startsWith("t-")?"club":"boutique";
+ const h=location.hash.slice(1),v=["joueurs","panier","resumes","classements","equipes","premium","jeux","don"].includes(h)?h:h.startsWith("club-")||h.startsWith("t-")?"club":"boutique";
  if(h=="resumes")loadX($("#vids"));if(h.startsWith("club-"))renderClub(h.slice(5));else if(h.startsWith("t-"))renderTeam(h.slice(2));
  if(h=="jeux")renderJeux();
- for(const x of ["boutique","joueurs","panier","resumes","classements","club","equipes","premium","jeux"])$("#v-"+x).hidden=x!=v;
+ for(const x of ["boutique","joueurs","panier","resumes","classements","club","equipes","premium","jeux","don"])$("#v-"+x).hidden=x!=v;
  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.v==(v=="club"?"equipes":v)));
- if(h=="shop")$("#shop").scrollIntoView();else if(["joueurs","panier","boutique","resumes","classements","equipes","premium","jeux"].includes(h)||v=="club")scrollTo(0,0);
+ if(h=="shop")$("#shop").scrollIntoView();else if(["joueurs","panier","boutique","resumes","classements","equipes","premium","jeux","don"].includes(h)||v=="club")scrollTo(0,0);
 }
 addEventListener("hashchange",route);
 $("#premBtn").addEventListener("click",()=>{$("#premMsg").hidden=false});
@@ -1344,7 +1361,12 @@ fetch(FDU,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(!d||!Array
 document.addEventListener("click",e=>{const b=e.target.closest(".xgo");if(b)window.open("https://x.com/ligue1plus/status/"+b.dataset.x,"_blank","noopener")});
 /* ---- Payez-moi un coca : lien PayPal.me du parent (validé par lui le 14/12/2026) ---- */
 const PPU="https://paypal.me/AntoineLAMY212";
-document.addEventListener("click",e=>{if(e.target.closest(".cocabtn"))window.open(PPU,"_blank","noopener")});
+let DAMT=2;
+document.addEventListener("click",e=>{const t=e.target;
+ if(t.closest(".cocabtn,#cocah")){location.hash="don";return}
+ const a=t.closest(".amt");if(a){DAMT=+a.dataset.a;document.querySelectorAll(".amt").forEach(x=>x.classList.toggle("on",x==a));$("#damt").textContent=DAMT+" €";return}
+ if(t.closest(".cocago")){window.open(PPU+"/"+DAMT+"EUR","_blank","noopener");return}
+ if(t.closest(".dfree"))window.open(PPU,"_blank","noopener")});
 renderMdj();renderJds();renderSavais();renderMap();setInterval(renderMdj,30000);
 sel=null;renderShop();renderCart();renderPlayers();route();
 }
@@ -1409,7 +1431,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
 </script>
 <script>
 /* Mise à jour automatique (appli sur l'écran d'accueil) */
-var APPV="2026-12-14.48";
+var APPV="2026-12-14.49";
 (function(){let busy=false,last=0;async function chk(){const now=Date.now();if(busy||now-last<30000||!/^https?:/.test(location.protocol))return;busy=true;last=now;
  try{const r=await fetch(location.pathname+"?v="+now,{cache:"no-store"});const t=await r.text();const m=t.match(/var APPV="([^"]+)"/);
   if(m&&m[1]!==APPV){let k=0;try{k=+sessionStorage.getItem("fmreload")||0}catch(e){}if(now-k>60000){try{sessionStorage.setItem("fmreload",now)}catch(e){}location.replace(location.pathname+"?v="+m[1]+location.hash)}}}catch(e){}finally{busy=false}}
