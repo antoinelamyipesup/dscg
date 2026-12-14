@@ -1,6 +1,6 @@
 """Récupère scores et classements sur football-data.org (plan gratuit) et écrit fd.json dans le dossier donné par OUT (branche foot-max-data).
 La clé vient du secret GitHub FD_KEY : elle n'est jamais écrite dans le dépôt."""
-import json, os, sys, time, urllib.request, datetime as dt
+import json, os, sys, time, urllib.request, urllib.error, datetime as dt
 
 KEY = os.environ.get("FD_KEY", "").strip()
 if not KEY:
@@ -11,8 +11,12 @@ COMPS = {"FL1": "L1", "CL": "C1", "PL": "PL", "PD": "LIGA", "SA": "SA", "BL1": "
 
 def get(path):
     req = urllib.request.Request(BASE + path, headers={"X-Auth-Token": KEY})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        # affiche la raison donnée par l'API (jamais la clé)
+        raise RuntimeError(f"{path.split('?')[0]} -> HTTP {e.code} {e.read()[:300].decode('utf-8', 'replace')}") from None
 
 def team(t):
     return [t.get("name") or "", t.get("shortName") or t.get("name") or "", t.get("tla") or ""]
@@ -21,7 +25,18 @@ today = dt.datetime.now(dt.timezone.utc).date()
 out = {"upd": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "m": [], "s": {}}
 
 # 1 requête pour tous les matchs de J-3 à J+6 (le plan gratuit limite à 10 jours)
-d = get(f"matches?competitions={','.join(COMPS)}&dateFrom={today - dt.timedelta(days=3)}&dateTo={today + dt.timedelta(days=6)}")
+# (le plan gratuit limite l'intervalle de dates : on reste sous 10 jours)
+try:
+    d = get(f"matches?competitions={','.join(COMPS)}&dateFrom={today - dt.timedelta(days=3)}&dateTo={today + dt.timedelta(days=5)}")
+except Exception as e:
+    print("matchs (toutes compétitions)", e)
+    d = {"matches": []}
+    for code in COMPS:
+        time.sleep(7)
+        try:
+            d["matches"] += get(f"competitions/{code}/matches?dateFrom={today - dt.timedelta(days=3)}&dateTo={today + dt.timedelta(days=5)}").get("matches", [])
+        except Exception as e2:
+            print("matchs", code, e2)
 for m in d.get("matches", []):
     ft = (m.get("score") or {}).get("fullTime") or {}
     out["m"].append([COMPS.get(m["competition"]["code"], m["competition"]["code"]), m["utcDate"], m["status"],
@@ -52,6 +67,8 @@ old = None
 if os.path.exists(path):
     with open(path) as f:
         old = json.load(f)
+if not out["m"] and not out["s"]:
+    sys.exit("aucune donnée reçue (voir les messages au-dessus)")
 if old and old.get("m") == out["m"] and old.get("s") == out["s"]:
     print("rien de nouveau")
     sys.exit(0)
