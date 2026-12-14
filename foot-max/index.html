@@ -82,6 +82,8 @@ section{padding-block:36px}
 #tq{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;margin:4px 0 6px;box-sizing:border-box}
 .tsug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tsug:empty{display:none}.tsug button{font:inherit;font-weight:700;padding:8px 12px;border-radius:10px;border:1px solid var(--pt);background:var(--pitch2);color:var(--ink);cursor:pointer;min-height:40px}
 .shbox{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.cocab{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}.cocab h3{margin:0 0 8px;font-size:21px}.cocab p{margin:0 0 12px}.cocab small{display:block;margin-top:10px;color:var(--soft)}
+.cocabtn{font:inherit;font-weight:800;font-size:18px;background:#ffd400;color:#1a1a1a;border:0;border-radius:12px;padding:12px 18px;min-height:48px;cursor:pointer}
 .shbtn{font:inherit;font-weight:800;background:var(--pitch);color:#fff;border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer}.shf{margin:0 0 10px}
 .shmsg{flex-basis:100%;font-weight:700;color:var(--pt)}
 .xs.xdr{touch-action:none;cursor:grab}.xghost{position:fixed;z-index:50;pointer-events:none;opacity:.95;transition:none;filter:drop-shadow(0 8px 14px #0008)}.xs.xfrom{opacity:.35}.xs.xto{outline:3px dashed var(--hl,#ffd400);outline-offset:2px;border-radius:12px}
@@ -292,6 +294,7 @@ details.trd p{margin:8px 0 2px;font-size:15px;background:var(--card);border-radi
  <section class="wrap" id="fdm" hidden></section>
  <section class="wrap" id="jds"></section>
  <section class="wrap" id="savais"></section>
+ <section class="wrap" id="coca"><div class="cocab"><h3>🥤 Payez-moi un coca</h3><p>Foot Max + a été créée par un jeune fan de foot et de Gims, qui a tout fait lui-même. J'espère que vous aimez l'appli ! Si elle vous plaît, vous pouvez offrir un coca pour soutenir son créateur.</p><button class="cocabtn" type="button">Payez-moi un coca 🥤</button><small>Le paiement se fait sur PayPal, sur le compte d'un parent. C'est un don libre et facultatif : l'appli reste gratuite.</small></div></section>
  <section class="wrap"><div class="shbox"><b>📤 Fais découvrir Foot Max + à tes potes</b><button class="shbtn" type="button">Partager l'appli</button><small class="shmsg" hidden></small></div></section>
  <div class="wrap"><a class="jpromo" href="#jeux"><span>🎮</span><span><b>Quiz foot et compo de rêve</b><small>Teste tes connaissances et crée ton équipe idéale</small></span><span>›</span></a></div>
  <div class="hero"><div class="wrap">
@@ -454,7 +457,7 @@ details.trd p{margin:8px 0 2px;font-size:15px;background:var(--card);border-radi
  </div>
 </div>
 
-<footer><div class="wrap"><button class="shbtn shf" type="button">📤 Partager l'appli</button><small class="shmsg" hidden></small><br><b>Foot Max +</b> · maquette de démonstration, décembre 2026. Les maillots sont des créations originales, sans logo de club ni de marque.<span id="fdcr" hidden><br>Football data provided by the Football-Data.org API</span></div></footer>
+<footer><div class="wrap"><button class="shbtn shf" type="button">📤 Partager l'appli</button> <button class="cocabtn shf" type="button">🥤 Payez-moi un coca</button><small class="shmsg" hidden></small><br><b>Foot Max +</b> · maquette de démonstration, décembre 2026. Les maillots sont des créations originales, sans logo de club ni de marque.<span id="fdcr" hidden><br>Football data provided by the Football-Data.org API</span></div></footer>
 
 <script>
 {
@@ -1334,6 +1337,9 @@ function renderFdm(){const el=$("#fdm");if(!el||!FDA)return;const FD=FDA;const a
  el.innerHTML=`<div class="mdj"><h3>⚽ Scores officiels</h3>${live.length?`<h4>En cours</h4>`+live.map(x=>row(x,'<i class="ldot"></i>',`${x[5]??0} - ${x[6]??0}`)).join(""):""}${done.length?`<h4>Derniers résultats</h4>`+done.map(x=>row(x,"Fini",`${x[5]} - ${x[6]}`)).join(""):""}${next.length?`<h4>À venir</h4>`+next.map(x=>row(x,new Date(x[1]).toLocaleDateString("fr-FR",{day:"numeric",month:"short",timeZone:"Europe/Paris"})+"<br>"+new Date(x[1]).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"}),"–")).join(""):""}<p class="fdn">Mis à jour ${fdD(FD.upd)}. Avec le plan gratuit, les scores arrivent avec un peu de retard. Football data provided by the Football-Data.org API</p></div>`;el.hidden=false}
 fetch(FDU,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(!d||!Array.isArray(d.m))return;FDA=d;fdApply();renderRank();renderFdm();$("#fdcr").hidden=false}).catch(()=>{});
 
+/* ---- Payez-moi un coca : lien PayPal.me du parent (validé par lui le 14/12/2026) ---- */
+const PPU="https://paypal.me/AntoineLAMY212";
+document.addEventListener("click",e=>{if(e.target.closest(".cocabtn"))window.open(PPU,"_blank","noopener")});
 renderMdj();renderJds();renderSavais();renderMap();setInterval(renderMdj,30000);
 sel=null;renderShop();renderCart();renderPlayers();route();
 }
@@ -1398,7 +1404,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
 </script>
 <script>
 /* Mise à jour automatique (appli sur l'écran d'accueil) */
-var APPV="2026-12-14.42";
+var APPV="2026-12-14.43";
 (function(){let busy=false,last=0;async function chk(){const now=Date.now();if(busy||now-last<30000||!/^https?:/.test(location.protocol))return;busy=true;last=now;
  try{const r=await fetch(location.pathname+"?v="+now,{cache:"no-store"});const t=await r.text();const m=t.match(/var APPV="([^"]+)"/);
   if(m&&m[1]!==APPV){let k=0;try{k=+sessionStorage.getItem("fmreload")||0}catch(e){}if(now-k>60000){try{sessionStorage.setItem("fmreload",now)}catch(e){}location.replace(location.pathname+"?v="+m[1]+location.hash)}}}catch(e){}finally{busy=false}}
