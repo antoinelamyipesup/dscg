@@ -11,4 +11,4 @@ Ouvrir `index.html` dans un navigateur, ou via GitHub Pages.
 
 ## Autres pages
 
-- `foot-max/` : **Foot Max +**, maquette d’app foot (boutique de maillots démo, fiches joueurs de Ligue 1). Aucun paiement réel.
+- **Foot Max +** a déménagé dans son propre dépôt, `footmaxplus` : https://antoinelamyipesup.github.io/footmaxplus/
