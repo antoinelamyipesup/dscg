@@ -216,6 +216,7 @@ footer b{color:#fff}
 #thmt{position:fixed;right:72px;bottom:84px;z-index:30;background:#000c;color:#fff;padding:7px 12px;border-radius:10px;font-size:14px}
 .mdj,.jds,.savais,.vote{background:var(--pitch2);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px}
 .mdj h3,.jds h3,.vote h3{margin:0 0 10px;font-size:21px}
+.mdj h4{margin:12px 0 6px;font-size:16px;color:var(--soft)}.fdn{font-size:13px;color:var(--soft);margin:10px 0 0}
 .mdr{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
 .mdh{font-weight:800;color:var(--pt)}.mdt{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.mdt em{font-style:normal;background:var(--pitch);color:#fff;border-radius:6px;padding:1px 8px;font-weight:700;font-size:14px}
 .mdc{font-size:12px;font-weight:700;background:#14234b;color:#fff;border-radius:6px;padding:3px 7px;white-space:nowrap}
@@ -288,6 +289,7 @@ details.trd p{margin:8px 0 2px;font-size:15px;background:var(--card);border-radi
 <div id="v-boutique">
  <section class="wrap" id="favbox"></section>
  <section class="wrap" id="mdj"></section>
+ <section class="wrap" id="fdm" hidden></section>
  <section class="wrap" id="jds"></section>
  <section class="wrap" id="savais"></section>
  <section class="wrap"><div class="shbox"><b>📤 Fais découvrir Foot Max + à tes potes</b><button class="shbtn" type="button">Partager l'appli</button><small class="shmsg" hidden></small></div></section>
@@ -452,7 +454,7 @@ details.trd p{margin:8px 0 2px;font-size:15px;background:var(--card);border-radi
  </div>
 </div>
 
-<footer><div class="wrap"><button class="shbtn shf" type="button">📤 Partager l'appli</button><small class="shmsg" hidden></small><br><b>Foot Max +</b> · maquette de démonstration, décembre 2026. Les maillots sont des créations originales, sans logo de club ni de marque.</div></footer>
+<footer><div class="wrap"><button class="shbtn shf" type="button">📤 Partager l'appli</button><small class="shmsg" hidden></small><br><b>Foot Max +</b> · maquette de démonstration, décembre 2026. Les maillots sont des créations originales, sans logo de club ni de marque.<span id="fdcr" hidden><br>Football data provided by the Football-Data.org API</span></div></footer>
 
 <script>
 {
@@ -1310,6 +1312,28 @@ document.addEventListener("click",async e=>{const b=e.target.closest(".shbtn");i
  if(navigator.share){try{await navigator.share(d)}catch(err){}return}
  try{await navigator.clipboard.writeText(SHU);say("✅ Lien copié ! Colle-le dans un message.")}catch(err){say("Copie ce lien : "+SHU)}});
 
+/* ---- Données automatiques football-data.org (branche foot-max-data, mise à jour par un robot GitHub) ---- */
+let FDA=null;const FDU="https://raw.githubusercontent.com/antoinelamyipesup/dscg/foot-max-data/fd.json";
+const FDL={L1:"Ligue 1",C1:"LdC",PL:"Premier League",LIGA:"Liga",SA:"Serie A",BL:"Bundesliga"};
+const FDSTOP=new Set("fc cf ac as sc ssc ss afc rc us ogc sv vfb vfl tsg fsv 1 04 05 07 1899 1909 1907 1893 de la le calcio club sport".split(" "));
+const fdTok=s=>nzc(s).split(" ").filter(w=>w&&!FDSTOP.has(w));
+function fdName(t,names){let best=null,bs=0;for(const n of names){const nt=fdTok(n);let sc=0;
+  for(const v of [t[0],t[1]]){const vt=fdTok(v);if(!vt.length||!nt.length)continue;let s=0;for(const w of vt){if(nt.includes(w))s+=1;else if(w.length>=4&&nt.some(x=>x.length>=4&&(x.startsWith(w)||w.startsWith(x))))s+=.6}
+   sc=Math.max(sc,s/Math.max(vt.length,nt.length))}
+  if(sameClub(n,t[1])||sameClub(n,t[0]))sc=2;if(sc>bs){bs=sc;best=n}}
+ return bs>=.5?best:(t[1]||t[0])}
+const fdD=s=>new Date(s).toLocaleString("fr-FR",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"});
+function fdApply(){const FD=FDA;for(const k in FD.s){const R=RANK[k],S=FD.s[k];if(!R||!S.rows||S.rows.length<R.rows.length-2)continue;
+  const jo=Math.max(0,...R.rows.map(r=>r[2])),jn=Math.max(...S.rows.map(r=>r[2]));if(jn<jo)continue;
+  const names=R.rows.map(r=>r[0]);R.rows=S.rows.map(r=>[fdName(r[0],names),...r.slice(1)]);
+  R.d=`mis à jour automatiquement (${fdD(FD.upd)}).`;R.src="football-data.org"}}
+function renderFdm(){const el=$("#fdm");if(!el||!FDA)return;const FD=FDA;const all=[...CLUBS.map(c=>c[1]),...Object.values(LG).flatMap(l=>l.t)];
+ const nm=t=>esc(fdName(t,all)),row=(x,st,sc)=>`<div class="mdr"><span class="mdh">${st}</span><span class="mdt"><b>${nm(x[3])}</b><em>${sc}</em><b>${nm(x[4])}</b></span><span class="mdc">${FDL[x[0]]||x[0]}</span></div>`;
+ const live=FD.m.filter(x=>x[2]=="IN_PLAY"||x[2]=="PAUSED"),done=FD.m.filter(x=>x[2]=="FINISHED").sort((a,b)=>b[1]<a[1]?-1:1).slice(0,12),next=FD.m.filter(x=>x[2]=="TIMED"||x[2]=="SCHEDULED").sort((a,b)=>a[1]<b[1]?-1:1).slice(0,12);
+ if(!live.length&&!done.length&&!next.length){el.hidden=true;return}
+ el.innerHTML=`<div class="mdj"><h3>⚽ Scores officiels</h3>${live.length?`<h4>En cours</h4>`+live.map(x=>row(x,'<i class="ldot"></i>',`${x[5]??0} - ${x[6]??0}`)).join(""):""}${done.length?`<h4>Derniers résultats</h4>`+done.map(x=>row(x,"Fini",`${x[5]} - ${x[6]}`)).join(""):""}${next.length?`<h4>À venir</h4>`+next.map(x=>row(x,new Date(x[1]).toLocaleDateString("fr-FR",{day:"numeric",month:"short",timeZone:"Europe/Paris"})+"<br>"+new Date(x[1]).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"}),"–")).join(""):""}<p class="fdn">Mis à jour ${fdD(FD.upd)}. Avec le plan gratuit, les scores arrivent avec un peu de retard. Football data provided by the Football-Data.org API</p></div>`;el.hidden=false}
+fetch(FDU,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(!d||!Array.isArray(d.m))return;FDA=d;fdApply();renderRank();renderFdm();$("#fdcr").hidden=false}).catch(()=>{});
+
 renderMdj();renderJds();renderSavais();renderMap();setInterval(renderMdj,30000);
 sel=null;renderShop();renderCart();renderPlayers();route();
 }
@@ -1374,7 +1398,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
 </script>
 <script>
 /* Mise à jour automatique (appli sur l'écran d'accueil) */
-var APPV="2026-12-13.41";
+var APPV="2026-12-14.42";
 (function(){let busy=false,last=0;async function chk(){const now=Date.now();if(busy||now-last<30000||!/^https?:/.test(location.protocol))return;busy=true;last=now;
  try{const r=await fetch(location.pathname+"?v="+now,{cache:"no-store"});const t=await r.text();const m=t.match(/var APPV="([^"]+)"/);
   if(m&&m[1]!==APPV){let k=0;try{k=+sessionStorage.getItem("fmreload")||0}catch(e){}if(now-k>60000){try{sessionStorage.setItem("fmreload",now)}catch(e){}location.replace(location.pathname+"?v="+m[1]+location.hash)}}}catch(e){}finally{busy=false}}
