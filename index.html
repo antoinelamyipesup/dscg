@@ -216,6 +216,21 @@ ul.plain li{margin-bottom:6px}
 .progress i{display:block;height:100%;background:var(--cyan)}
 .score{font-weight:800;font-size:44px;color:var(--title);line-height:1}
 .src{font-size:13px;color:var(--muted)}
+/* Cas à données variables */
+.tw td.n{text-align:right;white-space:nowrap}.tw th.n{text-align:right}
+.tw tr.tot td{font-weight:800;color:var(--title);border-top:2px solid var(--line)}
+.tw table.jr tr.lib td{font-style:italic;color:var(--muted);font-size:12.5px;padding-top:3px;border-bottom:2px solid var(--line)}
+.lesson p.ctl{font-size:13.5px;color:var(--ok);background:var(--ok-bg);border-radius:6px;padding:7px 10px}
+.seed{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14.5px}
+.seed b{font-variant-numeric:tabular-nums;color:var(--title);font-size:16px}
+.seed .btn{padding:8px 12px}
+#seedf{display:flex;gap:6px;flex-basis:100%}
+#seedf input{font:16px var(--f-body);padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:130px;min-width:0}
+.exocard .em{align-items:flex-start}
+.tw table.fit,.tw table.jr{min-width:0}
+.jr .cp{display:none;font-weight:800;color:var(--cyan);margin-right:6px}
+@media (max-width:560px){.tw table.fit td,.tw table.fit th,.tw table.jr td,.tw table.jr th{padding:6px 5px;font-size:13px}
+.tw table.jr td:first-child,.tw table.jr th:first-child{display:none}.jr .cp{display:inline}}
 @media (max-width:460px){h1{font-size:22px}.card .q{font-size:17px}.st{grid-template-columns:38px 1fr}.st-h{grid-column:2;text-align:left}.brandrow .ue{font-size:10.5px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .uesw{margin-left:auto;display:flex;gap:3px;background:rgba(255,255,255,.12);border-radius:10px;padding:3px}.uesw button{font-family:var(--f-body);border:0;background:transparent;color:#bcd6ec;border-radius:8px;padding:4px 11px 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.15}.uesw b{font-size:14px;font-weight:800;letter-spacing:.02em}.uesw small{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.uesw button[aria-pressed="true"]{background:#fff;color:#054370}.uesw button:focus-visible{outline:2px solid #7fc6ea;outline-offset:2px}.gnum.sp{font-size:12.5px;width:38px;height:38px}.qcard .qn.sp{font-size:19px}.grouphead.sph{margin-top:14px}
@@ -261,6 +276,7 @@ ul.plain li{margin-bottom:6px}
       <a href="#programme">Programme</a>
       <a href="#cours">Cours</a>
       <a href="#exercices">Exercices</a>
+      <a href="#cas" id="navcas">Cas chiffrés</a>
       <a href="#qcm">QCM</a>
       <a href="#perimetre">Au programme ?</a>
       <a href="#prepas">Prépas IPESUP</a>
@@ -446,9 +462,9 @@ let BLOCS=BLOCS4,ST=ST4,QB=QB4,EXOS=EXOS4,PERIM=PERIM4,COURSE=COURSE4,U=null;
 
 /* état par lecteur */
 let KEY="ue4-revisions-v1";
-let S={known:{},qbest:{},read:{},readc:{},qb:{},qerr:{},exo:{}};
+let S={known:{},qbest:{},read:{},readc:{},qb:{},qerr:{},exo:{},cas:{}};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-["read","readc","qb","qerr","exo"].forEach(k=>{if(!S[k])S[k]={}});
+["read","readc","qb","qerr","exo","cas"].forEach(k=>{if(!S[k])S[k]={}});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let filt={bloc:0,st:null};
 let curB=1;try{const v=+localStorage.getItem(KEY+"-b");if(v>=1&&v<=3)curB=v}catch(e){}
@@ -573,7 +589,7 @@ function renderProgramme(){
         const r=chs.filter(c=>S.readc[c]).length;
         h+=`<div class="st"><span class="st-code">${code}</span><div class="st-name"><b>${name}</b>
         <div class="bar"><i style="width:${Math.round(r/chs.length*100)}%"></i></div>
-        <div class="row" style="margin-top:6px;gap:12px">${chs.map(c=>`<a class="linkbtn" href="#chapitre-${c}">${chLocked(c)?LOCK(12)+" ":""}${COURSE[c].sp&&COURSE[c].n==="0"?"Intro":"Chap. "+COURSE[c].n}</a>`).join("")}<a class="linkbtn" href="#qcm-${chs[0]}">QCM</a></div></div>
+        <div class="row" style="margin-top:6px;gap:12px">${chs.map(c=>`<a class="linkbtn" href="#chapitre-${c}">${chLocked(c)?LOCK(12)+" ":""}${COURSE[c].sp&&COURSE[c].n==="0"?"Intro":"Chap. "+COURSE[c].n}</a>`).join("")}<a class="linkbtn" href="#qcm-${chs[0]}">QCM</a>${U.id===4&&CAS.some(k=>chs.includes(k.c))?`<a class="linkbtn" href="#casb-${b}">Cas chiffrés</a>`:""}</div></div>
         <span class="st-h">${hrs} h · ${r}/${chs.length} lu${r>1?"s":""}</span></div>`;
       }else{
         h+=`<div class="st"><span class="st-code">${code}</span><div class="st-name"><b>${name}</b><div class="meta" style="margin-top:2px">Cours et entraînement à venir</div></div><span class="st-h">${hrs} h</span></div>`;
@@ -583,7 +599,7 @@ function renderProgramme(){
   });
   h+=`<p class="src">${U.src} La progression est enregistrée dans ce navigateur. <button class="linkbtn" id="reset">Réinitialiser ma progression</button></p>`;
   view.innerHTML=h;
-  document.getElementById("reset").onclick=function(){if(this.dataset.c){S={known:{},qbest:{},read:{},readc:{},qb:{},qerr:{},exo:{}};save();renderProgramme()}else{this.dataset.c=1;this.textContent="Confirmer la réinitialisation"}};
+  document.getElementById("reset").onclick=function(){if(this.dataset.c){S={known:{},qbest:{},read:{},readc:{},qb:{},qerr:{},exo:{},cas:{}};save();renderProgramme()}else{this.dataset.c=1;this.textContent="Confirmer la réinitialisation"}};
 }
 const shortCh=ci=>COURSE[ci]?COURSE[ci].t:"";
 function secLink(ci,ref){const si=COURSE[ci]?COURSE[ci].s.findIndex(s=>s.t.startsWith(ref+" ")):-1;return si<0?`chapitre-${ci}`:`lecture-${ci}-${si}`}
@@ -611,6 +627,7 @@ function renderExercices(){
       const lk=exLocked(i),st=exoState(i),pill=lk?`<span class="lockpill">${LOCK(12)} Réservé aux inscrits</span>`:st==="ok"?'<span class="pill ok">Réussi</span>':st==="rv"?'<span class="pill rv">À revoir</span>':'<span class="pill">À faire</span>';
       return `<a class="exocard${lk?" locked":""}" href="#exercice-${i}"><span class="badge">${lk?LOCK(11)+" ":""}${e.n||"Cas"}</span><span class="et">${esc(e.t)}</span><span class="em">${e.k.length>1?e.k.length+" questions corrigées":"Corrigé détaillé"} ${pill}</span></a>`}).join("")+`</div></section>`;
   });
+  if(U.id===4&&CAS.some(k=>k.b===curB))h+=`<a class="promo" href="#cas"><span class="kicker" style="color:#a9cfeb">Cas à données variables</span><b>Refaites chaque cas avec de nouveaux chiffres</b><span>Ouvrir les cas chiffrés ›</span></a>`;
   view.innerHTML=h;bindTabs(()=>{exoFilter=0;renderExercices()});
   view.querySelectorAll("[data-f]").forEach(x=>x.onclick=()=>{const f=x.dataset.f;exoFilter=f==="rv"?"rv":f==="0"?0:bySP?f:+f;renderExercices()});
 }
@@ -727,18 +744,746 @@ function renderPer(fresh){
   const n=document.getElementById("nextp");if(n)n.onclick=()=>{per.i++;per.ans=null;renderPer(false)};
 }
 
+/* ---------- Cas à données variables : moteur ---------- */
+/* Chaque cas fournit gen (tirage des données à partir d'un numéro de jeu), calc (tous les calculs du corrigé),
+   enonce et corrige (mise en forme). Le corrigé n'est jamais saisi : il est recalculé à partir des données tirées. */
+const NB=" ";
+function casRng(seed){
+  let a=seed>>>0;
+  const f=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
+  return {f,int:(x,y)=>x+Math.floor(f()*(y-x+1)),pick:x=>x[Math.floor(f()*x.length)],
+    step:(x,y,s)=>x+s*Math.floor(f()*(Math.floor((y-x)/s)+1)),chance:p=>f()<p};
+}
+const r2=x=>{const v=Math.round(Math.abs(x)*100+1e-6)/100;return x<0?-v:v};
+const pgcd=(a,b)=>b?pgcd(b,a%b):a;
+const arr=(x,s)=>Math.round(x/s)*s;
+/* nombres à la française : séparateur de milliers insécable, virgule décimale, signe moins typographique */
+function nf(x,d){
+  const neg=x<-0.004,a=Math.abs(x);
+  let s=d!=null?a.toFixed(d):(Math.round(a*100+1e-6)/100).toFixed(2).replace(/\.?0+$/,"");
+  let [i,f]=s.split(".");i=i.replace(/\B(?=(\d{3})+(?!\d))/g,NB);
+  return (neg?"−":"")+i+(f?","+f:"");
+}
+const eu=x=>nf(x)+NB+"€";
+const pc=x=>nf(x)+NB+"%";
+const sg=(x,u)=>(x<0?"−"+NB:"+"+NB)+nf(Math.abs(x))+(u?NB+u:"");
+const pl=(n,s,p)=>n>1?(p||s+"s"):s;
+function tb(head,rows,num){
+  const N=new Set(num||[]),c=(x,i,t)=>`<${t}${N.has(i)?' class="n"':""}>${x==null?"":x}</${t}>`;
+  return `<div class="tw"><table${head.length<=4&&num&&num.length?' class="fit"':""}><thead><tr>${head.map((x,i)=>c(x,i,"th")).join("")}</tr></thead><tbody>${rows.map(r=>r.tot?`<tr class="tot">${r.tot.map((x,i)=>c(x,i,"td")).join("")}</tr>`:`<tr>${r.map((x,i)=>c(x,i,"td")).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+/* contrôles : chaque écriture doit être équilibrée, chaque recoupement doit tomber juste */
+let CASCHK=[];
+function jr(L){
+  let D=0,C=0,open=false;const rows=[];
+  const close=()=>{CASCHK.push({l:"Écriture équilibrée",ok:Math.abs(D-C)<0.006&&D>0});D=0;C=0;open=false};
+  L.forEach(x=>{
+    if(typeof x==="string"){rows.push(`<tr class="lib"><td></td><td colspan="3">${x}</td></tr>`);if(open)close();return}
+    const [a,b,d,c]=x;if(!(Math.abs(d||0)>0.004)&&!(Math.abs(c||0)>0.004))return;
+    if(d)D+=d;if(c)C+=c;open=true;
+    rows.push(`<tr><td>${a}</td><td>${a?`<span class="cp">${a}</span>`:""}${b}</td><td class="n">${d?nf(d):""}</td><td class="n">${c?nf(c):""}</td></tr>`);
+  });
+  if(open)close();
+  return `<div class="tw"><table class="jr"><thead><tr><th>Compte</th><th>Libellé</th><th class="n">Débit</th><th class="n">Crédit</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+}
+function ck(txt,a,b){
+  const ok=Math.abs(a-b)<0.006;CASCHK.push({l:txt,ok});
+  return `<p class="ctl"><b>Contrôle.</b> ${txt} ${ok?"✔":"✘"}</p>`;
+}
+const QL=q=>`<ol>${q.map(x=>`<li>${x}</li>`).join("")}</ol>`;
+const NOMS=["Borée","Calypso","Dorval","Faros","Galène","Jouvence","Kéros","Lutèce","Maïa","Nérée","Pallas","Quercy","Rhéa","Sylva","Thalès","Vesta","Xanthe","Zéphyr","Bastide","Cérès","Darcy","Fontenay","Garance","Lorient","Narval","Rivoli","Tamaris","Valmy","Vauban","Délos"]; /* initiales consonantiques : pas d’élision à gérer */
+const FAMILLES=["Aubert","Besson","Carlier","Delmas","Estève","Ferrand","Guérin","Hamel","Joubert","Lacombe","Marchal","Perrin","Roussel","Vasseur"];
+function noms(R,n){const L=NOMS.slice(),o=[];while(o.length<n)o.push(L.splice(R.int(0,L.length-1),1)[0]);return o}
+/* parités simples p/q (p titres de l'absorbante pour q titres de l'absorbée) compatibles avec une valeur de titre donnée */
+function parites(vB,qs){
+  const o=[];
+  (qs||[1,2,4,5]).forEach(q=>{for(let p=1;p<=9;p++){if(p===q||pgcd(p,q)!==1)continue;const vA=vB*q/p;if(Number.isInteger(vA)&&vA%5===0&&vA>=40&&vA<=600)o.push([p,q,vA])}});
+  return o;
+}
+const parTxt=(p,q,A,B)=>`${p} action${p>1?"s":""} ${A} pour ${q} action${q>1?"s":""} ${B}`;
+const TIS=25; /* taux d'IS retenu dans tout le cours */
+/* ---------- Cas à données variables : bloc 1, restructurations ---------- */
+const CAS=[];
+const p1=x=>nf(Math.round(x*10)/10)+NB+"%";
+
+CAS.push({id:"parite",b:1,c:3,t:"Parité, titres à émettre et prime de fusion",
+ d:"Parité, contrôle après l’opération, choix de la valeur d’apport, prime de fusion.",
+ gen(R){for(;;){
+  const [A,B,H]=noms(R,3),FA=R.pick(FAMILLES);
+  const u=R.pick([10,20,25,30,40,50]),q=R.pick([1,2,2,4,5]),p=R.int(1,9);
+  if(p===q||pgcd(p,q)!==1)continue;
+  const vA=q*u,vB=p*u;if(vA<40||vB<50||vB>900)continue;
+  const LA=[10,20,25,50,100].filter(n=>n<=vA/2);if(!LA.length)continue;
+  const nomA=R.pick(LA),nomB=R.pick([10,20,50,100].filter(n=>n<vB));
+  const nB=R.step(2000,12000,1000),xB=R.pick([60,70,75,80,90,100]),xA=R.pick([60,65,70,75,80]);
+  const N=nB*p/q,hN=nB*xB/100*p/q;if(!Number.isInteger(N)||!Number.isInteger(hN))continue;
+  const env=R.chance(0.3);
+  const nA=env?Math.max(1000,Math.floor(N*R.pick([0.3,0.4,0.5,0.6])/1000)*1000):Math.ceil(N*R.pick([2.5,3,4,5])/1000)*1000;
+  const pcH=hN/(nA+N)*100,pcFA=nA*xA/100/(nA+N)*100;
+  if(env?pcH<52:pcFA<52)continue;
+  const ANC=arr(nB*vB*R.pick([0.45,0.5,0.6,0.7,0.8]),10000);
+  if(ANC<N*nomA+20000||nB*nomB>0.7*ANC)continue;
+  return {A,B,H,FA,p,q,vA,vB,nomA,nomB,nA,nB,xA,xB,ANC};
+ }},
+ calc(d){
+  const N=d.nB*d.p/d.q,aug=N*d.nomA,VR=d.nB*d.vB,tot=d.nA+N,aFA=d.nA*d.xA/100,hN=d.nB*d.xB/100*d.p/d.q;
+  const pcFA=aFA/tot*100,pcH=hN/tot*100,pcB=N/tot*100,envers=pcH>50,apport=envers?d.ANC:VR;
+  return {N,aug,VR,tot,aFA,hN,pcFA,pcH,pcB,envers,apport,prime:apport-aug};
+ },
+ enonce(d){return `<p>La SA ${d.A} envisage d’absorber la SA ${d.B}. Les deux sociétés n’ont aucun lien de détention et ne sont pas contrôlées par une même personne.</p>`+
+  tb(["Données",`${d.A} (absorbante)`,`${d.B} (absorbée)`],[["Nombre d’actions",nf(d.nA),nf(d.nB)],["Valeur nominale",eu(d.nomA),eu(d.nomB)],["Valeur réelle unitaire (fournie)",eu(d.vA),eu(d.vB)],["Actif net comptable","",eu(d.ANC)]],[1,2])+
+  `<p>Le capital de ${d.A} est détenu à ${pc(d.xA)} par la famille ${d.FA}, le solde par le public. Le capital de ${d.B} est détenu ${d.xB===100?"en totalité":"à "+pc(d.xB)} par la société ${d.H}${d.xB===100?"":", le solde par des actionnaires minoritaires"}.</p>`+
+  QL([`Déterminez la parité d’échange et le nombre d’actions ${d.A} à émettre.`,`Présentez la répartition du capital de ${d.A} avant et après l’opération. L’opération est-elle réalisée à l’endroit ou à l’envers ?`,"Déduisez-en le mode d’évaluation des apports, puis calculez l’augmentation de capital et la prime de fusion."])},
+ corrige(d,r){
+  const rows=[[`Famille ${d.FA}`,nf(r.aFA),p1(d.xA),nf(r.aFA),p1(r.pcFA)],["Public",nf(d.nA-r.aFA),p1(100-d.xA),nf(d.nA-r.aFA),p1((d.nA-r.aFA)/r.tot*100)],[`Société ${d.H}`,"","",nf(r.hN),p1(r.pcH)]];
+  if(d.xB<100)rows.push([`Autres anciens actionnaires de ${d.B}`,"","",nf(r.N-r.hN),p1((r.N-r.hN)/r.tot*100)]);
+  rows.push({tot:["Total",nf(d.nA),p1(100),nf(r.tot),p1(100)]});
+  return [
+  {l:"1. Parité et titres à émettre",h:`<p>Parité : ${nf(d.vB)} / ${nf(d.vA)} = ${nf(d.vB/d.vA)}, soit <strong>${parTxt(d.p,d.q,d.A,d.B)}</strong>.</p>
+   <p>Titres à émettre : ${nf(d.nB)} × ${d.p} / ${d.q} = <strong>${nf(r.N)} actions ${d.A}</strong>.</p>`+
+   ck(`L’échange se fait à valeur égale : ${d.p} × ${nf(d.vA)} = ${d.q} × ${nf(d.vB)} = ${eu(d.p*d.vA)}.`,d.p*d.vA,d.q*d.vB)},
+  {l:"2. Contrôle après l’opération",h:tb(["Actionnaire","Avant : actions","Avant : %","Après : actions","Après : %"],rows,[1,2,3,4])+
+   (r.envers?`<p>La société ${d.H}, qui contrôlait ${d.B}, détient ${p1(r.pcH)} de ${d.A} après l’opération : l’actionnaire principal de l’absorbée prend le contrôle de l’absorbante. <strong>L’opération est à l’envers.</strong> La famille ${d.FA} est ramenée à ${p1(r.pcFA)}.</p>`
+   :`<p>Les anciens actionnaires de ${d.B} reçoivent ${p1(r.pcB)} du capital. La famille ${d.FA} est diluée de ${p1(d.xA)} à ${p1(r.pcFA)} mais conserve la majorité absolue : <strong>l’opération est à l’endroit.</strong></p>`)+
+   ck(`Le total des actions après l’opération est de ${nf(d.nA)} + ${nf(r.N)} = ${nf(r.tot)}.`,d.nA+r.N,r.tot)},
+  {l:"3. Valeur d’apport, augmentation de capital et prime de fusion",h:(r.envers?
+   `<p>Sociétés sous contrôle distinct, opération à l’envers : les apports sont évalués à la <strong>valeur comptable</strong>, soit l’actif net comptable de ${d.B} : ${eu(d.ANC)}. La parité reste calculée sur les valeurs réelles : le nombre de titres émis ne change pas.</p>`
+   :`<p>Sociétés sous contrôle distinct, opération à l’endroit : les apports sont évalués à la <strong>valeur réelle</strong>, soit ${nf(d.nB)} × ${nf(d.vB)} = ${eu(r.VR)}. L’actif net comptable n’intervient pas.</p>`)+
+   tb(["Élément","Calcul","Montant"],[["Valeur de l’apport",r.envers?"Actif net comptable":`${nf(d.nB)} × ${nf(d.vB)}`,eu(r.apport)],["Augmentation de capital",`${nf(r.N)} × ${nf(d.nomA)}`,eu(r.aug)],{tot:["Prime de fusion",`${nf(r.apport)} − ${nf(r.aug)}`,eu(r.prime)]}],[2])}
+  ]}
+});
+
+CAS.push({id:"soulte",b:1,c:3,t:"Soulte : plafond légal et équité de l’échange",
+ d:"Parité exacte, contrôle du plafond de 10 %, valeur reçue contre valeur abandonnée, prime après soulte.",
+ gen(R){for(;;){
+  const [A,B]=noms(R,2),vA=R.pick([100,120,125,150,160,200,250]),k=R.pick([1,2,2,3]);
+  const nomA=R.pick([20,40,50,100].filter(n=>n<=vA/2)),nB=R.step(2000,10000,1000),nA=R.step(20000,60000,5000),sMax=0.1*k*nomA,reg=R.chance(0.45);
+  const LS=[2,4,5,6,8,10,12,15,20,25,30,35,40].filter(v=>reg?v<sMax:v>sMax);if(!LS.length)continue;
+  const s=R.pick(LS),vB=k*vA+s;
+  return {A,B,vA,vB,k,s,nomA,nB,nA};
+ }},
+ calc(d){
+  const recu=d.k*d.vA+d.s,titres=d.nB*d.k,nomAttr=titres*d.nomA,plafond=0.1*nomAttr,soulte=d.nB*d.s,ok=soulte<=plafond;
+  const sMax=0.1*d.k*d.nomA,sRet=ok?d.s:sMax,recuRet=d.k*d.vA+sRet,perte=d.vB-recuRet,VR=d.nB*d.vB,aug=titres*d.nomA;
+  return {exact:d.vB/d.vA,recu,titres,nomAttr,plafond,soulte,ok,sMax,sRet,recuRet,perte,pertePc:perte/d.vB*100,VR,aug,soulteRet:d.nB*sRet,prime:VR-aug-d.nB*sRet};
+ },
+ enonce(d){return `<p>La SA ${d.A} absorbe la SA ${d.B}, société indépendante. L’opération est réalisée à l’endroit : les apports sont évalués à la valeur réelle.</p>`+
+  tb(["Données",`${d.A} (absorbante)`,`${d.B} (absorbée)`],[["Nombre d’actions",nf(d.nA),nf(d.nB)],["Valeur nominale",eu(d.nomA),""],["Valeur réelle unitaire (fournie)",eu(d.vA),eu(d.vB)]],[1,2])+
+  `<p>Pour simplifier l’échange, le dirigeant de ${d.A} propose de remettre ${d.k} action${d.k>1?"s":""} ${d.A} et une soulte de ${eu(d.s)} pour chaque action ${d.B}.</p>`+
+  QL(["Calculez la parité exacte et vérifiez que la proposition est équitable pour les actionnaires de "+d.B+".","La soulte proposée respecte-t-elle la limite légale ?",`Quelle soulte unitaire maximale la parité de ${d.k} pour 1 autorise-t-elle ? Concluez sur la proposition.`,"Calculez l’augmentation de capital et la prime de fusion, en retenant la parité proposée, avec la soulte proposée si elle est régulière et la soulte maximale légale dans le cas contraire."])},
+ corrige(d,r){return [
+  {l:"1. Parité exacte et équité",h:`<p>Parité exacte : ${nf(d.vB)} / ${nf(d.vA)} = ${nf(r.exact,d.vB*100%d.vA===0?null:4)} action${r.exact>=2?"s":""} ${d.A} pour 1 action ${d.B}.</p>
+   <p>Valeur reçue pour une action ${d.B} : ${d.k} × ${nf(d.vA)} + ${nf(d.s)} = ${eu(r.recu)}, pour une valeur abandonnée de ${eu(d.vB)}. <strong>La proposition est équitable</strong> : titres et soulte reconstituent exactement la valeur du titre échangé.</p>`+ck("Valeur reçue = valeur abandonnée.",r.recu,d.vB)},
+  {l:"2. Contrôle du plafond légal",h:tb(["Contrôle","Calcul","Montant"],[["Titres attribués",`${nf(d.nB)} × ${d.k}`,nf(r.titres)+" actions"],["Valeur nominale attribuée",`${nf(r.titres)} × ${nf(d.nomA)}`,eu(r.nomAttr)],["Plafond légal de la soulte",`${nf(r.nomAttr)} × 10 %`,eu(r.plafond)],{tot:["Soulte proposée",`${nf(d.nB)} × ${nf(d.s)}`,eu(r.soulte)]}],[2])+
+   `<p>${r.ok?`La soulte proposée est inférieure au plafond de 10 % de la valeur nominale des titres attribués (article L. 236-1 du Code de commerce) : <strong>elle est régulière.</strong>`:`La soulte proposée dépasse le plafond de 10 % de la valeur nominale des titres attribués (article L. 236-1 du Code de commerce) : <strong>la proposition doit être revue.</strong>`}</p>`},
+  {l:"3. Soulte unitaire maximale et conclusion",h:`<p>Pour une action ${d.B}, ${d.k} action${d.k>1?"s":""} ${d.A} de nominal ${eu(d.nomA)} ${d.k>1?"sont remises":"est remise"} : la soulte ne peut pas dépasser 10 % × ${d.k} × ${nf(d.nomA)} = <strong>${eu(r.sMax)} par action ${d.B}</strong>.</p>`+
+   (r.ok?`<p>La soulte proposée (${eu(d.s)}) reste sous ce maximum : la proposition est à la fois régulière et équitable. Elle peut être retenue.</p>`
+   :`<p>Si la parité de ${d.k} pour 1 est conservée, la soulte doit être ramenée à ${eu(r.sMax)}. Les actionnaires de ${d.B} recevraient alors ${d.k} × ${nf(d.vA)} + ${nf(r.sMax)} = ${eu(r.recuRet)} pour un titre qui en vaut ${nf(d.vB)} : ils abandonneraient ${eu(r.perte)} par action, soit ${p1(r.pertePc)} de la valeur. À défaut d’accord de leur part, il faut retenir une parité plus fine, qui limite la soulte au règlement des rompus.</p>`)},
+  {l:"4. Augmentation de capital et prime de fusion",h:`<p>Soulte retenue : ${eu(r.sRet)} par action ${d.B}${r.ok?"":" (maximum légal)"}, soit ${nf(d.nB)} × ${nf(r.sRet)} = ${eu(r.soulteRet)}.</p>`+
+   tb(["Élément","Calcul","Montant"],[["Valeur de l’apport (valeur réelle)",`${nf(d.nB)} × ${nf(d.vB)}`,eu(r.VR)],["Augmentation de capital",`${nf(r.titres)} × ${nf(d.nomA)}`,eu(r.aug)],["Soulte versée",`${nf(d.nB)} × ${nf(r.sRet)}`,eu(r.soulteRet)],{tot:["Prime de fusion",`${nf(r.VR)} − ${nf(r.aug)} − ${nf(r.soulteRet)}`,eu(r.prime)]}],[2])+
+   `<p>La valeur de l’apport rémunère à la fois les titres émis et la soulte : la prime se calcule après déduction de la soulte.</p>`+ck("Augmentation de capital + prime + soulte = valeur de l’apport.",r.aug+r.prime+r.soulteRet,r.VR)}
+ ]}
+});
+
+CAS.push({id:"fiscal",b:1,c:2,t:"Droit commun ou régime de faveur : chiffrer l’enjeu fiscal",
+ d:"Impôt immédiat du droit commun, réintégrations du régime de faveur, provision pour impôts différés, conseil.",
+ gen(R){for(;;){
+  const [A,B]=noms(R,2);
+  const fc=R.step(100000,400000,50000),tF=R.step(100000,400000,50000),tPV=R.step(40000,200000,20000);
+  const cF=R.step(300000,800000,100000),cPV=R.step(60000,300000,30000),D=R.pick([20,25]);
+  const mF=R.step(100000,300000,50000),mPV=R.step(20000,120000,20000),dm=R.pick([4,5]);
+  if(mPV<0.15*cPV)continue;
+  const S=fc+tPV+cPV+mPV,m=R.pick(["non","non","part","part","tout"]);
+  const def=m==="non"?0:m==="part"?R.step(40000,Math.max(40000,arr(0.6*S,20000)),20000):S+R.step(20000,100000,20000);
+  if(def>1000000)continue;
+  return {A,B,fc,tF,tPV,cF,cPV,D,mF,mPV,dm,def};
+ }},
+ calc(d){
+  const S=d.fc+d.tPV+d.cPV+d.mPV,imp=Math.min(d.def,S),base=S-imp,isDC=base*TIS/100,perdu=d.def-imp;
+  const reC=d.cPV/15,reM=d.mPV/5,re=reC+reM,suC=d.cPV/d.D,suM=d.mPV/d.dm,su=suC+suM,ident=d.tPV+d.cPV+d.mPV;
+  return {S,imp,base,isDC,perdu,reC,reM,re,suC,suM,su,net:re-su,ident,pid:ident*TIS/100};
+ },
+ enonce(d){return `<p>La SA ${d.A} absorbe la SA ${d.B}, société indépendante, à la valeur réelle. Le taux de l’impôt sur les sociétés est de ${pc(TIS)}. Les actifs de ${d.B} porteurs de plus-values sont les suivants.</p>`+
+  tb(["Élément","Valeur fiscale","Valeur d’apport"],[["Fonds commercial (créé, non inscrit)",eu(0),eu(d.fc)],["Terrain",eu(d.tF),eu(d.tF+d.tPV)],[`Construction (durée résiduelle ${d.D} ans)`,eu(d.cF),eu(d.cF+d.cPV)],[`Matériel (durée résiduelle ${d.dm} ans)`,eu(d.mF),eu(d.mF+d.mPV)]],[1,2])+
+  `<p>${d.def?`${d.B} dispose de déficits fiscaux reportables de ${eu(d.def)}. `:""}Le résultat d’exploitation de l’exercice en cours est supposé nul.</p>`+
+  QL([`Sous le régime de droit commun, calculez l’impôt dû au titre de la fusion${d.def?" et précisez le sort des déficits":""}.`,`Sous le régime de faveur, indiquez le traitement de chaque plus-value et calculez la réintégration annuelle pratiquée par ${d.A}.`,`Calculez l’effet net de l’opération sur le résultat imposable de ${d.A} la première année, compte tenu des amortissements supplémentaires.`,"Calculez la provision pour impôts différés à intégrer à l’apport sous le régime de faveur.","Quel régime conseillez-vous au dirigeant ?"])},
+ corrige(d,r){
+  const pv=[["Fonds commercial",d.fc],["Terrain",d.tPV],["Construction",d.cPV],["Matériel",d.mPV]];
+  return [
+  {l:"1. Régime de droit commun",h:tb(["Élément","Plus-value"],pv.map(([n,v])=>[n,eu(v)]).concat([{tot:["Total des plus-values",eu(r.S)]}]),[1])+
+   (d.def?`<p>Les déficits de ${d.B} s’imputent sur ces plus-values à hauteur de ${eu(r.imp)}. Base imposable : ${nf(r.S)} − ${nf(r.imp)} = ${eu(r.base)}.</p>`:"")+
+   `<p>Impôt dû par ${d.B} : ${nf(r.base)} × ${pc(TIS)} = <strong>${eu(r.isDC)}</strong>${r.isDC?`. Cette dette fiscale est transmise à ${d.A} avec le passif, sans qu’aucune trésorerie ait été encaissée`:""}. En contrepartie, ${d.A} dispose de bases fiscales réévaluées.</p>`+
+   (d.def?`<p>${r.perdu?`Le solde des déficits (${eu(r.perdu)}) est définitivement perdu : il n’est pas transmis à ${d.A}.`:"Les déficits sont entièrement consommés par les plus-values de fusion."}</p>`:"")},
+  {l:"2. Régime de faveur : traitement des plus-values",h:tb(["Élément","Plus-value","Traitement","Réintégration annuelle"],[["Fonds commercial",eu(d.fc),"Sursis : imposition à la cession, calculée sur la valeur fiscale d’origine",""],["Terrain",eu(d.tPV),"Sursis : imposition à la cession, calculée sur la valeur fiscale d’origine",""],["Construction",eu(d.cPV),`Réintégration sur 15 ans : ${nf(d.cPV)} / 15`,eu(r.reC)],["Matériel",eu(d.mPV),`Réintégration sur 5 ans : ${nf(d.mPV)} / 5`,eu(r.reM)],{tot:["Total, années 1 à 5","","",eu(r.re)]}],[1,3])+
+   `<p>Aucune plus-value n’est imposée chez ${d.B}. ${d.A} réintègre <strong>${eu(r.re)} par an</strong> pendant 5 ans, puis ${eu(r.reC)} par an de la 6<sup>e</sup> à la 15<sup>e</sup> année.${d.def?` Les déficits de ${d.B} ne sont transférés à ${d.A} que sur agrément (article 209 II du CGI).`:""}</p>`},
+  {l:"3. Effet net sur le résultat imposable de la première année",h:tb(["Élément","Calcul","Montant"],[["Réintégration des plus-values","",sg(r.re,"€")],["Supplément d’amortissement sur la construction",`${nf(d.cPV)} / ${d.D}`,sg(-r.suC,"€")],["Supplément d’amortissement sur le matériel",`${nf(d.mPV)} / ${d.dm}`,sg(-r.suM,"€")],{tot:["Effet net sur le résultat imposable","",sg(r.net,"€")]}],[2])+
+   `<p>${d.A} amortit les biens sur leur valeur d’apport : les suppléments d’amortissement déduits compensent ${r.net>0?"en partie ":""}les réintégrations. ${r.net>0?`Le résultat imposable augmente de ${eu(r.net)}, soit un impôt supplémentaire de ${eu(r.net*TIS/100)} la première année.`:r.net<0?`Le résultat imposable diminue de ${eu(-r.net)} la première année.`:"L’effet est nul la première année."} Sur la durée de vie des biens, l’opération est neutre : seule la chronologie de l’impôt diffère.</p>`},
+  {l:"4. Provision pour impôts différés",h:`<p>La provision porte sur les plus-values des éléments identifiés que le régime de faveur n’a pas imposées : terrain, construction et matériel. Le fonds commercial, écart non identifié, n’entre pas dans la base.</p>
+   <p>(${nf(d.tPV)} + ${nf(d.cPV)} + ${nf(d.mPV)}) × ${pc(TIS)} = ${nf(r.ident)} × ${pc(TIS)} = <strong>${eu(r.pid)}</strong>, inscrits au compte 155 et intégrés aux passifs apportés.</p>`},
+  {l:"5. Conseil au dirigeant",h:r.isDC===0?`<p>Les déficits de ${d.B} absorbent la totalité des plus-values : le droit commun ne coûte rien et procure à ${d.A} des bases fiscales réévaluées, donc des amortissements déductibles plus élevés sans réintégration ultérieure. Sous le régime de faveur, ces déficits ne seraient transmis que sur agrément. <strong>Le régime de droit commun mérite ici d’être retenu.</strong></p>`
+   :`<p>Le droit commun impose un décaissement immédiat de ${eu(r.isDC)}, alors que la fusion n’apporte aucune trésorerie. Le régime de faveur diffère cette charge : réintégrations étalées sur 5 et 15 ans pour les biens amortissables, sursis jusqu’à la cession pour le terrain et le fonds commercial${d.def?", avec la possibilité de demander le transfert des déficits sur agrément":""}. <strong>Le régime de faveur est préférable</strong>, à condition que ${d.A} respecte les engagements de l’article 210 A du CGI.</p>`}
+ ]}
+});
+
+/* bilan type d'une société absorbée, tiré une fois pour les cas qui passent des écritures */
+function bilanCible(R){
+  const tV=R.step(100000,400000,50000),cB=R.step(600000,1200000,100000),cA=arr(cB*R.pick([0.2,0.25,0.3,0.4]),10000);
+  const mB=R.step(200000,500000,50000),mA=arr(mB*R.pick([0.3,0.4,0.5]),10000);
+  const st=R.step(100000,400000,50000),cl=R.step(100000,400000,50000),bq=R.step(50000,200000,10000),dt=R.step(300000,900000,50000);
+  return {tV,cB,cA,mB,mA,st,cl,bq,dt,anc:tV+cB-cA+mB-mA+st+cl+bq-dt};
+}
+
+CAS.push({id:"apport-reel",b:1,c:6,t:"Fusion à la valeur réelle : composition de l’apport et écritures",
+ d:"Actif net réel identifié, impôts différés, fonds commercial, écritures chez l’absorbante et chez l’absorbée.",
+ gen(R){for(;;){
+  const [A,B]=noms(R,2),b=bilanCible(R);if(b.anc<400000)continue;
+  const tPV=R.step(40000,240000,40000),cPV=R.step(40000,240000,40000),mPV=R.pick([0,0,40000,80000]),E=R.pick([0,40000,60000,80000,100000]);
+  const nB=R.pick([4000,5000,8000,10000]),nomB=R.pick([20,50,100]);if(nB*nomB>0.7*b.anc)continue;
+  const anri=b.anc+(tPV+cPV+mPV)*(1-TIS/100)-E,vB=arr((anri*(1+R.pick([0.1,0.15,0.2,0.25,0.3])))/nB,10);
+  if(nB*vB-anri<20000)continue;
+  const P=parites(vB);if(!P.length)continue;const [p,q,vA]=R.pick(P);
+  const LA=[10,20,25,50,100].filter(n=>n<=vA/2);if(!LA.length)continue;
+  const nomA=R.pick(LA),N=nB*p/q,nA=Math.ceil(N*R.pick([1.6,2,2.5,3,4])/1000)*1000;
+  return Object.assign({A,B,tPV,cPV,mPV,E,nB,nomB,vB,p,q,vA,nomA,nA},b);
+ }},
+ calc(d){
+  const cV=d.cB-d.cA,mV=d.mB-d.mA,actif=d.tV+cV+mV+d.st+d.cl+d.bq,anc=actif-d.dt,pv=d.tPV+d.cPV+d.mPV,pid=pv*TIS/100;
+  const anri=anc+pv-pid-d.E,VR=d.nB*d.vB,fc=VR-anri,N=d.nB*d.p/d.q,aug=N*d.nomA,cap=d.nB*d.nomB;
+  const actifsApp=fc+d.tV+d.tPV+cV+d.cPV+mV+d.mPV+d.st+d.cl+d.bq;
+  return {cV,mV,actif,anc,pv,pid,anri,VR,fc,N,aug,prime:VR-aug,cap,res:anc-cap,pcB:N/(d.nA+N)*100,actifsApp,resFus:VR-anc};
+ },
+ enonce(d,r){return `<p>La SA ${d.A} absorbe la SA ${d.B}. Les deux sociétés sont indépendantes. Le régime fiscal de faveur est retenu ; le taux d’IS est de ${pc(TIS)}.</p>`+
+  tb(["Données",`${d.A} (absorbante)`,`${d.B} (absorbée)`],[["Nombre d’actions",nf(d.nA),nf(d.nB)],["Valeur nominale",eu(d.nomA),eu(d.nomB)],["Valeur réelle unitaire (fournie)",eu(d.vA),eu(d.vB)]],[1,2])+
+  `<p>Bilan de ${d.B} à la date d’effet de la fusion :</p>`+
+  tb(["Actif","Brut","Amortissements","Net","Valeur réelle"],[["Terrain",nf(d.tV),"",nf(d.tV),nf(d.tV+d.tPV)],["Construction",nf(d.cB),nf(d.cA),nf(r.cV),nf(r.cV+d.cPV)],["Matériel industriel",nf(d.mB),nf(d.mA),nf(r.mV),nf(r.mV+d.mPV)],["Stocks",nf(d.st),"",nf(d.st),nf(d.st)],["Créances clients",nf(d.cl),"",nf(d.cl),nf(d.cl)],["Disponibilités",nf(d.bq),"",nf(d.bq),nf(d.bq)],{tot:["Total","","",nf(r.actif),nf(r.actif+r.pv)]}],[1,2,3,4])+
+  tb(["Passif","Montant"],[[`Capital (${nf(d.nB)} actions de ${eu(d.nomB)})`,nf(r.cap)],["Réserves",nf(r.res)],["Dettes financières et d’exploitation",nf(d.dt)],{tot:["Total",nf(r.actif)]}],[1])+
+  (d.E?`<p>L’annexe de ${d.B} mentionne des engagements de retraite non provisionnés de ${eu(d.E)}.</p>`:"")+
+  QL([`Déterminez la parité et le nombre d’actions ${d.A} à émettre, puis justifiez le mode d’évaluation des apports.`,"Calculez la provision pour impôts différés, l’actif net réel identifié et l’écart non identifié.","Calculez l’augmentation de capital et la prime de fusion.",`Passez les écritures de la fusion chez ${d.A}.`,`Passez les écritures de la fusion chez ${d.B}.`])},
+ corrige(d,r){
+  const L=[["Actif net comptable",`${nf(r.actif)} − ${nf(d.dt)}`,eu(r.anc)],["Plus-value sur le terrain","",sg(d.tPV,"€")],["Plus-value sur la construction","",sg(d.cPV,"€")]];
+  if(d.mPV)L.push(["Plus-value sur le matériel","",sg(d.mPV,"€")]);
+  L.push(["Provision pour impôts différés",`${nf(r.pv)} × ${pc(TIS)}`,sg(-r.pid,"€")]);
+  if(d.E)L.push(["Provision pour engagements de retraite","",sg(-d.E,"€")]);
+  L.push({tot:["Actif net réel identifié","",eu(r.anri)]});
+  return [
+  {l:"1. Parité, titres à émettre et mode d’évaluation",h:`<p>Parité : ${nf(d.vB)} / ${nf(d.vA)} = ${nf(d.vB/d.vA)}, soit ${parTxt(d.p,d.q,d.A,d.B)}. Titres à émettre : ${nf(d.nB)} × ${d.p} / ${d.q} = <strong>${nf(r.N)} actions ${d.A}</strong>.</p>
+   <p>Après l’opération, ${d.A} compte ${nf(d.nA+r.N)} actions ; les anciens actionnaires de ${d.B} en détiennent ${p1(r.pcB)} et ne prennent pas le contrôle. Contrôle distinct, opération à l’endroit : <strong>valeur réelle</strong>, soit ${nf(d.nB)} × ${nf(d.vB)} = ${eu(r.VR)}.</p>`},
+  {l:"2. Actif net réel identifié et écart non identifié",h:tb(["Élément","Calcul","Montant"],L,[2])+
+   `<p>Écart non identifié : ${nf(r.VR)} − ${nf(r.anri)} = <strong>${eu(r.fc)}</strong>, inscrit en fonds commercial. La provision pour impôts différés ne porte que sur les plus-values des éléments identifiés.</p>`+
+   ck(`Actifs apportés (${nf(r.actifsApp)}) − dettes et provisions reprises (${nf(d.dt+d.E+r.pid)}) = valeur globale de l’apport (${nf(r.VR)}).`,r.actifsApp-d.dt-d.E-r.pid,r.VR)},
+  {l:"3. Augmentation de capital et prime de fusion",h:tb(["Élément","Calcul","Montant"],[["Augmentation de capital",`${nf(r.N)} × ${nf(d.nomA)}`,eu(r.aug)],{tot:["Prime de fusion",`${nf(r.VR)} − ${nf(r.aug)}`,eu(r.prime)]}],[2])},
+  {l:`4. Écritures chez ${d.A}, société absorbante`,h:jr([["4561","Associés, comptes d’apport en société",r.VR,0],["101",`Capital (${nf(r.N)} × ${nf(d.nomA)})`,0,r.aug],["1042","Primes de fusion",0,r.prime],`(1) Augmentation de capital rémunérant l’apport de ${d.B}`,
+   ["207","Fonds commercial",r.fc,0],["211","Terrains",d.tV+d.tPV,0],["213","Constructions",r.cV+d.cPV,0],["2154","Matériel industriel",r.mV+d.mPV,0],["31-37","Stocks",d.st,0],["411","Clients",d.cl,0],["512","Banques",d.bq,0],["40-16","Dettes",0,d.dt],["153","Provisions pour engagements de retraite",0,d.E],["155","Provisions pour impôts (impôts différés)",0,r.pid],["4561","Associés, comptes d’apport en société",0,r.VR],"(2) Réalisation de l’apport"])+
+   `<p>Les biens entrent pour leur valeur réelle, sans amortissements antérieurs : ${d.A} les amortira sur leur durée résiduelle.</p>`},
+  {l:`5. Écritures chez ${d.B}, société absorbée`,h:jr([["467",`${d.A}, compte d’apport`,r.VR,0],["2813","Amortissements des constructions",d.cA,0],["28154","Amortissements du matériel",d.mA,0],["40-16","Dettes",d.dt,0],["211","Terrains",0,d.tV],["213","Constructions",0,d.cB],["2154","Matériel industriel",0,d.mB],["31-37","Stocks",0,d.st],["411","Clients",0,d.cl],["512","Banques",0,d.bq],["12","Résultat de fusion",0,r.resFus],`(1) Apport du patrimoine à ${d.A}`,
+   ["50",`Titres ${d.A} (${nf(r.N)} actions)`,r.VR,0],["467",`${d.A}, compte d’apport`,0,r.VR],"(2) Rémunération de l’apport",
+   ["101","Capital",r.cap,0],["106","Réserves",r.res,0],["12","Résultat de fusion",r.resFus,0],["456","Associés, compte d’échange",0,r.VR],"(3) Droits des associés",
+   ["456","Associés, compte d’échange",r.VR,0],["50",`Titres ${d.A}`,0,r.VR],"(4) Remise des titres aux associés et clôture des comptes"])+
+   `<p>Le résultat de fusion (${nf(r.VR)} − ${nf(r.anc)} = ${eu(r.resFus)}) n’est pas imposé : le régime de faveur a été retenu.</p>`+
+   ck("Capital + réserves + résultat de fusion = valeur des titres remis aux associés.",r.cap+r.res+r.resFus,r.VR)}
+ ]}
+});
+
+CAS.push({id:"boni",b:1,c:5,t:"Fusion avec participation préalable : boni ou mali en valeur réelle",
+ d:"Quote-parts rémunérée et non rémunérée, analyse de l’écart de fusion, écritures chez l’absorbante.",
+ gen(R){for(;;){
+  const [A,B]=noms(R,2),nB=R.step(4000,10000,2000),x=R.pick([10,15,20,25,30,35]),u=R.pick([10,20,25,30,40,50]),pp=R.int(2,9),vB=pp*u;
+  const P=parites(vB);if(!P.length||vB<60)continue;const [p,q,vA]=R.pick(P);
+  const tr=nB*(100-x)/100,N=tr*p/q;if(!Number.isInteger(N))continue;
+  const LA=[10,20,25,50,100].filter(n=>n<=vA/2);if(!LA.length)continue;const nomA=R.pick(LA);
+  const V=nB*vB,mali=R.chance(0.25),K=arr(V*x/100*(mali?R.pick([1.1,1.2,1.3]):R.pick([0.5,0.6,0.7,0.8])),10000);
+  if(mali?K<=V*x/100:K>=V*x/100)continue;
+  const Rr=R.step(50000,400000,50000),pas=R.step(300000,900000,50000);
+  if(Rr>0.6*V)continue;
+  return {A,B,nB,x,vB,p,q,vA,nomA,K,Rr,pas};
+ }},
+ calc(d){
+  const V=d.nB*d.vB,det=d.nB*d.x/100,tr=d.nB-det,N=tr*d.p/d.q,aug=N*d.nomA,qr=V*(100-d.x)/100,qn=V*d.x/100,ec=qn-d.K;
+  const qres=d.Rr*d.x/100,rf=ec>0?Math.min(ec,qres):0;
+  return {V,det,tr,N,aug,qr,qn,prime:qr-aug,ec,qres,rf,cp:ec>0?ec-rf:0,mali:ec<0?-ec:0,act:V+d.pas};
+ },
+ enonce(d,r){return `<p>La SA ${d.A} absorbe la SA ${d.B}, dont elle détient ${nf(r.det)} actions (${pc(d.x)} du capital), acquises ${eu(d.K)} il y a plusieurs années. Cette participation ne lui donne pas le contrôle : les sociétés sont sous contrôle distinct et l’opération, réalisée à l’endroit, est évaluée à la valeur réelle.</p>`+
+  tb(["Données",`${d.A} (absorbante)`,`${d.B} (absorbée)`],[["Nombre d’actions","",nf(d.nB)],["Valeur nominale",eu(d.nomA),""],["Valeur réelle unitaire (fournie)",eu(d.vA),eu(d.vB)]],[1,2])+
+  `<p>Les actifs apportés par ${d.B}, fonds commercial compris, sont évalués à ${eu(r.act)} et les passifs repris, provision pour impôts différés comprise, à ${eu(d.pas)}. Depuis l’entrée de ${d.A} à son capital, ${d.B} a mis en réserve ${eu(d.Rr)} de résultats.</p>`+
+  QL([`Calculez le nombre d’actions ${d.A} à émettre, l’augmentation de capital et la prime de fusion.`,"Calculez l’écart de fusion sur la quote-part non rémunérée et analysez-le.",`Passez les écritures de la fusion chez ${d.A}.`])},
+ corrige(d,r){return [
+  {l:"1. Titres à émettre, augmentation de capital et prime de fusion",h:`<p>Parité : ${nf(d.vB)} / ${nf(d.vA)}, soit ${parTxt(d.p,d.q,d.A,d.B)}. ${d.A} ne peut pas s’émettre des titres à elle-même : seules les actions des autres associés sont rémunérées.</p>`+
+   tb(["Élément","Calcul","Montant"],[["Valeur globale de l’apport",`${nf(d.nB)} × ${nf(d.vB)}`,eu(r.V)],[`Actions ${d.B} rémunérées`,`${nf(d.nB)} − ${nf(r.det)}`,nf(r.tr)],[`Actions ${d.A} à émettre`,`${nf(r.tr)} × ${d.p} / ${d.q}`,nf(r.N)],["Augmentation de capital",`${nf(r.N)} × ${nf(d.nomA)}`,eu(r.aug)],["Quote-part rémunérée de l’apport",`${nf(r.V)} × ${pc(100-d.x)}`,eu(r.qr)],{tot:["Prime de fusion",`${nf(r.qr)} − ${nf(r.aug)}`,eu(r.prime)]}],[2])},
+  {l:"2. Écart de fusion",h:tb(["Élément","Calcul","Montant"],[["Quote-part non rémunérée",`${nf(r.V)} × ${pc(d.x)}`,eu(r.qn)],["Valeur comptable des titres annulés","",eu(d.K)],{tot:[r.ec>=0?"Boni de fusion":"Mali de fusion",`${nf(r.qn)} − ${nf(d.K)}`,eu(r.ec)]}].concat(r.ec>0?[["dont résultat financier (768)",r.rf<r.qres?"plafonné au boni":`${nf(d.Rr)} × ${pc(d.x)}`,eu(r.rf)],["dont capitaux propres (1042)",`${nf(r.ec)} − ${nf(r.rf)}`,eu(r.cp)]]:[]),[2])+
+   (r.ec>0?`<p>La quote-part de ${d.A} dans les résultats accumulés par ${d.B} depuis l’acquisition et non distribués s’élève à ${nf(d.Rr)} × ${pc(d.x)} = ${eu(r.qres)}. ${r.rf<r.qres?"Le boni lui est inférieur : il est comptabilisé en totalité en résultat financier, et rien ne va en capitaux propres.":"Le boni est comptabilisé en résultat financier à cette hauteur, le solde en capitaux propres."}</p>`
+   :`<p>L’apport étant évalué à la valeur réelle, les plus-values latentes de ${d.B} y sont déjà comprises, fonds commercial inclus. Le mali ne peut donc pas être technique : c’est un <strong>vrai mali</strong> de ${eu(r.mali)}, comptabilisé en charges financières (668). Il traduit une perte de valeur des titres, que ${d.A} aurait dû constater par une dépréciation avant la fusion.</p>`)},
+  {l:`3. Écritures chez ${d.A}`,h:jr([["4561","Associés, comptes d’apport en société",r.qr,0],["101",`Capital (${nf(r.N)} × ${nf(d.nomA)})`,0,r.aug],["1042","Primes de fusion",0,r.prime],`(1) Augmentation de capital (quote-part rémunérée : ${pc(100-d.x)})`,
+   ["2 à 5","Actifs apportés, fonds commercial compris",r.act,0],["668","Mali de fusion (charges financières)",r.mali,0],["1 et 4","Dettes et provisions reprises",0,d.pas],["4561","Associés, comptes d’apport en société",0,r.qr],["261",`Titres de participation ${d.B}`,0,d.K],["768","Boni de fusion (résultat financier)",0,r.rf],["1042","Primes de fusion (boni en capitaux propres)",0,r.cp],`(2) Réalisation de l’apport et annulation des titres ${d.B}`])+
+   ck("Quote-part rémunérée + quote-part non rémunérée = valeur globale de l’apport.",r.qr+r.qn,r.V)}
+ ]}
+});
+
+/* affectation du mali technique (PCG) : d'abord aux actifs identifiés hors fonds commercial, au prorata de leurs plus-values
+   s'il ne les couvre pas ; le résiduel éventuel va au fonds commercial */
+function affMali(mt,cPV,tPV,fPV){const Sh=cPV+tPV;return mt<=Sh?[mt*cPV/Sh,mt*tPV/Sh,0]:[cPV,tPV,mt-Sh]}
+CAS.push({id:"mali-technique",b:1,c:5,t:"Fusion sous contrôle commun : mali technique, affectation et suivi",
+ d:"Valeur comptable, mali technique et vrai mali, affectation aux actifs sous-jacents, écritures et suivi à la clôture.",
+ gen(R){for(;;){
+  const [M,F]=noms(R,2),X=R.pick([100,100,80,75,60]);
+  const tV=R.step(100000,300000,50000),cB=R.step(400000,900000,100000),cA=arr(cB*R.pick([0.2,0.3,0.4]),10000);
+  const st=R.step(50000,200000,10000),cl=R.step(50000,200000,10000),bq=R.step(20000,100000,10000),dt=R.step(200000,500000,50000);
+  const anc=tV+cB-cA+st+cl+bq-dt;if(anc<200000||anc*X%100)continue;
+  const cPV=R.step(40000,200000,20000),tPV=R.step(20000,160000,20000),fPV=R.pick([0,0,40000,60000,80000,100000]),S=cPV+tPV+fPV;
+  const Sh=cPV+tPV,plafond=Math.round(X/100*S),mode=R.pick(fPV?["part","resid","plaf","plaf"]:["part","part","plaf"]);
+  const mt=mode==="part"?Math.round(R.pick([0.4,0.5,0.6,0.75])*Sh):mode==="resid"?Sh+Math.round(R.pick([0.5,1])*fPV):plafond;
+  if(mt>plafond||(mode==="part"&&mt>=plafond))continue;
+  const mali=mt+(mode==="plaf"?R.step(10000,60000,10000):0),K=Math.round(anc*X/100)+mali,D=R.pick([10,20,25]),[aC,aT,aF]=affMali(mt,cPV,tPV,fPV);
+  if([aC,aT,aF].some(v=>Math.abs(v-Math.round(v/1000)*1000)>1e-6)||Math.round(aC)%D)continue;
+  const depr=R.chance(0.5)?arr(aT*R.pick([0.25,0.5]),1000):0,Tva=depr?tV+aT-depr:tV+aT+R.step(10000,50000,10000);
+  let par=null;
+  if(X<100){
+   const nF=R.pick([5000,10000,20000]),vF=arr((anc+S)*R.pick([1,1.1,1.2])/nF,10),P=parites(vF);if(!P.length)continue;
+   const [p,q,vM]=R.pick(P),N=nF*(100-X)/100*p/q;if(!Number.isInteger(N))continue;
+   const LM=[10,20,25,50].filter(n=>N*n<=0.8*anc*(100-X)/100);if(!LM.length)continue;
+   par={nF,vF,p,q,vM,nomM:R.pick(LM)};
+  }
+  return {M,F,X,tV,cB,cA,st,cl,bq,dt,cPV,tPV,fPV,K,D,Tva,par};
+ }},
+ calc(d){
+  const anc=d.tV+d.cB-d.cA+d.st+d.cl+d.bq-d.dt,S=d.cPV+d.tPV+d.fPV,qn=anc*d.X/100,qr=anc-qn,mali=d.K-qn,plaf=d.X/100*S;
+  const mt=Math.min(mali,plaf),vm=mali-mt,Sh=d.cPV+d.tPV,[aC,aT,aF]=affMali(mt,d.cPV,d.tPV,d.fPV),dot=aC/d.D,seuil=d.tV+aT,depr=Math.max(0,seuil-d.Tva);
+  let N=0,aug=0,prime=0;if(d.par){N=d.par.nF*(100-d.X)/100*d.par.p/d.par.q;aug=N*d.par.nomM;prime=qr-aug}
+  return {anc,S,Sh,qn,qr,mali,plaf,mt,vm,aC,aT,aF,dot,seuil,depr,N,aug,prime};
+ },
+ enonce(d,r){const P=d.par;return `<p>La SA ${d.M} détient ${d.X===100?"la totalité":pc(d.X)} du capital de la SA ${d.F}${P?` (${nf(P.nF)} actions)`:""}. Les titres ${d.F} figurent à son actif pour ${eu(d.K)}. ${d.M} absorbe ${d.F} avec effet au 1<sup>er</sup> janvier N.</p>`+
+  (P?tb(["Données",`${d.M} (absorbante)`,`${d.F} (absorbée)`],[["Valeur nominale",eu(P.nomM),""],["Valeur réelle unitaire (fournie)",eu(P.vM),eu(P.vF)]],[1,2]):"")+
+  `<p>Bilan de ${d.F} à la date d’effet :</p>`+
+  tb(["Poste","Montant"],[["Construction : valeur brute",nf(d.cB)],["Construction : amortissements",sg(-d.cA)],["Terrain",nf(d.tV)],["Stocks",nf(d.st)],["Créances clients",nf(d.cl)],["Disponibilités",nf(d.bq)],["Dettes",sg(-d.dt)],{tot:["Actif net comptable",nf(r.anc)]}],[1])+
+  `<p>Plus-values latentes de ${d.F}, nettes des passifs non comptabilisés : construction ${eu(d.cPV)} (durée résiduelle ${d.D} ans), terrain ${eu(d.tPV)}${d.fPV?`, fonds commercial non inscrit ${eu(d.fPV)}`:""}. Au 31 décembre N, la valeur actuelle du terrain est estimée à ${eu(d.Tva)}.</p>`+
+  QL([`Justifiez le mode d’évaluation des apports${P?`, puis calculez le nombre d’actions ${d.M} à émettre, l’augmentation de capital et la prime de fusion`:""}.`,"Calculez le mali de fusion et décomposez-le.","Affectez le mali technique aux actifs sous-jacents.",`Passez les écritures de la fusion chez ${d.M}.`,"Passez les écritures de suivi du mali technique au 31 décembre N."])},
+ corrige(d,r){const P=d.par,k=r.mt/r.S,aff=[["Construction",d.cPV,r.aC,"2187"],["Terrain",d.tPV,r.aT,"2187"]];if(d.fPV)aff.push(["Fonds commercial",d.fPV,r.aF,"2081"]);
+  return [
+  {l:"1. Mode d’évaluation"+(P?", titres à émettre et prime":""),h:`<p>${d.M} contrôle ${d.F} avant l’opération : les sociétés sont sous contrôle commun, les apports sont évalués à la <strong>valeur comptable</strong>, soit l’actif net comptable de ${eu(r.anc)}.</p>`+
+   (P?`<p>Parité : ${nf(P.vF)} / ${nf(P.vM)}, soit ${parTxt(P.p,P.q,d.M,d.F)}. Seules les actions des minoritaires sont rémunérées.</p>`+tb(["Élément","Calcul","Montant"],[[`Actions ${d.F} rémunérées`,`${nf(P.nF)} × ${pc(100-d.X)}`,nf(P.nF*(100-d.X)/100)],[`Actions ${d.M} à émettre`,`${nf(P.nF*(100-d.X)/100)} × ${P.p} / ${P.q}`,nf(r.N)],["Augmentation de capital",`${nf(r.N)} × ${nf(P.nomM)}`,eu(r.aug)],["Quote-part rémunérée de l’apport",`${nf(r.anc)} × ${pc(100-d.X)}`,eu(r.qr)],{tot:["Prime de fusion",`${nf(r.qr)} − ${nf(r.aug)}`,eu(r.prime)]}],[2])
+   :`<p>${d.M} est l’associé unique : la fusion est simplifiée, aucune action n’est émise et aucune prime n’apparaît.</p>`)},
+  {l:"2. Mali de fusion",h:tb(["Élément","Calcul","Montant"],[["Quote-part non rémunérée",d.X===100?"Actif net comptable":`${nf(r.anc)} × ${pc(d.X)}`,eu(r.qn)],["Valeur comptable des titres annulés","",eu(d.K)],["Mali de fusion",`${nf(r.qn)} − ${nf(d.K)}`,eu(-r.mali)],["Plafond du mali technique",`${nf(r.S)} × ${pc(d.X)}`,eu(r.plaf)],["Mali technique","le plus petit des deux montants",eu(r.mt)],{tot:["Vrai mali",`${nf(r.mali)} − ${nf(r.mt)}`,eu(r.vm)]}],[2])+
+   `<p>${r.vm?`Le mali excède la quote-part des plus-values latentes : l’excédent de ${eu(r.vm)} est un vrai mali, comptabilisé en charges financières (668). Les titres auraient dû être dépréciés avant la fusion.`:"Le mali est inférieur à la quote-part des plus-values latentes : il est entièrement technique. Il ne traduit pas une perte mais une valeur que l’apport à la valeur comptable ne fait pas apparaître."}</p>`},
+  {l:"3. Affectation du mali technique",h:`<p>${Math.abs(r.mt-r.S)<1?"Le mali technique égale le total des plus-values latentes : chaque actif reçoit sa plus-value.":r.mt>r.Sh+1?`Le mali technique excède les plus-values latentes des actifs identifiés hors fonds commercial (${eu(r.Sh)}) : chacun reçoit sa plus-value et le résiduel, ${nf(r.mt)} − ${nf(r.Sh)} = ${eu(r.aF)}, est affecté au fonds commercial.`:`Le mali technique ${Math.abs(r.mt-r.Sh)<1?"égale":"est inférieur à"} la somme des plus-values latentes des actifs identifiés${d.fPV?" hors fonds commercial":""} (${eu(r.Sh)}) : il leur est affecté ${Math.abs(r.mt-r.Sh)<1?"en totalité":`au prorata, soit ${p1(r.mt/r.Sh*100)} de chaque plus-value`}.${d.fPV?" Le fonds commercial ne reçoit que le résiduel éventuel : il n’est pas servi ici.":""}`}</p>`+
+   tb(["Actif sous-jacent","Plus-value latente","Mali affecté","Compte"],aff.map(a=>[a[0],eu(a[1]),eu(a[2]),a[3]]).concat([{tot:["Total",eu(r.S),eu(r.mt),""]}]),[1,2])+
+   ck("La somme des affectations égale le mali technique.",r.aC+r.aT+r.aF,r.mt)},
+  {l:`4. Écritures chez ${d.M}`,h:jr((P?[["4561","Associés, comptes d’apport en société",r.qr,0],["101",`Capital (${nf(r.N)} × ${nf(P.nomM)})`,0,r.aug],["1042","Primes de fusion",0,r.prime],"(1) Augmentation de capital au profit des minoritaires"]:[]).concat([
+   ["213","Constructions",d.cB,0],["211","Terrains",d.tV,0],["31-37","Stocks",d.st,0],["411","Clients",d.cl,0],["512","Banques",d.bq,0],["2187","Mali de fusion sur actifs corporels",r.aC+r.aT,0],["2081","Mali de fusion sur actifs incorporels",r.aF,0],["668","Mali de fusion (charges financières)",r.vm,0],
+   ["2813","Amortissements des constructions",0,d.cA],["40-16","Dettes",0,d.dt],["4561","Associés, comptes d’apport en société",0,r.qr],["261",`Titres de participation ${d.F}`,0,d.K],`${P?"(2) ":""}Absorption de ${d.F} et annulation des titres`]))+
+   `<p>À la valeur comptable, ${d.M} reprend les valeurs brutes et les amortissements de ${d.F} ; ${d.F} ne constate aucun résultat de fusion.</p>`},
+  {l:"5. Suivi du mali technique au 31 décembre N",h:`<p><strong>Construction.</strong> Le mali affecté s’amortit au rythme de l’actif : ${nf(r.aC)} / ${d.D} = ${eu(r.dot)}.</p>
+   <p><strong>Terrain.</strong> Le mali ne s’amortit pas. On compare la valeur actuelle (${eu(d.Tva)}) à la valeur nette comptable augmentée du mali affecté : ${nf(d.tV)} + ${nf(r.aT)} = ${eu(r.seuil)}. ${r.depr?`Une dépréciation de ${eu(r.depr)} est constatée sur le mali.`:"Aucune dépréciation n’est nécessaire."}</p>`+
+   (r.aF>0.5?`<p><strong>Fonds commercial.</strong> Le mali affecté ne s’amortit pas en l’absence de durée d’utilisation limitée ; il est soumis à un test de dépréciation en présence d’un indice de perte de valeur.</p>`:"")+
+   jr([["6811",`Dotations aux amortissements (${nf(r.aC)} / ${d.D})`,r.dot,0],["28187","Amortissements du mali sur actifs corporels",0,r.dot],"Amortissement du mali affecté à la construction",["6816","Dotations aux dépréciations des immobilisations",r.depr,0],["29187","Dépréciation du mali sur actifs corporels",0,r.depr],"Dépréciation du mali affecté au terrain"].filter(x=>typeof x!=="string"||r.depr||x.startsWith("Amort")))}
+  ]}
+});
+
+CAS.push({id:"actions-propres",b:1,c:6,t:"L’absorbée détient des actions de l’absorbante",
+ d:"Titres à émettre, actions propres reçues, réduction de capital et imputation sur la prime.",
+ gen(R){for(;;){
+  const [A,B]=noms(R,2),u=R.pick([20,25,30,40,50]),pp=R.int(2,9),vB=pp*u,P=parites(vB,[1,2,4]);if(!P.length)continue;
+  const [p,q,vA]=R.pick(P),LA=[10,20,25,50].filter(n=>n<=vA/2);if(!LA.length)continue;
+  const nomA=R.pick(LA),nB=R.step(4000,12000,2000),N=nB*p/q,nA=Math.ceil(N*R.pick([1.5,2,2.5,3])/1000)*1000,m=R.step(500,3000,500);
+  if(m*vA>0.25*nB*vB||m>0.1*nA)continue;
+  return {A,B,vA,vB,p,q,nomA,nA,nB,m,pas:R.step(300000,900000,50000)};
+ }},
+ calc(d){
+  const N=d.nB*d.p/d.q,V=d.nB*d.vB,aug=N*d.nomA,prime=V-aug,ap=d.m*d.vA,red=d.m*d.nomA,imp=ap-red,tot=d.nA+N-d.m;
+  return {N,V,aug,prime,ap,red,imp,tot,pcB:N/tot*100,primeNette:prime-imp,capAp:tot*d.nomA,autres:V+d.pas-ap};
+ },
+ enonce(d,r){return `<p>La SA ${d.A} absorbe la SA ${d.B}, société indépendante, à la valeur réelle. ${d.A} ne détient aucun titre ${d.B}. Parmi ses actifs, ${d.B} détient ${nf(d.m)} actions ${d.A}, comprises dans sa valeur réelle pour leur valeur unitaire.</p>`+
+  tb(["Données",`${d.A} (absorbante)`,`${d.B} (absorbée)`],[["Nombre d’actions",nf(d.nA),nf(d.nB)],["Valeur nominale",eu(d.nomA),""],["Valeur réelle unitaire (fournie)",eu(d.vA),eu(d.vB)]],[1,2])+
+  `<p>Les autres actifs apportés, fonds commercial compris, sont évalués à ${eu(r.autres)} ; les passifs repris s’élèvent à ${eu(d.pas)}.</p>`+
+  QL([`Calculez le nombre d’actions ${d.A} à émettre, l’augmentation de capital et la prime de fusion.`,`Quel est le sort des actions ${d.A} reçues dans l’apport ? Chiffrez-le.`,`Passez les écritures chez ${d.A}.`,`Déterminez le nombre d’actions et le capital de ${d.A} après l’opération, ainsi que la part détenue par les anciens actionnaires de ${d.B}.`])},
+ corrige(d,r){return [
+  {l:"1. Titres à émettre, augmentation de capital et prime",h:`<p>Parité : ${nf(d.vB)} / ${nf(d.vA)}, soit ${parTxt(d.p,d.q,d.A,d.B)}.</p>`+tb(["Élément","Calcul","Montant"],[[`Actions ${d.A} à émettre`,`${nf(d.nB)} × ${d.p} / ${d.q}`,nf(r.N)],["Valeur de l’apport",`${nf(d.nB)} × ${nf(d.vB)}`,eu(r.V)],["Augmentation de capital",`${nf(r.N)} × ${nf(d.nomA)}`,eu(r.aug)],{tot:["Prime de fusion",`${nf(r.V)} − ${nf(r.aug)}`,eu(r.prime)]}],[2])},
+  {l:"2. Sort des actions propres reçues",h:`<p>Les ${nf(d.m)} actions ${d.A} font partie du patrimoine apporté : ${d.A} devient propriétaire de ses propres actions et les annule par une réduction de capital. L’excédent de leur valeur d’apport sur le nominal est imputé sur la prime de fusion.</p>`+
+   tb(["Élément","Calcul","Montant"],[["Valeur d’apport des actions propres",`${nf(d.m)} × ${nf(d.vA)}`,eu(r.ap)],["Réduction de capital",`${nf(d.m)} × ${nf(d.nomA)}`,eu(r.red)],{tot:["Imputation sur la prime de fusion",`${nf(r.ap)} − ${nf(r.red)}`,eu(r.imp)]}],[2])},
+  {l:`3. Écritures chez ${d.A}`,h:jr([["4561","Associés, comptes d’apport en société",r.V,0],["101",`Capital (${nf(r.N)} × ${nf(d.nomA)})`,0,r.aug],["1042","Primes de fusion",0,r.prime],"(1) Augmentation de capital",
+   ["2 à 5","Autres actifs apportés, fonds commercial compris",r.autres,0],["502","Actions propres (reçues dans l’apport)",r.ap,0],["1 et 4","Dettes et provisions reprises",0,d.pas],["4561","Associés, comptes d’apport en société",0,r.V],"(2) Réalisation de l’apport",
+   ["101",`Capital (${nf(d.m)} × ${nf(d.nomA)})`,r.red,0],["1042","Primes de fusion",r.imp,0],["502","Actions propres",0,r.ap],"(3) Réduction de capital par annulation des actions propres"])},
+  {l:"4. Situation après l’opération",h:tb(["Élément","Calcul","Montant"],[[`Nombre d’actions ${d.A}`,`${nf(d.nA)} + ${nf(r.N)} − ${nf(d.m)}`,nf(r.tot)],["Capital",`${nf(r.tot)} × ${nf(d.nomA)}`,eu(r.capAp)],["Prime de fusion nette",`${nf(r.prime)} − ${nf(r.imp)}`,eu(r.primeNette)],{tot:[`Part des anciens actionnaires de ${d.B}`,`${nf(r.N)} / ${nf(r.tot)}`,p1(r.pcB)]}],[2])+
+   `<p>${r.pcB>50?`Les anciens actionnaires de ${d.B} deviennent majoritaires : il faut alors vérifier, à partir de la composition de leur actionnariat, que l’opération n’est pas réalisée à l’envers.`:`Les anciens actionnaires de ${d.B} restent minoritaires : l’évaluation à la valeur réelle est confirmée.`} On aboutit au même résultat en émettant directement le nombre net de titres : ${nf(r.N)} − ${nf(d.m)} = ${nf(r.N-d.m)} actions.</p>`+
+   ck(`Capital après l’opération = capital initial + augmentation − réduction.`,r.capAp,d.nA*d.nomA+r.aug-r.red)}
+ ]}
+});
+
+CAS.push({id:"apa",b:1,c:7,t:"Apport partiel d’actif : sens de l’opération et écritures",
+ d:"Titres émis, contrôle après l’opération, valeur d’apport, écritures chez la bénéficiaire et chez l’apporteuse.",
+ gen(R){for(;;){
+  const [V,N]=noms(R,2),bB=R.step(400000,900000,100000),bA=arr(bB*R.pick([0.2,0.3,0.4]),10000),bPV=R.step(40000,240000,40000);
+  const mB=R.step(100000,300000,50000),mA=arr(mB*R.pick([0.3,0.4,0.5]),10000),st=R.step(50000,200000,10000),cl=R.step(50000,200000,10000),dt=R.step(100000,300000,10000);
+  const anc=bB-bA+mB-mA+st+cl-dt,VB=anc+bPV*(1-TIS/100)+R.step(50000,400000,50000);
+  const LV=[100,125,200,250,400,500].filter(v=>VB%v===0);if(!LV.length||anc<200000)continue;
+  const vN=R.pick(LV),n=VB/vN,env=R.chance(0.3),nN=env?Math.max(500,Math.floor(n*R.pick([0.4,0.5,0.6,0.8])/500)*500):Math.ceil(n*R.pick([1.5,2,3,4])/1000)*1000;
+  const nomN=R.pick([10,20,50,100].filter(x=>x<=vN/2));
+  if(env&&(n/(nN+n)<0.55||anc<n*nomN))continue;
+  return {V,N,bB,bA,bPV,mB,mA,st,cl,dt,VB,vN,nN,nomN};
+ }},
+ calc(d){
+  const bV=d.bB-d.bA,mV=d.mB-d.mA,anc=bV+mV+d.st+d.cl-d.dt,n=d.VB/d.vN,pct=n/(d.nN+n)*100,envers=pct>50,pid=envers?0:d.bPV*TIS/100;
+  const anri=anc+d.bPV-pid,fc=envers?0:d.VB-anri,apport=envers?anc:d.VB,aug=n*d.nomN;
+  return {bV,mV,anc,n,pct,envers,pid,anri,fc,apport,aug,prime:apport-aug,res:envers?0:d.VB-anc};
+ },
+ enonce(d,r){return `<p>La SA ${d.V} apporte sa branche complète d’activité « négoce » à la SA ${d.N}, société indépendante dont le capital est divisé en ${nf(d.nN)} actions de nominal ${eu(d.nomN)}. L’action ${d.N} a une valeur réelle de ${eu(d.vN)}. La valeur réelle globale de la branche est de ${eu(d.VB)}. Le régime fiscal de faveur est retenu ; le taux d’IS est de ${pc(TIS)}.</p>`+
+  tb(["Éléments de la branche","Brut","Amortissements","Net","Valeur réelle"],[["Entrepôt",nf(d.bB),nf(d.bA),nf(r.bV),nf(r.bV+d.bPV)],["Matériel",nf(d.mB),nf(d.mA),nf(r.mV),nf(r.mV)],["Stocks",nf(d.st),"",nf(d.st),nf(d.st)],["Créances clients",nf(d.cl),"",nf(d.cl),nf(d.cl)],["Dettes rattachées","","",sg(-d.dt),sg(-d.dt)],{tot:["Actif net","","",nf(r.anc),nf(r.anc+d.bPV)]}],[1,2,3,4])+
+  QL([`Calculez le nombre d’actions ${d.N} émises et la participation de ${d.V} dans ${d.N} après l’opération. L’opération est-elle à l’endroit ou à l’envers ?`,"Déterminez la valeur d’apport, sa composition, l’augmentation de capital et la prime d’apport.",`Passez les écritures chez ${d.N}, société bénéficiaire.`,`Passez les écritures chez ${d.V}, société apporteuse.`])},
+ corrige(d,r){return [
+  {l:"1. Titres émis et sens de l’opération",h:`<p>Titres émis : ${nf(d.VB)} / ${nf(d.vN)} = <strong>${nf(r.n)} actions ${d.N}</strong>, remises à ${d.V} elle-même. Participation de ${d.V} : ${nf(r.n)} / (${nf(d.nN)} + ${nf(r.n)}) = <strong>${p1(r.pct)}</strong>.</p>
+   <p>${r.envers?`${d.V} détient la majorité du capital de ${d.N} : la société apporteuse prend le contrôle de la bénéficiaire. <strong>L’opération est à l’envers.</strong>`:`${d.V} reste minoritaire et ne prend pas le contrôle de ${d.N} : <strong>l’opération est à l’endroit.</strong>`}</p>`},
+  {l:"2. Valeur d’apport, augmentation de capital et prime d’apport",h:(r.envers?`<p>Contrôle distinct, opération à l’envers : l’apport est évalué à la <strong>valeur comptable</strong>, soit l’actif net comptable de la branche, ${eu(r.anc)}. Aucun fonds commercial, aucune provision pour impôts différés. Le nombre de titres émis reste calculé sur les valeurs réelles.</p>`
+   :`<p>Contrôle distinct, opération à l’endroit : l’apport est évalué à la <strong>valeur réelle</strong>, soit ${eu(d.VB)}.</p>`+tb(["Composition de l’apport","Calcul","Montant"],[["Actif net comptable de la branche","",eu(r.anc)],["Plus-value sur l’entrepôt","",sg(d.bPV,"€")],["Provision pour impôts différés",`${nf(d.bPV)} × ${pc(TIS)}`,sg(-r.pid,"€")],["Actif net réel identifié","",eu(r.anri)],{tot:["Fonds commercial",`${nf(d.VB)} − ${nf(r.anri)}`,eu(r.fc)]}],[2]))+
+   tb(["Élément","Calcul","Montant"],[["Valeur de l’apport","",eu(r.apport)],["Augmentation de capital",`${nf(r.n)} × ${nf(d.nomN)}`,eu(r.aug)],{tot:["Prime d’apport",`${nf(r.apport)} − ${nf(r.aug)}`,eu(r.prime)]}],[2])},
+  {l:`3. Écritures chez ${d.N}, société bénéficiaire`,h:jr([["4561","Associés, comptes d’apport en société",r.apport,0],["101",`Capital (${nf(r.n)} × ${nf(d.nomN)})`,0,r.aug],["1043","Primes d’apport",0,r.prime],`(1) Augmentation de capital rémunérant l’apport de ${d.V}`].concat(r.envers?
+   [["213","Constructions",d.bB,0],["2154","Matériel",d.mB,0],["31-37","Stocks",d.st,0],["411","Clients",d.cl,0],["2813","Amortissements des constructions",0,d.bA],["28154","Amortissements du matériel",0,d.mA],["40","Dettes",0,d.dt],["4561","Associés, comptes d’apport en société",0,r.apport],"(2) Réalisation de l’apport, valeurs brutes et amortissements repris"]
+   :[["207","Fonds commercial",r.fc,0],["213","Constructions",r.bV+d.bPV,0],["2154","Matériel",r.mV,0],["31-37","Stocks",d.st,0],["411","Clients",d.cl,0],["40","Dettes",0,d.dt],["155","Provisions pour impôts (impôts différés)",0,r.pid],["4561","Associés, comptes d’apport en société",0,r.apport],"(2) Réalisation de l’apport"]))},
+  {l:`4. Écritures chez ${d.V}, société apporteuse`,h:jr([["467",`${d.N}, compte d’apport`,r.apport,0],["2813","Amortissements des constructions",d.bA,0],["28154","Amortissements du matériel",d.mA,0],["40","Dettes rattachées à la branche",d.dt,0],["213","Constructions",0,d.bB],["2154","Matériel",0,d.mB],["31-37","Stocks",0,d.st],["411","Clients",0,d.cl],["7","Résultat sur apport partiel d’actif",0,r.res],"(1) Apport de la branche",
+   ["261",`Titres de participation ${d.N}`,r.apport,0],["467",`${d.N}, compte d’apport`,0,r.apport],`(2) Réception de ${nf(r.n)} actions ${d.N}`])+
+   `<p>${r.envers?`À la valeur comptable, ${d.V} inscrit les titres pour l’actif net comptable de la branche et ne constate aucun résultat.`:`${d.V} subsiste et inscrit les titres en participation pour la valeur de l’apport. Le résultat de ${eu(r.res)} (${nf(d.VB)} − ${nf(r.anc)}) n’est pas imposé immédiatement sous le régime de faveur.`}</p>`}
+ ]}
+});
+/* ---------- Cas à données variables : bloc 2, reporting financier des groupes ---------- */
+const KE=`<p class="meta">Montants en milliers d’euros (k€).</p>`;
+const X5=[60,70,75,80,90];
+
+CAS.push({id:"perimetre",b:2,c:15,t:"Périmètre : pourcentages de contrôle et d’intérêt, méthodes",
+ d:"Organigramme à chaînes de participation, nature des liens, méthodes en ANC 2020-01 et en IFRS.",
+ gen(R){for(;;){
+  const n=noms(R,7),a=R.pick([55,60,65,70,75,80,90]),bc=R.chance(0.65);
+  const b1=bc?R.pick([40,45,50,55,60]):R.pick([20,25,30]),b2=bc?R.pick([0,5,10,15,20]):R.pick([0,5,10]);
+  if(bc?(b1+b2<55||b1+b2>80):b1+b2>35)continue;
+  return {n,a,b1,b2,c:bc?R.pick([25,30,35,60,70,80]):R.pick([30,40,60,70]),dj:R.pick([50,50,40]),e1:R.pick([20,25,30]),e2:R.pick([0,0,5,10]),k:R.pick([42,44,45,46,48])};
+ }},
+ calc(d){
+  const [M,A,B,C,D,E,K]=d.n,L=[],bCtl=d.b1+d.b2,bInt=d.a*d.b1/100+d.b2,bIG=bCtl>50;
+  L.push({nom:A,ctl:d.a,ct:pc(d.a),lien:"Contrôle exclusif",int:d.a,it:pc(d.a),anc:"Intégration globale",ifrs:"Intégration globale"});
+  L.push({nom:B,ctl:bCtl,ct:d.b2?`${pc(d.b1)} (via ${A}) + ${pc(d.b2)} = ${pc(bCtl)}`:`${pc(d.b1)} (via ${A})`,lien:bIG?"Contrôle exclusif":"Influence notable",int:bInt,it:`${pc(d.a)} × ${pc(d.b1)}${d.b2?" + "+pc(d.b2):""} = ${pc(bInt)}`,anc:bIG?"Intégration globale":"Mise en équivalence",ifrs:bIG?"Intégration globale":"Mise en équivalence"});
+  const cInt=bInt*d.c/100,cIG=bIG&&d.c>50;
+  L.push({nom:C,ctl:bIG?d.c:0,ct:bIG?`${pc(d.c)} (via ${B}, contrôlée)`:`0 % : la chaîne est rompue, ${B} n’étant pas contrôlée`,lien:!bIG?"Ni contrôle ni influence notable":cIG?"Contrôle exclusif":"Influence notable",int:cInt,it:`${pc(bInt)} × ${pc(d.c)} = ${pc(cInt)}`,anc:!bIG?"Hors périmètre":cIG?"Intégration globale":"Mise en équivalence",ifrs:!bIG?"Hors périmètre":cIG?"Intégration globale":"Mise en équivalence"});
+  L.push({nom:D,ctl:d.dj,ct:pc(d.dj),lien:"Contrôle conjoint",int:d.dj,it:pc(d.dj),anc:"Intégration proportionnelle",ifrs:"Mise en équivalence (coentreprise)"});
+  const eCtl=d.e1+d.e2,eInt=d.a*d.e1/100+d.e2;
+  L.push({nom:E,ctl:eCtl,ct:d.e2?`${pc(d.e1)} (via ${A}) + ${pc(d.e2)} = ${pc(eCtl)}`:`${pc(d.e1)} (via ${A})`,lien:"Influence notable",int:eInt,it:`${pc(d.a)} × ${pc(d.e1)}${d.e2?" + "+pc(d.e2):""} = ${pc(eInt)}`,anc:"Mise en équivalence",ifrs:"Mise en équivalence"});
+  L.push({nom:K,ctl:d.k,ct:pc(d.k),lien:"Contrôle exclusif présumé",int:d.k,it:pc(d.k),anc:"Intégration globale",ifrs:"Intégration globale si le contrôle de fait est démontré"});
+  return {L,bIG,cIG,bInt,cInt};
+ },
+ enonce(d){const [M,A,B,C,D,E,K]=d.n;return `<p>Le groupe ${M} établit ses comptes consolidés selon le règlement ANC 2020-01. Les droits de vote sont proportionnels au capital. Les participations sont les suivantes.</p>
+  <ul><li>${M} détient ${pc(d.a)} de ${A}${d.b2?`, ${pc(d.b2)} de ${B}`:""}${d.e2?`, ${pc(d.e2)} de ${E}`:""}, ${pc(d.dj)} de ${D} et ${pc(d.k)} de ${K}.</li>
+  <li>${A} détient ${pc(d.b1)} de ${B} et ${pc(d.e1)} de ${E}.</li>
+  <li>${B} détient ${pc(d.c)} de ${C}${d.c<=50?`, dont un autre associé détient ${pc(d.c+15)}`:""}.</li>
+  <li>${D} a été créée avec ${d.dj===50?"un partenaire qui détient l’autre moitié du capital":"deux partenaires qui détiennent chacun 30 % du capital"} ; un pacte prévoit que les décisions stratégiques sont prises à l’unanimité.</li>
+  <li>Le reste du capital de ${K} est dispersé dans le public ; aucun autre actionnaire n’en détient plus de 5 %.</li>
+  ${d.b1+d.b2<=50?`<li>Le reste du capital de ${B} appartient à un groupe industriel qui en détient la majorité.</li>`:""}</ul>`+
+  QL(["Calculez, pour chaque société, le pourcentage de contrôle et qualifiez le lien avec la société mère.","Calculez les pourcentages d’intérêt.","Indiquez la méthode de consolidation applicable en ANC 2020-01.","Qu’est-ce qui changerait si le groupe appliquait les IFRS ?"])},
+ corrige(d,r){const [M,A,B,C,D,E,K]=d.n;return [
+  {l:"1. Pourcentages de contrôle et nature des liens",h:tb(["Société","Pourcentage de contrôle","Lien"],r.L.map(x=>[x.nom,x.ct,x.lien]))+
+   `<p>Le pourcentage de contrôle additionne les droits de vote détenus directement et ceux détenus par les sociétés contrôlées exclusivement. ${r.bIG?`${B} étant contrôlée, les droits qu’elle détient dans ${C} sont retenus en totalité.`:`${B} n’est que sous influence notable : les droits qu’elle détient dans ${C} ne sont pas retenus, et ${C} reste en dehors du périmètre.`} ${K} : avec plus de 40 % des droits de vote et aucun autre associé détenant davantage, le contrôle exclusif est présumé.</p>`},
+  {l:"2. Pourcentages d’intérêt",h:tb(["Société","Calcul","Pourcentage d’intérêt"],r.L.map(x=>[x.nom,x.it,pc(x.int)]),[2])+
+   `<p>Le pourcentage d’intérêt multiplie les taux de détention le long de chaque chaîne, que les sociétés intermédiaires soient contrôlées ou non. ${r.bIG&&r.bInt<50?`${B} est intégrée globalement alors que le groupe n’en détient que ${pc(r.bInt)} : la méthode dépend du contrôle, jamais du pourcentage d’intérêt.`:"Il sert au partage des capitaux propres et du résultat, pas au choix de la méthode."}</p>`},
+  {l:"3. Méthodes en ANC 2020-01",h:tb(["Société","Méthode"],r.L.map(x=>[x.nom,x.anc]))+(r.bIG?"":`<p>${C} n’est pas consolidée par ${M} : son pourcentage de contrôle est nul. Sa situation n’est reflétée dans les comptes du groupe qu’à travers les titres ${B} mis en équivalence.</p>`)},
+  {l:"4. Ce qui changerait en IFRS",h:`<ul><li><strong>${D}</strong> : IFRS 11 supprime l’intégration proportionnelle pour les coentreprises, qui sont mises en équivalence.</li><li><strong>${K}</strong> : IFRS 10 ne connaît pas de présomption à 40 % ; le contrôle de fait doit être démontré (dispersion du capital, participation aux assemblées, pouvoir de diriger les activités pertinentes).</li><li>Les autres sociétés conservent la même méthode.</li></ul>`}
+ ]}
+});
+
+CAS.push({id:"derogatoires",b:2,c:17,t:"Amortissements dérogatoires et impôts différés",
+ d:"Élimination d’une écriture fiscale, impôt différé passif, partage entre le groupe et les minoritaires.",
+ gen(R){const [F]=noms(R,1),x=R.pick(X5),s0=R.step(40,200,20),rep=R.chance(0.35),mv=rep?-R.step(20,Math.min(s0,60),20):R.step(20,80,20);return {F,x,s0,mv}},
+ calc(d){const sf=d.s0+d.mv,t=TIS/100,idp=sf*t,res=d.s0*(1-t),rst=d.mv*(1-t),chg=d.mv*t,g=d.x/100;
+  return {sf,idp,res,rst,chg,resG:res*g,rstG:rst*g,min:(res+rst)*(1-g)}},
+ enonce(d){return KE+`<p>La filiale ${d.F}, détenue à ${pc(d.x)} et intégrée globalement, pratique l’amortissement dégressif fiscal sur ses matériels. Au 1<sup>er</sup> janvier N, le solde de ses amortissements dérogatoires s’élève à ${nf(d.s0)}. En N, elle a comptabilisé ${d.mv>0?`une dotation de ${nf(d.mv)}`:`une reprise de ${nf(-d.mv)}`}. Le taux d’IS est de ${pc(TIS)}.</p>`+
+  QL(["Calculez l’impôt différé et l’effet du retraitement sur les réserves et sur le résultat au 31 décembre N.","Passez les écritures de retraitement au bilan et au compte de résultat.","Répartissez l’effet entre le groupe et les minoritaires."])},
+ corrige(d,r){const dot=d.mv>0;return [
+  {l:"1. Impôt différé et effets du retraitement",h:tb(["Élément","Calcul","Montant"],[["Solde des amortissements dérogatoires au 31 décembre N",`${nf(d.s0)} ${dot?"+":"−"} ${nf(Math.abs(d.mv))}`,nf(r.sf)],["Impôt différé passif",`${nf(r.sf)} × ${pc(TIS)}`,nf(r.idp)],["Effet sur les réserves",`${nf(d.s0)} × ${pc(100-TIS)}`,sg(r.res)],{tot:["Effet sur le résultat",`${dot?"":"−"+NB}${nf(Math.abs(d.mv))} × ${pc(100-TIS)}`,sg(r.rst)]}],[2])+
+   `<p>Les amortissements dérogatoires ne traduisent aucune dépréciation : ils sont reclassés en capitaux propres, sous déduction de l’impôt qui sera payé lors de leur reprise. ${dot?"":"La reprise de l’exercice est un produit sans substance économique : son élimination diminue le résultat consolidé et l’impôt différé passif."}</p>`+
+   ck("Solde éliminé − impôt différé = effet sur les réserves + effet sur le résultat.",r.sf-r.idp,r.res+r.rst)},
+  {l:"2. Écritures de retraitement",h:`<p><strong>Bilan</strong></p>`+jr([["145","Amortissements dérogatoires",r.sf,0],["","Résultat",dot?0:-r.rst,0],["","Impôt différé passif",0,r.idp],["","Réserves",0,r.res],["","Résultat",0,dot?r.rst:0]])+
+   `<p><strong>Compte de résultat</strong></p>`+(dot?jr([["","Résultat",r.rst,0],["","Charge d’impôt différé",r.chg,0],["","Dotations aux amortissements dérogatoires",0,d.mv]]):jr([["","Reprises sur amortissements dérogatoires",-d.mv,0],["","Produit d’impôt différé",0,-r.chg],["","Résultat",0,-r.rst]]))},
+  {l:"3. Partage entre le groupe et les minoritaires",h:tb(["Élément","Total",`Groupe ${pc(d.x)}`,`Minoritaires ${pc(100-d.x)}`],[["Réserves",sg(r.res),sg(r.resG),sg(r.res-r.resG)],["Résultat",sg(r.rst),sg(r.rstG),sg(r.rst-r.rstG)],{tot:["Intérêts minoritaires","","",sg(r.min)]}],[1,2,3])+
+   `<p>Le retraitement concerne les comptes de ${d.F} : il est partagé selon le pourcentage d’intérêt du groupe dans la filiale.</p>`}
+ ]}
+});
+
+CAS.push({id:"credit-bail",b:2,c:18,t:"Retraitement d’un crédit-bail en ANC 2020-01",
+ d:"Tableau d’emprunt, impacts sur deux exercices, impôt différé, écritures au bilan et au compte de résultat.",
+ gen(R){for(;;){
+  const V=R.pick([600,800,1000,1200,1500,2000]),n=R.pick([4,5]),i=R.pick([4,5,6,8]),LU=[5,6,8,10].filter(u=>u>n&&(V*100)%u===0);if(!LU.length)continue;
+  const d={V,n,i,U:R.pick(LU),red:r2(V*i/100/(1-Math.pow(1+i/100,-n)))},r=this.calc(d);
+  if(r.imp[0]<0.5||r.imp[1]<0.5)continue;return d;
+ }},
+ calc(d){
+  const T=[];let cap=d.V;for(let y=1;y<=d.n;y++){const it=r2(cap*d.i/100),rb=y===d.n?cap:r2(d.red-it),fin=r2(cap-rb);T.push({deb:cap,it,rb,fin});cap=fin}
+  const am=d.V/d.U,imp=[r2(d.red-am-T[0].it),r2(d.red-am-T[1].it)],id=imp.map(v=>r2(v*TIS/100)),vnc=d.V-2*am,emp=T[1].fin,diff=r2(vnc-emp);
+  return {T,am,imp,id,vnc,emp,diff,idp:r2(id[0]+id[1]),res:r2(imp[0]-id[0]),rst:r2(imp[1]-id[1])};
+ },
+ enonce(d){return KE+`<p>Le 1<sup>er</sup> janvier N−1, la société mère a pris en crédit-bail un matériel d’une valeur de ${nf(d.V)}. Le contrat prévoit ${d.n} redevances annuelles de ${nf(d.red,2)}, payables le 31 décembre, et une option d’achat de montant négligeable dont l’exercice est raisonnablement certain. Le taux implicite du contrat est de ${pc(d.i)}. Le groupe, qui applique le règlement ANC 2020-01, amortit ce type de matériel sur ${d.U} ans. Le taux d’IS est de ${pc(TIS)}.</p>`+
+  QL(["Présentez le tableau d’amortissement de l’emprunt.","Calculez l’impact du retraitement sur le résultat avant impôt de N−1 et de N.","Déterminez l’impôt différé au 31 décembre N, puis passez les écritures de retraitement au bilan et au compte de résultat."])},
+ corrige(d,r){const an=y=>y===0?"N−1":y===1?"N":"N+"+(y-1);return [
+  {l:"1. Tableau d’amortissement de l’emprunt",h:tb(["Année","Capital début",`Intérêts ${pc(d.i)}`,"Remboursement","Capital fin"],r.T.map((t,y)=>[an(y),nf(t.deb,2),nf(t.it,2),nf(t.rb,2),nf(t.fin,2)]),[1,2,3,4])+
+   `<p>Le bien est inscrit à l’actif pour ${nf(d.V)} et un emprunt du même montant est constaté. Chaque redevance se décompose en intérêts et remboursement ; le dernier remboursement solde l’emprunt, au centime près.</p>`},
+  {l:"2. Impacts avant impôt",h:tb(["Élément","N−1","N"],[["Annulation de la redevance",sg(d.red),sg(d.red)],[`Dotation aux amortissements : ${nf(d.V)} / ${d.U}`,sg(-r.am),sg(-r.am)],["Charge d’intérêts",sg(-r.T[0].it),sg(-r.T[1].it)],{tot:["Impact sur le résultat avant impôt",sg(r.imp[0]),sg(r.imp[1])]}],[1,2])+
+   `<p>L’option d’achat devant être levée, le bien est amorti sur sa durée d’utilité pour le groupe (${d.U} ans) et non sur la durée du contrat.</p>`},
+  {l:"3. Impôt différé et écritures au 31 décembre N",h:tb(["Élément","Calcul","Montant"],[["Valeur nette du matériel",`${nf(d.V)} − 2 × ${nf(r.am)}`,nf(r.vnc)],["Emprunt restant dû","",nf(r.emp,2)],["Différence temporelle",`${nf(r.vnc)} − ${nf(r.emp,2)}`,nf(r.diff,2)],["Impôt différé passif",`${nf(r.id[0],2)} + ${nf(r.id[1],2)}`,nf(r.idp,2)],["Réserves (impact de N−1 net d’impôt)",`${nf(r.imp[0],2)} − ${nf(r.id[0],2)}`,nf(r.res,2)],{tot:["Résultat (impact de N net d’impôt)",`${nf(r.imp[1],2)} − ${nf(r.id[1],2)}`,nf(r.rst,2)]}],[2])+
+   ck("La différence temporelle égale le cumul des impacts avant impôt.",r.diff,r.imp[0]+r.imp[1])+
+   `<p><strong>Bilan</strong></p>`+jr([["","Matériel",d.V,0],["","Amortissements du matériel",0,2*r.am],["","Emprunts (crédit-bail retraité)",0,r.emp],["","Impôt différé passif",0,r.idp],["","Réserves",0,r.res],["","Résultat",0,r.rst]])+
+   `<p><strong>Compte de résultat</strong></p>`+jr([["","Dotations aux amortissements",r.am,0],["","Charges financières",r.T[1].it,0],["","Charge d’impôt différé",r.id[1],0],["","Résultat",r.rst,0],["","Redevances de crédit-bail",0,d.red]])+
+   `<p>Le retraitement augmente les immobilisations et l’endettement ; la redevance, charge externe, est remplacée par une dotation et une charge financière.</p>`}
+ ]}
+});
+
+CAS.push({id:"stocks-internes",b:2,c:22,t:"Élimination d’une marge sur stocks internes",
+ d:"Ventes descendantes ou ascendantes, stock initial et stock final, impôt différé, partage.",
+ gen(R){for(;;){const [M,F]=noms(R,2),x=R.pick(X5),desc=R.chance(0.5),tx=R.pick([20,25,40]),mi=R.step(20,120,20),mf=R.step(20,160,20);if(mi===mf)continue;
+  return {M,F,x,desc,tx,s0:mi*100/tx,s1:mf*100/tx,S:R.step(8,20,1)*100+mf*100/tx}}},
+ calc(d){const t=TIS/100,mf=d.s1*d.tx/100,mi=d.s0*d.tx/100,g=d.desc?1:d.x/100,rst=-mf*(1-t)+mi*(1-t),res=-mi*(1-t);
+  return {mf,mi,idf:mf*t,idi:mi*t,nf:mf*(1-t),ni:mi*(1-t),rst,res,g,rstG:rst*g,resG:res*g}},
+ enonce(d){const v=d.desc?d.M:d.F,a=d.desc?d.F:d.M;return KE+`<p>La société mère ${d.M} détient ${pc(d.x)} de la filiale ${d.F}, intégrée globalement. ${v} vend des marchandises à ${a} avec un taux de marge de ${pc(d.tx)} du prix de vente. En N, ces ventes se sont élevées à ${nf(d.S)}. Le stock détenu par ${a} et provenant de ${v} s’élevait à ${nf(d.s0)} au 31 décembre N−1 et à ${nf(d.s1)} au 31 décembre N. Le taux d’IS est de ${pc(TIS)}.</p>`+
+  QL(["Calculez les marges internes à éliminer et leurs effets sur le résultat et sur les réserves au 31 décembre N.","Passez les écritures d’élimination au bilan et au compte de résultat.","Répartissez l’effet entre le groupe et les minoritaires."])},
+ corrige(d,r){const v=d.desc?d.M:d.F;return [
+  {l:"1. Marges à éliminer",h:tb(["Élément","Calcul","Montant"],[["Marge sur le stock final",`${nf(d.s1)} × ${pc(d.tx)}`,nf(r.mf)],["Impôt différé actif",`${nf(r.mf)} × ${pc(TIS)}`,nf(r.idf)],["Effet sur le résultat (stock final)","",sg(-r.nf)],["Marge sur le stock initial",`${nf(d.s0)} × ${pc(d.tx)}`,nf(r.mi)],["Effet sur les réserves (stock initial)",`−${NB}${nf(r.mi)} × ${pc(100-TIS)}`,sg(r.res)],["Effet sur le résultat (stock initial)","",sg(r.ni)],{tot:["Effet total sur le résultat",`−${NB}${nf(r.nf)} + ${nf(r.ni)}`,sg(r.rst)]}],[2])+
+   `<p>La marge du stock final n’est pas réalisée pour le groupe. Celle du stock initial, éliminée l’an dernier, est réalisée en N : le stock a été vendu à l’extérieur.</p>`},
+  {l:"2. Écritures d’élimination",h:`<p><strong>Ventes internes</strong></p>`+jr([["","Ventes de marchandises",d.S,0],["","Achats de marchandises",0,d.S]])+
+   `<p><strong>Stock final</strong></p>`+jr([["","Résultat",r.nf,0],["","Impôt différé actif",r.idf,0],["","Stocks de marchandises",0,r.mf],"Bilan",["","Variation des stocks de marchandises",r.mf,0],["","Produit d’impôt différé",0,r.idf],["","Résultat",0,r.nf],"Compte de résultat"])+
+   `<p><strong>Stock initial</strong></p>`+jr([["","Réserves",r.ni,0],["","Résultat",0,r.ni],"Bilan",["","Résultat",r.ni,0],["","Charge d’impôt différé",r.idi,0],["","Variation des stocks de marchandises",0,r.mi],"Compte de résultat"])+
+   `<p>Au bilan de clôture ne subsiste que l’impôt différé actif sur la marge finale (${nf(r.idf)}).</p>`},
+  {l:"3. Partage",h:(d.desc?`<p>${d.M}, société mère, est la venderesse : la marge a été dégagée dans ses comptes et l’élimination revient en totalité au groupe.</p>`:`<p>${d.F} est la venderesse : la marge a été dégagée dans ses comptes, dont les minoritaires détiennent ${pc(100-d.x)}. L’élimination est partagée selon le pourcentage d’intérêt dans la société venderesse.</p>`)+
+   tb(["Élément","Total","Groupe","Minoritaires"],[["Réserves",sg(r.res),sg(r.resG),d.desc?"0":sg(r.res-r.resG)],{tot:["Résultat",sg(r.rst),sg(r.rstG),d.desc?"0":sg(r.rst-r.rstG)]}],[1,2,3])}
+ ]}
+});
+
+CAS.push({id:"cession-interne",b:2,c:22,t:"Cession interne d’une immobilisation amortissable",
+ d:"Plus-value interne, excédent d’amortissement, impôt différé, premier ou deuxième exercice.",
+ gen(R){for(;;){const [M,F]=noms(R,2),x=R.pick(X5),asc=R.chance(0.5),dur=R.pick([4,5,8,10]),PV=20*dur*R.int(1,5),B=R.step(400,1200,100),Am=arr(B*R.pick([0.2,0.3,0.4,0.5]),10),P=B-Am+PV,yr=R.pick([1,2]);
+  if(P>=B||Am-2*PV/dur<=0)continue;return {M,F,x,asc,dur,B,Am,P,yr}}},
+ calc(d){const t=TIS/100,vnc=d.B-d.Am,pv=d.P-vnc,e=pv/d.dur,y=d.yr,amC=d.Am+y*vnc/d.dur,amI=y*d.P/d.dur,ida=(pv-y*e)*t,g=d.asc?d.x/100:1;
+  const res=y===2?-(pv-e)*(1-t):0,rst=y===1?-(pv-e)*(1-t):e*(1-t);
+  return {vnc,pv,e,amC,amI,amAdj:amC-amI,ida,res,rst,g,resG:res*g,rstG:rst*g,netC:d.B-amC}},
+ enonce(d){const v=d.asc?d.F:d.M,a=d.asc?d.M:d.F;return KE+`<p>La société mère ${d.M} détient ${pc(d.x)} de la filiale ${d.F}, intégrée globalement. Le 1<sup>er</sup> janvier ${d.yr===1?"N":"N−1"}, ${v} a cédé à ${a} une machine pour ${nf(d.P)}. Dans les comptes de ${v}, sa valeur brute était de ${nf(d.B)} et ses amortissements de ${nf(d.Am)}. Sa durée d’utilité résiduelle est de ${d.dur} ans ; ${a} l’amortit linéairement sur cette durée. Le taux d’IS est de ${pc(TIS)}.</p>`+
+  QL(["Calculez la plus-value interne et l’excédent annuel d’amortissement.","Calculez l’effet de l’élimination sur le résultat"+(d.yr===2?" et sur les réserves":"")+" au 31 décembre N, ainsi que l’impôt différé.","Passez les écritures au bilan et au compte de résultat, en reconstituant les valeurs d’origine.","Répartissez l’effet entre le groupe et les minoritaires."])},
+ corrige(d,r){const v=d.asc?d.F:d.M,t=TIS/100,y=d.yr;return [
+  {l:"1. Plus-value interne et excédent d’amortissement",h:tb(["Élément","Calcul","Montant"],[["Valeur nette comptable chez le cédant",`${nf(d.B)} − ${nf(d.Am)}`,nf(r.vnc)],["Plus-value interne",`${nf(d.P)} − ${nf(r.vnc)}`,nf(r.pv)],["Amortissement chez l’acquéreur",`${nf(d.P)} / ${d.dur}`,nf(d.P/d.dur)],["Amortissement sur la valeur d’origine",`${nf(r.vnc)} / ${d.dur}`,nf(r.vnc/d.dur)],{tot:["Excédent annuel d’amortissement",`${nf(r.pv)} / ${d.dur}`,nf(r.e)]}],[2])},
+  {l:"2. Effets au 31 décembre N",h:(y===1?tb(["Élément","Calcul","Montant"],[["Élimination de la plus-value","",sg(-r.pv)],["Annulation de l’excédent d’amortissement","",sg(r.e)],["Impact avant impôt","",sg(-(r.pv-r.e))],["Impôt différé actif",`${nf(r.pv-r.e)} × ${pc(TIS)}`,nf(r.ida)],{tot:["Effet sur le résultat","",sg(r.rst)]}],[2])
+   :tb(["Élément","Calcul","Montant"],[["Effet sur les réserves (plus-value nette de l’excédent de N−1)",`−${NB}(${nf(r.pv)} − ${nf(r.e)}) × ${pc(100-TIS)}`,sg(r.res)],["Effet sur le résultat (excédent d’amortissement de N)",`${nf(r.e)} × ${pc(100-TIS)}`,sg(r.rst)],{tot:["Impôt différé actif résiduel",`(${nf(r.pv)} − 2 × ${nf(r.e)}) × ${pc(TIS)}`,nf(r.ida)]}],[2]))+
+   `<p>La plus-value est réalisée pour le groupe au rythme de l’amortissement : après ${y} exercice${y>1?"s":""}, il reste ${nf(r.pv-y*r.e)} à résorber.</p>`},
+  {l:"3. Écritures",h:`<p><strong>Bilan</strong></p>`+jr([["","Machines : "+nf(d.B)+" − "+nf(d.P),d.B-d.P,0],["","Réserves",-r.res,0],["","Résultat",y===1?-r.rst:0,0],["","Impôt différé actif",r.ida,0],["","Amortissements des machines : "+nf(r.amC)+" − "+nf(r.amI),0,r.amAdj],["","Résultat",0,y===2?r.rst:0]])+
+   `<p><strong>Compte de résultat</strong></p>`+(y===1?jr([["","Produits de cession des immobilisations",d.P,0],["","Produit d’impôt différé",0,r.ida],["","Valeur nette comptable des immobilisations cédées",0,r.vnc],["","Dotations aux amortissements",0,r.e],["","Résultat",0,-r.rst]])
+   :jr([["","Résultat",r.rst,0],["","Charge d’impôt différé",r.e*t,0],["","Dotations aux amortissements",0,r.e]]))+
+   ck(`Valeur nette consolidée de la machine : ${nf(d.B)} − ${nf(r.amC)} = ${nf(r.netC)}, soit la valeur d’origine diminuée de ${y} annuité${y>1?"s":""}.`,r.netC,r.vnc-y*r.vnc/d.dur)},
+  {l:"4. Partage",h:(d.asc?`<p>${d.F} est la société cédante : l’effet est partagé selon le pourcentage d’intérêt du groupe dans ${d.F}.</p>`:`<p>${d.M}, société mère, est la cédante : l’effet revient en totalité au groupe.</p>`)+
+   tb(["Élément","Total","Groupe","Minoritaires"],(y===2?[["Réserves",sg(r.res),sg(r.resG),d.asc?sg(r.res-r.resG):"0"]]:[]).concat([{tot:["Résultat",sg(r.rst),sg(r.rstG),d.asc?sg(r.rst-r.rstG):"0"]}]),[1,2,3])}
+ ]}
+});
+
+CAS.push({id:"ecart-acquisition",b:2,c:23,t:"Écart d’acquisition : ANC 2020-01, goodwill partiel et complet",
+ d:"Écarts d’évaluation, impôts différés, trois calculs de l’écart d’acquisition, suivi la première année.",
+ gen(R){for(;;){
+  const [M,F]=noms(R,2),x=R.pick(X5),CP=R.step(800,2400,100),et=R.step(80,400,40),D=R.pick([10,20]),ec=4*D*R.int(1,D===10?6:3),em=R.pick([0,40,80,120]);
+  const S=et+ec+em,cpr=CP+S*(1-TIS/100),P=Math.ceil((x*cpr/100+R.step(60,400,20))/10)*10,Fr=R.pick([20,40,60,80]),JV=arr((100-x)/x*P*R.pick([0.85,0.9,0.95]),10);
+  if(JV<=(100-x)/100*cpr+10)continue;return {M,F,x,CP,et,ec,D,em,P,Fr,JV};
+ }},
+ calc(d){const t=TIS/100,g=d.x/100,S=d.et+d.ec+d.em,idp=S*t,cpr=d.CP+S-idp,cout=d.P+d.Fr*(1-t),qp=g*cpr,eaANC=cout-qp,minQ=(1-g)*cpr,gwP=d.P-qp,gwC=d.P+d.JV-cpr;
+  const am=d.ec/d.D,idRep=am*t,imp=-(am-idRep);
+  return {S,idp,cpr,cout,qp,eaANC,minQ,gwP,gwC,partMin:gwC-gwP,am,idRep,imp,impG:imp*g,impM:imp*(1-g),idpFin:idp-idRep,dotEA:eaANC/10}},
+ enonce(d){return KE+`<p>Le 1<sup>er</sup> janvier N, la société ${d.M} acquiert ${pc(d.x)} de la société ${d.F} pour ${nf(d.P)}. Elle supporte en outre ${nf(d.Fr)} de frais d’acquisition (honoraires). À cette date, les capitaux propres de ${d.F} s’élèvent à ${nf(d.CP)}. Les écarts d’évaluation identifiés sont les suivants.</p>`+
+  tb(["Élément","Écart d’évaluation"],[["Terrain",nf(d.et)],[`Constructions (durée résiduelle ${d.D} ans)`,nf(d.ec)]].concat(d.em?[["Marque (non comptabilisée, durée d’utilité indéfinie, cessible)",nf(d.em)]]:[]),[1])+
+  `<p>Le taux d’IS est de ${pc(TIS)}. La juste valeur de la participation des minoritaires (${pc(100-d.x)}) est estimée à ${nf(d.JV)}. En règles françaises, la durée d’utilisation de l’écart d’acquisition est limitée à 10 ans.</p>`+
+  QL(["Calculez les capitaux propres réévalués de "+d.F+" à la date d’acquisition.","Calculez l’écart d’acquisition en ANC 2020-01, puis le goodwill en IFRS selon les méthodes partielle et complète.","Passez l’écriture d’élimination des titres à la date d’acquisition en IFRS, méthode du goodwill partiel.","Au 31 décembre N, calculez l’effet de l’amortissement des écarts d’évaluation sur le résultat et l’impôt différé passif restant. Quelle dotation l’écart d’acquisition supporte-t-il en ANC 2020-01 ?"])},
+ corrige(d,r){return [
+  {l:"1. Capitaux propres réévalués",h:tb(["Élément","Calcul","Montant"],[["Capitaux propres comptables","",nf(d.CP)],["Écarts d’évaluation",[d.et,d.ec].concat(d.em?[d.em]:[]).map(v=>nf(v)).join(" + "),sg(r.S)],["Impôt différé passif",`${nf(r.S)} × ${pc(TIS)}`,sg(-r.idp)],{tot:["Capitaux propres réévalués","",nf(r.cpr)]}],[2])},
+  {l:"2. Écart d’acquisition selon les trois approches",h:tb(["Calcul","ANC 2020-01","IFRS partiel","IFRS complet"],[["Coût d’acquisition",`${nf(d.P)} + ${nf(d.Fr)} × ${pc(100-TIS)} = ${nf(r.cout)}`,nf(d.P),nf(d.P)],["Intérêts minoritaires",`${pc(100-d.x)} × ${nf(r.cpr)} = ${nf(r.minQ)}`,nf(r.minQ),nf(d.JV)],["Capitaux propres réévalués",nf(r.cpr),nf(r.cpr),nf(r.cpr)],{tot:["Écart d’acquisition",`${nf(r.cout)} − ${nf(r.qp)} = ${nf(r.eaANC)}`,`${nf(d.P)} − ${nf(r.qp)} = ${nf(r.gwP)}`,`${nf(d.P)} + ${nf(d.JV)} − ${nf(r.cpr)} = ${nf(r.gwC)}`]},["Dont part des minoritaires","","",nf(r.partMin)],["Frais d’acquisition","Dans le coût des titres, nets d’impôt",`En charges : ${nf(d.Fr)}`,`En charges : ${nf(d.Fr)}`]])+
+   `<p>Quote-part acquise des capitaux propres réévalués : ${pc(d.x)} × ${nf(r.cpr)} = ${nf(r.qp)}. Aucun impôt différé n’est constaté sur l’écart d’acquisition.</p>`},
+  {l:"3. Élimination des titres en IFRS, goodwill partiel",h:jr([["","Capitaux propres de "+d.F+" (capital, réserves)",d.CP,0],["","Terrains",d.et,0],["","Constructions",d.ec,0],["","Marques",d.em,0],["","Goodwill",r.gwP,0],["","Impôt différé passif",0,r.idp],["","Titres "+d.F,0,d.P],["","Intérêts minoritaires",0,r.minQ]])+
+   `<p>En méthode complète, le goodwill est porté à ${nf(r.gwC)} et les intérêts minoritaires à ${nf(d.JV)}.</p>`},
+  {l:"4. Suivi au 31 décembre N",h:tb(["Élément","Calcul","Montant"],[["Amortissement de l’écart sur constructions",`${nf(d.ec)} / ${d.D}`,sg(-r.am)],["Reprise d’impôt différé",`${nf(r.am)} × ${pc(TIS)}`,sg(r.idRep)],["Effet sur le résultat de "+d.F,"",sg(r.imp)],["dont part du groupe",pc(d.x),sg(r.impG)],["dont part des minoritaires",pc(100-d.x),sg(r.impM)],{tot:["Impôt différé passif au 31 décembre N",`${nf(r.idp)} − ${nf(r.idRep)}`,nf(r.idpFin)]}],[2])+
+   `<p>Les écarts sur le terrain${d.em?" et sur la marque":""} sont maintenus tant que ces actifs restent dans le groupe. En ANC 2020-01, l’écart d’acquisition est amorti sur 10 ans : ${nf(r.eaANC)} / 10 = <strong>${nf(r.dotEA)}</strong> par an, sans impôt différé. En IFRS, le goodwill n’est pas amorti : il fait l’objet d’un test de dépréciation annuel.</p>`}
+ ]}
+});
+
+CAS.push({id:"partage",b:2,c:24,t:"Tableau de partage et bilan consolidé, deux ans après l’acquisition",
+ d:"Capitaux propres retraités, élimination des titres, réserves consolidées, intérêts minoritaires, bilan consolidé équilibré.",
+ gen(R){for(;;){
+  const [M,F]=noms(R,2),x=R.pick(X5),ref=R.pick(["IFRS","ANC"]),D=R.pick([10,20]),ec=4*D*R.int(1,D===10?4:2),S=R.pick([80,160,240,320]);if(S<=ec)continue;
+  const C=R.step(400,1000,100),Res0=R.step(200,800,20),gw=R.step(50,300,10),R1=R.step(100,300,20),Div=R.step(40,120,20);if(Div>0.6*R1)continue;
+  const P=Math.round(x/100*(C+Res0+S*(1-TIS/100))+gw),RN=R.step(100,360,20),CM=R.step(2000,5000,500),ResM=R.step(800,3000,100),RM=R.step(300,900,20),AM=R.step(3000,9000,100);
+  if(P+AM-CM-ResM-RM<300)continue;
+  return {M,F,x,ref,D,ec,et:S-ec,C,Res0,P,R1,Div,RN,CM,ResM,RM,AM,DF:R.step(400,1500,50),L:R.pick([0,100,150,200])};
+ }},
+ calc(d){
+  const t=TIS/100,g=d.x/100,S=d.et+d.ec,ev=S*(1-t),cpr0=d.C+d.Res0+ev,gw=d.P-g*cpr0,am=d.ec/d.D,an=am*(1-t),Res=d.Res0+d.R1-d.Div;
+  const hr=d.C+Res+ev-an,rr=d.RN-an,eaA=d.ref==="ANC"?gw/10:0,gwNet=gw-2*eaA,contrib=g*hr-d.P+gw,divM=g*d.Div;
+  const resC=d.ResM+divM+contrib-eaA,rstG=d.RM-divM+g*rr-eaA,min=(1-g)*(hr+rr),DM=d.P+d.AM-d.CM-d.ResM-d.RM,AF=d.C+Res+d.RN+d.DF;
+  const actD=d.AM+AF+S-2*am-d.L,idp=(S-2*am)*t,det=DM+d.DF-d.L;
+  return {S,ev,cpr0,gw,am,an,Res,hr,rr,eaA,gwNet,contrib,divM,resC,rstG,min,DM,AF,actD,idp,det,totA:gwNet+actD,totP:d.CM+resC+rstG+min+idp+det};
+ },
+ enonce(d,r){const anc=d.ref==="ANC";return KE+`<p>Le 1<sup>er</sup> janvier N−1, la société ${d.M} a acquis ${pc(d.x)} de la société ${d.F} pour ${nf(d.P)}, sans frais. À cette date, les capitaux propres de ${d.F} s’élevaient à ${nf(d.C+d.Res0)} (capital ${nf(d.C)}, réserves ${nf(d.Res0)}) et deux écarts d’évaluation ont été identifiés : ${nf(d.et)} sur un terrain et ${nf(d.ec)} sur des constructions d’une durée résiduelle de ${d.D} ans. Le taux d’IS est de ${pc(TIS)}.</p>
+  <p>Le groupe applique ${anc?"le règlement ANC 2020-01 ; l’écart d’acquisition est amorti sur 10 ans":"les IFRS et retient la méthode du goodwill partiel ; aucune dépréciation du goodwill n’est à constater"}. En N−1, ${d.F} a réalisé un résultat de ${nf(d.R1)} ; en N, elle a distribué ${nf(d.Div)} au titre de N−1. Bilans au 31 décembre N :</p>`+
+  tb([d.M,"Montant",d.F,"Montant"],[["Titres "+d.F,nf(d.P),"",""],["Actifs divers",nf(d.AM),"Actifs divers",nf(r.AF)],{tot:["Total actif",nf(d.P+d.AM),"Total actif",nf(r.AF)]},["Capital",nf(d.CM),"Capital",nf(d.C)],["Réserves",nf(d.ResM),"Réserves",nf(r.Res)],["Résultat",nf(d.RM),"Résultat",nf(d.RN)],["Dettes",nf(r.DM),"Dettes",nf(d.DF)],{tot:["Total passif",nf(d.P+d.AM),"Total passif",nf(r.AF)]}],[1,3])+
+  `<p>Le résultat de ${d.M} comprend le dividende reçu de ${d.F}.${d.L?` Les actifs divers de ${d.M} comprennent un prêt de ${nf(d.L)} à ${d.F}, inscrit en dettes chez ${d.F}.`:""}</p>`+
+  QL(["Calculez l’écart d’acquisition à la date d’acquisition.","Déterminez les capitaux propres retraités de "+d.F+" au 31 décembre N, hors résultat, et son résultat retraité.","Établissez le tableau de partage et déduisez-en les réserves consolidées, le résultat part du groupe et les intérêts minoritaires.","Présentez le bilan consolidé au 31 décembre N."])},
+ corrige(d,r){const anc=d.ref==="ANC",g=d.x/100,gl=anc?"Écart d’acquisition":"Goodwill";return [
+  {l:"1. "+gl+" à la date d’acquisition",h:tb(["Élément","Calcul","Montant"],[["Capitaux propres réévalués",`${nf(d.C+d.Res0)} + ${nf(r.S)} × ${pc(100-TIS)}`,nf(r.cpr0)],["Quote-part acquise",`${pc(d.x)} × ${nf(r.cpr0)}`,nf(g*r.cpr0)],{tot:[gl,`${nf(d.P)} − ${nf(g*r.cpr0)}`,nf(r.gw)]}],[2])+(anc?`<p>Amortissement annuel : ${nf(r.gw)} / 10 = ${nf(r.eaA)}. Valeur nette au 31 décembre N, après deux dotations : ${nf(r.gwNet)}.</p>`:"")},
+  {l:"2. Capitaux propres retraités de "+d.F,h:tb(["Élément","Calcul","Montant"],[["Capital et réserves au 31 décembre N",`${nf(d.C)} + ${nf(r.Res)}`,nf(d.C+r.Res)],["Écarts d’évaluation nets à l’origine",`${nf(r.S)} × ${pc(100-TIS)}`,sg(r.ev)],["Amortissement de N−1, net d’impôt",`${nf(d.ec)} / ${d.D} × ${pc(100-TIS)}`,sg(-r.an)],{tot:["Capitaux propres retraités hors résultat","",nf(r.hr)]},["Résultat social de N","",nf(d.RN)],["Amortissement de N, net d’impôt","",sg(-r.an)],{tot:["Résultat retraité","",nf(r.rr)]}],[2])+
+   `<p>Les réserves de ${d.F} (${nf(r.Res)}) comprennent le résultat de N−1 diminué du dividende : ${nf(d.Res0)} + ${nf(d.R1)} − ${nf(d.Div)}.</p>`},
+  {l:"3. Tableau de partage",h:tb(["Ligne","Total",`Groupe ${pc(d.x)}`,`Minoritaires ${pc(100-d.x)}`],[["Capitaux propres retraités hors résultat",nf(r.hr),nf(g*r.hr),nf((1-g)*r.hr)],["Élimination des titres","",sg(-d.P),""],[gl+" (valeur brute)","",sg(r.gw),""],{tot:["Réserves consolidées (contribution)","",nf(r.contrib),""]},["Résultat retraité",nf(r.rr),nf(g*r.rr),nf((1-g)*r.rr)],{tot:["Intérêts minoritaires","","",nf(r.min)]}],[1,2,3])+
+   ck(`La contribution aux réserves égale ${pc(d.x)} de la variation des capitaux propres retraités depuis l’acquisition : ${pc(d.x)} × (${nf(r.hr)} − ${nf(r.cpr0)}).`,r.contrib,g*(r.hr-r.cpr0))+
+   tb(["Poste consolidé","Calcul","Montant"],[["Réserves consolidées",`${nf(d.ResM)} + ${nf(r.divM)} + ${nf(r.contrib)}${anc?" − "+nf(r.eaA):""}`,nf(r.resC)],["Résultat, part du groupe",`${nf(d.RM)} − ${nf(r.divM)} + ${nf(g*r.rr)}${anc?" − "+nf(r.eaA):""}`,nf(r.rstG)],{tot:["Intérêts minoritaires",`${nf((1-g)*r.hr)} + ${nf((1-g)*r.rr)}`,nf(r.min)]}],[2])+
+   `<p>Le dividende reçu de ${d.F} (${pc(d.x)} × ${nf(d.Div)} = ${nf(r.divM)}) est éliminé du résultat de ${d.M} et reclassé en réserves : il provient d’un résultat déjà compris dans les réserves consolidées.${anc?` L’amortissement de l’écart d’acquisition pèse sur les réserves pour la dotation de N−1 et sur le résultat pour celle de N.`:""}</p>`},
+  {l:"4. Bilan consolidé au 31 décembre N",h:tb(["Actif","Montant","Passif","Montant"],[[gl+(anc?" (net)":""),nf(r.gwNet),"Capital",nf(d.CM)],[`Actifs divers : ${nf(d.AM)} + ${nf(r.AF)} + ${nf(r.S-2*r.am)}${d.L?" − "+nf(d.L):""}`,nf(r.actD),"Réserves consolidées",nf(r.resC)],["","","Résultat, part du groupe",nf(r.rstG)],["","","Intérêts minoritaires",nf(r.min)],["","",`Impôt différé passif : ${nf(r.S-2*r.am)} × ${pc(TIS)}`,nf(r.idp)],["","",`Dettes : ${nf(r.DM)} + ${nf(d.DF)}${d.L?" − "+nf(d.L):""}`,nf(r.det)],{tot:["Total",nf(r.totA),"Total",nf(r.totP)]}],[1,3])+
+   `<p>Les actifs divers comprennent les écarts d’évaluation nets de deux années d’amortissement : ${nf(r.S)} − 2 × ${nf(r.am)} = ${nf(r.S-2*r.am)}. Le capital est celui de la société mère, et lui seul.</p>`+ck("Le bilan consolidé est équilibré.",r.totA,r.totP)}
+ ]}
+});
+
+CAS.push({id:"mise-en-equivalence",b:2,c:24,t:"Mise en équivalence d’une entreprise associée",
+ d:"Goodwill inclus dans les titres, résultat retraité, dividendes, valeur des titres mis en équivalence.",
+ gen(R){for(;;){
+  const [M,E]=noms(R,2),x=R.pick([20,25,30,35,40]),two=R.chance(0.5),CP=R.step(800,2000,100),D=R.pick([10,20]),e=4*D*R.int(1,D===10?5:2);
+  const P=Math.ceil(r2(x/100*(CP+e*(1-TIS/100))+R.step(20,150,10))),R1=R.step(80,240,20),Dv=R.step(20,80,20),RN=R.step(80,300,20);
+  if((two&&Dv>0.6*R1)||RN-e/D*0.75-Dv<20)continue;return {M,E,x,two,CP,D,e,P,R1:two?R1:0,Dv,RN};
+ }},
+ calc(d){const t=TIS/100,g=d.x/100,cpr0=d.CP+d.e*(1-t),qp0=g*cpr0,gw=d.P-qp0,a=d.e/d.D*(1-t),r1=d.two?d.R1-a:0,rn=d.RN-a,fin=cpr0+r1-d.Dv+rn;
+  const qpR=g*rn,divM=g*d.Dv,resv=g*r1;return {cpr0,qp0,gw,a,r1,rn,fin,mee:g*fin+gw,qpR,divM,resv,rstB:qpR-divM,ctl:d.P+resv+qpR-divM}},
+ enonce(d){return KE+`<p>Le 1<sup>er</sup> janvier ${d.two?"N−1":"N"}, la société ${d.M}, qui applique les IFRS, a acquis ${pc(d.x)} de la société ${d.E} pour ${nf(d.P)} ; elle y exerce une influence notable. À cette date, les capitaux propres de ${d.E} s’élevaient à ${nf(d.CP)} et un immeuble avait une juste valeur supérieure de ${nf(d.e)} à sa valeur comptable (durée résiduelle ${d.D} ans). Le taux d’IS est de ${pc(TIS)}.</p>
+  <p>${d.two?`En N−1, ${d.E} a réalisé un résultat de ${nf(d.R1)}, sans distribution. En N, elle a réalisé un résultat de ${nf(d.RN)} et versé un dividende de ${nf(d.Dv)} au titre de N−1.`:`En N, ${d.E} a réalisé un résultat de ${nf(d.RN)} et versé un dividende de ${nf(d.Dv)}, prélevé sur ses réserves.`}</p>`+
+  QL(["Calculez le goodwill compris dans le coût des titres.","Calculez la quote-part de résultat de N revenant à "+d.M+".","Déterminez la valeur des titres mis en équivalence au 31 décembre N et contrôlez-la.","Passez les écritures de mise en équivalence au bilan et au compte de résultat."])},
+ corrige(d,r){const g=d.x/100;return [
+  {l:"1. Goodwill",h:tb(["Élément","Calcul","Montant"],[["Capitaux propres réévalués à l’acquisition",`${nf(d.CP)} + ${nf(d.e)} × ${pc(100-TIS)}`,nf(r.cpr0)],["Quote-part acquise",`${pc(d.x)} × ${nf(r.cpr0)}`,nf(r.qp0)],{tot:["Goodwill",`${nf(d.P)} − ${nf(r.qp0)}`,nf(r.gw)]}],[2])+`<p>Il n’est pas présenté séparément : il reste inclus dans la valeur des titres mis en équivalence et n’est pas amorti en IFRS.</p>`},
+  {l:"2. Quote-part de résultat de N",h:tb(["Élément","Calcul","Montant"],[["Résultat social de N","",nf(d.RN)],["Amortissement de l’écart d’évaluation, net d’impôt",`${nf(d.e)} / ${d.D} × ${pc(100-TIS)}`,sg(-r.a)],["Résultat retraité","",nf(r.rn)],{tot:["Quote-part de résultat",`${pc(d.x)} × ${nf(r.rn)}`,nf(r.qpR)]}],[2])},
+  {l:"3. Titres mis en équivalence au 31 décembre N",h:tb(["Élément","Calcul","Montant"],[["Capitaux propres réévalués à l’acquisition","",nf(r.cpr0)]].concat(d.two?[["Résultat retraité de N−1",`${nf(d.R1)} − ${nf(r.a)}`,sg(r.r1)]]:[]).concat([["Dividende versé en N","",sg(-d.Dv)],["Résultat retraité de N","",sg(r.rn)],["Capitaux propres retraités au 31 décembre N","",nf(r.fin)],["Quote-part",`${pc(d.x)} × ${nf(r.fin)}`,nf(g*r.fin)],["Goodwill","",sg(r.gw)],{tot:["Titres mis en équivalence","",nf(r.mee)]}]),[2])+
+   ck(`Coût des titres${d.two?" + quote-part du résultat de N−1":""} + quote-part du résultat de N − dividende reçu : ${nf(d.P)}${d.two?" + "+nf(r.resv):""} + ${nf(r.qpR)} − ${nf(r.divM)} = ${nf(r.ctl)}.`,r.mee,r.ctl)},
+  {l:"4. Écritures de mise en équivalence",h:`<p><strong>Bilan</strong></p>`+jr([["","Titres mis en équivalence",r.mee,0],["","Titres "+d.E,0,d.P],["","Réserves consolidées",0,r.resv],["","Résultat",0,r.rstB]])+
+   `<p><strong>Compte de résultat</strong></p>`+jr([["","Produits de participation (dividende reçu de "+d.E+")",r.divM,0],["","Résultat",r.rstB,0],["","Quote-part de résultat des entités mises en équivalence",0,r.qpR]])+
+   `<p>Le dividende reçu (${pc(d.x)} × ${nf(d.Dv)} = ${nf(r.divM)}) est éliminé des produits financiers : il est déjà compris dans la quote-part des résultats. La ligne « Résultat » du bilan correspond à la quote-part de résultat diminuée de ce dividende.</p>`}
+ ]}
+});
+
+const DEVISES=[{c:"USD",n:"dollar",p:"aux États-Unis",r:[1.05,1.08,1.1,1.12,1.15,1.2,1.25]},{c:"GBP",n:"livre sterling",f:1,p:"au Royaume-Uni",r:[0.8,0.82,0.84,0.85,0.86,0.88,0.9]},{c:"CHF",n:"franc suisse",p:"en Suisse",r:[0.92,0.94,0.95,0.96,0.98,1,1.05]},{c:"CAD",n:"dollar canadien",p:"au Canada",r:[1.4,1.44,1.45,1.48,1.5,1.55,1.6]}];
+CAS.push({id:"conversion",b:2,c:21,t:"Conversion d’une filiale étrangère au cours de clôture",
+ d:"Bilan converti, écart de conversion, analyse et partage entre le groupe et les minoritaires.",
+ gen(R){for(;;){
+  const [M,F]=noms(R,2),dv=R.int(0,3),rt=DEVISES[dv].r,i=R.int(0,3),j=R.int(i+2,6),mid=R.int(i+1,j-1),up=R.chance(0.5);
+  const K=R.step(1000,4000,500),Rs=R.step(100,500,50),im=R.step(1000,4000,100),st=R.step(200,800,50),cr=R.step(200,900,50),tr=R.step(100,400,50),det=im+st+cr+tr-K-Rs;
+  const dot=R.step(100,400,50),CA=R.step(1500,6000,100);if(det<300||CA-dot-Rs<500||dot>0.3*im)continue;
+  return {M,F,dv,x:R.pick([60,70,75,80]),c0:up?rt[i]:rt[j],cm:rt[mid],c1:up?rt[j]:rt[i],K,Rs,im,st,cr,tr,dot,CA};
+ }},
+ calc(d){
+  const cv=(v,c)=>r2(v/c),det=d.im+d.st+d.cr+d.tr-d.K-d.Rs,A=[d.im,d.st,d.cr,d.tr].map(v=>cv(v,d.c1)),totA=r2(A[0]+A[1]+A[2]+A[3]);
+  const cap=cv(d.K,d.c0),res=cv(d.Rs,d.cm),dt=cv(det,d.c1),ec=r2(totA-cap-res-dt),a1=r2(d.K*(1/d.c1-1/d.c0)),a2=r2(d.Rs*(1/d.c1-1/d.cm)),grp=r2(ec*d.x/100);
+  return {det,A,totA,cap,res,dt,ec,a1,a2,an:r2(a1+a2),grp,min:r2(ec-grp),ch:d.CA-d.dot-d.Rs,apprec:d.c1<d.c0};
+ },
+ enonce(d,r){const D=DEVISES[d.dv],k="k"+D.c;return `<p>Le 1<sup>er</sup> janvier N, la société française ${d.M} a créé ${D.p} la société ${d.F}, détenue à ${pc(d.x)}, au capital de ${nf(d.K)} ${k}. ${d.F} achète, produit, vend et se finance localement.</p>
+  <p>Cours (1 € = x ${D.c}) : 1<sup>er</sup> janvier N : ${nf(d.c0,2)} ; moyen N : ${nf(d.cm,2)} ; 31 décembre N : ${nf(d.c1,2)}.</p><p>Bilan de ${d.F} au 31 décembre N (en ${k}) :</p>`+
+  tb(["Actif",k,"Passif",k],[["Immobilisations nettes",nf(d.im),"Capital",nf(d.K)],["Stocks",nf(d.st),"Résultat",nf(d.Rs)],["Créances",nf(d.cr),"Dettes",nf(r.det)],["Trésorerie",nf(d.tr),"",""],{tot:["Total",nf(d.im+d.st+d.cr+d.tr),"Total",nf(d.im+d.st+d.cr+d.tr)]}],[1,3])+
+  `<p>Compte de résultat : chiffre d’affaires ${nf(d.CA)} ; charges hors dotations ${nf(r.ch)} ; dotations aux amortissements ${nf(d.dot)} ; résultat ${nf(d.Rs)}.</p>`+
+  QL(["Quelle méthode de conversion faut-il appliquer ? Justifiez.","Convertissez le bilan en milliers d’euros et dégagez l’écart de conversion.","Analysez l’écart de conversion.","Partagez-le entre le groupe et les minoritaires et commentez son signe."])},
+ corrige(d,r){const D=DEVISES[d.dv],f=v=>nf(v,2),c=v=>nf(v,2);return [
+  {l:"1. Méthode de conversion",h:`<p>${d.F} exerce son activité de façon autonome : ses achats, ses ventes et son financement sont réalisés en monnaie locale. C’est une entité autonome au sens du règlement ANC 2020-01, et sa monnaie fonctionnelle est ${D.f?"la":"le"} ${D.n} au sens d’IAS 21. Ses comptes sont convertis selon la <strong>méthode du cours de clôture</strong> : actifs et passifs au cours de clôture, capitaux propres au cours historique, résultat au cours moyen, écart de conversion en capitaux propres.</p>`},
+  {l:"2. Bilan converti",h:tb(["Bilan","k"+D.c,"Cours","k€"],[["Immobilisations nettes",nf(d.im),c(d.c1),f(r.A[0])],["Stocks",nf(d.st),c(d.c1),f(r.A[1])],["Créances",nf(d.cr),c(d.c1),f(r.A[2])],["Trésorerie",nf(d.tr),c(d.c1),f(r.A[3])],{tot:["Total actif",nf(d.im+d.st+d.cr+d.tr),"",f(r.totA)]},["Capital",nf(d.K),c(d.c0),f(r.cap)],["Résultat",nf(d.Rs),c(d.cm),f(r.res)],["Écart de conversion","","",f(r.ec)],["Dettes",nf(r.det),c(d.c1),f(r.dt)],{tot:["Total passif",nf(d.im+d.st+d.cr+d.tr),"",f(r.totA)]}],[1,2,3])+
+   `<p>L’écart de conversion est le solde qui équilibre le bilan converti : ${f(r.totA)} − ${f(r.cap)} − ${f(r.res)} − ${f(r.dt)} = <strong>${f(r.ec)}</strong>. Le compte de résultat est converti au cours moyen : chiffre d’affaires ${f(r2(d.CA/d.cm))} ; charges ${f(r2(r.ch/d.cm))} ; dotations ${f(r2(d.dot/d.cm))} ; résultat ${f(r.res)}.</p>`},
+  {l:"3. Analyse de l’écart de conversion",h:tb(["Origine","Calcul","Montant"],[["Capitaux propres d’ouverture",`${nf(d.K)} × (1/${c(d.c1)} − 1/${c(d.c0)})`,f(r.a1)],["Résultat de l’exercice",`${nf(d.Rs)} × (1/${c(d.c1)} − 1/${c(d.cm)})`,f(r.a2)],{tot:["Total","",f(r.an)]}],[2])+
+   (Math.abs(r.an-r.ec)>0.004?`<p>L’écart de ${f(Math.abs(r.an-r.ec))} avec le solde du bilan provient des arrondis au centime.</p>`:"")+
+   (()=>{const ok=Math.abs(r.an-r.ec)<0.035;CASCHK.push({l:"analyse de l’écart de conversion",ok});return `<p class="ctl"><b>Contrôle.</b> L’analyse retrouve l’écart dégagé au bilan${Math.abs(r.an-r.ec)>0.004?", aux arrondis près":""}. ${ok?"✔":"✘"}</p>`})()},
+  {l:"4. Partage et commentaire",h:`<p>Groupe : ${pc(d.x)} × ${f(r.ec)} = <strong>${f(r.grp)}</strong>, en réserve de conversion. Minoritaires : ${pc(100-d.x)}, soit ${f(r.min)}, dans les intérêts minoritaires.</p>
+   <p>${r.apprec?`${D.f?"La":"Le"} ${D.n} s’est apprécié${D.f?"e":""} face à l’euro sur l’exercice (il faut moins de ${D.c} pour un euro) : l’investissement net dans ${d.F} vaut davantage en euros, l’écart est positif.`:`${D.f?"La":"Le"} ${D.n} s’est déprécié${D.f?"e":""} face à l’euro sur l’exercice (il faut davantage de ${D.c} pour un euro) : l’investissement net dans ${d.F} vaut moins en euros, l’écart est négatif.`} Il ne passe pas en résultat tant que la filiale n’est pas cédée ; en IFRS, il figure dans les autres éléments du résultat global.</p>`}
+ ]}
+});
+
+const MOIS=[["mars",10],["avril",9],["juillet",6],["septembre",4],["octobre",3],["novembre",2]];
+CAS.push({id:"resultat-par-action",b:2,c:25,t:"Résultat par action de base et dilué (IAS 33)",
+ d:"Nombre moyen pondéré d’actions, options, obligations convertibles, test du caractère dilutif.",
+ gen(R){for(;;){
+  const n0=R.step(600000,2000000,100000),e=R.step(60000,240000,60000),mE=R.int(0,3),rr=R.step(12000,60000,12000),mR=R.int(mE+1,5);
+  const RN=arr(n0*R.pick([2.5,3,4,5,6]),100000),o=R.step(20000,100000,20000),[pe,cm]=R.pick([[30,40],[24,30],[45,60],[40,50],[60,80],[36,48]]);
+  const nc=R.step(40000,160000,20000),base=RN/(n0+e*MOIS[mE][1]/12-rr*MOIS[mR][1]/12),I=arr(nc*base*(R.chance(0.55)?R.pick([0.4,0.5,0.6]):R.pick([1.4,1.6]))/0.75,10000);
+  const d={n0,e,mE,rr,mR,RN,o,pe,cm,nc,I},r=this.calc(d);if(Math.abs(r.inc-r.eps1)<0.1)continue;return d;
+ }},
+ calc(d){const nmp=d.n0+d.e*MOIS[d.mE][1]/12-d.rr*MOIS[d.mR][1]/12,base=d.RN/nmp,rach=d.o*d.pe/d.cm,grat=d.o-rach,d1=nmp+grat,eps1=d.RN/d1,iNet=d.I*(1-TIS/100),inc=iNet/d.nc,dil=inc<eps1;
+  return {nmp,base,rach,grat,d1,eps1,iNet,inc,dil,num:d.RN+(dil?iNet:0),den:d1+(dil?d.nc:0),dilue:(d.RN+(dil?iNet:0))/(d1+(dil?d.nc:0))}},
+ enonce(d){return `<p>Le résultat net part du groupe de l’exercice N s’élève à ${eu(d.RN)}. Le capital de la société mère comptait ${nf(d.n0)} actions ordinaires au 1<sup>er</sup> janvier N. Les opérations suivantes sont intervenues en N.</p>
+  <ul><li>Le 1<sup>er</sup> ${MOIS[d.mE][0]} : émission en numéraire de ${nf(d.e)} actions.</li><li>Le 1<sup>er</sup> ${MOIS[d.mR][0]} : rachat de ${nf(d.rr)} actions propres.</li></ul>
+  <p>Sont en circulation depuis N−2 : ${nf(d.o)} options de souscription d’actions au prix d’exercice de ${eu(d.pe)}, le cours moyen de l’action sur l’exercice étant de ${eu(d.cm)} ; des obligations convertibles en ${nf(d.nc)} actions, dont les intérêts annuels s’élèvent à ${eu(d.I)}. Le taux d’IS est de ${pc(TIS)}.</p>`+
+  QL(["Calculez le nombre moyen pondéré d’actions et le résultat de base par action.","Mesurez l’effet dilutif des options.","Les obligations convertibles sont-elles dilutives ?","Calculez le résultat dilué par action."])},
+ corrige(d,r){const f=v=>nf(v,2)+NB+"€";return [
+  {l:"1. Résultat de base par action",h:`<p>Nombre moyen pondéré : ${nf(d.n0)} + ${nf(d.e)} × ${MOIS[d.mE][1]}/12 − ${nf(d.rr)} × ${MOIS[d.mR][1]}/12 = <strong>${nf(r.nmp)} actions</strong>. Les actions émises comptent au prorata du temps de présence ; les actions propres sont exclues à compter du rachat.</p>
+   <p>Résultat de base par action : ${nf(d.RN)} / ${nf(r.nmp)} = <strong>${f(r.base)}</strong>.</p>`},
+  {l:"2. Options : méthode du rachat d’actions",h:tb(["Élément","Calcul","Montant"],[["Produit de l’exercice des options",`${nf(d.o)} × ${nf(d.pe)}`,eu(d.o*d.pe)],["Actions rachetables au cours moyen",`${nf(d.o*d.pe)} / ${nf(d.cm)}`,nf(r.rach)],["Actions assimilées à une émission gratuite",`${nf(d.o)} − ${nf(r.rach)}`,nf(r.grat)],{tot:["Résultat par action après options",`${nf(d.RN)} / ${nf(r.d1)}`,f(r.eps1)]}],[2])+
+   `<p>Le prix d’exercice est inférieur au cours moyen : les options sont dilutives. Elles n’ajoutent rien au numérateur.</p>`},
+  {l:"3. Obligations convertibles : test de dilution",h:`<p>Intérêts économisés nets d’impôt : ${nf(d.I)} × ${pc(100-TIS)} = ${eu(r.iNet)}. Rapportés aux ${nf(d.nc)} actions issues de la conversion, ils représentent ${f(r.inc)} par action supplémentaire.</p>
+   <p>${r.dil?`Ce montant est inférieur au résultat par action après options (${f(r.eps1)}) : <strong>les obligations convertibles sont dilutives</strong> et entrent dans le calcul.`:`Ce montant est supérieur au résultat par action après options (${f(r.eps1)}) : la conversion augmenterait le résultat par action. <strong>Les obligations convertibles sont antidilutives</strong> et sont exclues du calcul.`}</p>`},
+  {l:"4. Résultat dilué par action",h:tb(["Élément","Numérateur","Dénominateur"],[["Résultat de base",nf(d.RN),nf(r.nmp)],["Options",nf(0),sg(r.grat)],["Obligations convertibles",r.dil?sg(r.iNet):"exclues",r.dil?sg(d.nc):"exclues"],{tot:["Total",nf(r.num),nf(r.den)]}],[1,2])+
+   `<p>Résultat dilué par action : ${nf(r.num)} / ${nf(r.den)} = <strong>${f(r.dilue)}</strong>, contre ${f(r.base)} en base.</p>`+
+   (()=>{const ok=r.dilue<=r.base+1e-9;CASCHK.push({l:"dilué ≤ base",ok});return `<p class="ctl"><b>Contrôle.</b> Le résultat dilué n’excède pas le résultat de base. ${ok?"✔":"✘"}</p>`})()}
+ ]}
+});
+/* ---------- Cas à données variables : affichage ---------- */
+const casLocked=k=>!unlocked()&&!chFree(k.c);
+const casSt=id=>S.cas[id]||{};
+const newSeed=()=>10000+Math.floor(Math.random()*90000);
+function renderCas(){
+  if(U.id!==4)return renderProgramme();
+  const L=CAS.filter(k=>k.b===curB),ok=L.filter(k=>casSt(k.id).s==="ok").length,rv=L.filter(k=>casSt(k.id).s==="rv").length;
+  let h=blocTabs()+`<div><div class="kicker">${U.unit} ${curB} · Cas à données variables</div><h1>Cas chiffrés</h1></div>`;
+  if(!L.length){
+    view.innerHTML=h+`<div class="panel"><p style="margin:0">Ce bloc ne comporte pas de cas chiffré : il se travaille avec les exercices et les QCM. Les cas à données variables portent sur les restructurations (bloc 1) et sur les comptes de groupe (bloc 2).</p></div>`;
+    bindTabs(renderCas);return;
+  }
+  h+=`<div class="panel"><div class="stats three"><div><b>${L.length}</b><span>cas</span></div><div><b class="g">${ok}</b><span>réussis</span></div><div><b class="o">${rv}</b><span>à revoir</span></div></div>
+  <p class="src" style="margin:12px 0 0">Chaque cas tire de nouvelles données à l’ouverture et son corrigé est recalculé à partir de ces données. Le numéro du jeu permet de retrouver un énoncé ou de le partager.</p></div>${gateBanner()}`;
+  [...new Set(L.map(k=>k.c))].sort((a,b)=>a-b).forEach(c=>{
+    h+=`<section><div class="grouphead"><span class="gnum">${COURSE[c].n}</span><h2>${esc(shortCh(c))}</h2></div><div class="exolist">`+L.filter(k=>k.c===c).map(k=>{
+      const lk=casLocked(k),st=casSt(k.id),pill=lk?`<span class="lockpill">${LOCK(12)} Réservé aux inscrits</span>`:st.s==="ok"?`<span class="pill ok">Réussi${st.n>1?" × "+st.n:""}</span>`:st.s==="rv"?'<span class="pill rv">À revoir</span>':'<span class="pill">À faire</span>';
+      return `<a class="exocard${lk?" locked":""}" href="#cas-${k.id}"><span class="badge">${lk?LOCK(11)+" ":""}Cas</span><span class="et">${esc(k.t)}</span><span class="em">${esc(k.d)}</span><span class="em">${pill}</span></a>`}).join("")+`</div></section>`;
+  });
+  view.innerHTML=h;bindTabs(renderCas);
+}
+function renderCasPage(id,seed){
+  const i=CAS.findIndex(k=>k.id===id),k=CAS[i];if(!k)return renderCas();
+  if(casLocked(k))return renderLockedPage("cas-"+id+(seed?"-"+seed:""),k.t,"Cas chiffré · "+chFull(k.c),"cas");
+  setB(k.b);
+  const fresh=!seed;let en,parts;
+  for(let t=0;t<6&&!parts;t++){
+    if(!seed)seed=newSeed();
+    try{CASCHK=[];const d=k.gen(casRng(seed)),r=k.calc(d);en=k.enonce(d,r);parts=k.corrige(d,r);if(CASCHK.some(c=>!c.ok))parts=null}catch(e){parts=null}
+    if(!parts)seed=0;
+  }
+  if(!parts){view.innerHTML=`<div class="crumbs"><a href="#cas">Cas chiffrés</a></div><div class="panel"><p style="margin:0">Ce jeu de données n’a pas pu être généré. <a class="linkbtn" href="#cas-${id}">Tirer un autre jeu</a></p></div>`;return}
+  if(fresh||cur!=="cas-"+id+"-"+seed){cur="cas-"+id+"-"+seed;try{history.replaceState(null,"","#"+cur)}catch(e){}}
+  const prev=CAS[i-1]&&CAS[i-1].b===k.b?CAS[i-1]:null,next=CAS[i+1]&&CAS[i+1].b===k.b?CAS[i+1]:null,st=casSt(id),done=st.l===seed?st.s:"";
+  view.innerHTML=`<div class="crumbs"><a href="#cas">Cas chiffrés</a> › ${chFull(k.c)}</div>
+  <div><div class="kicker">Cas à données variables · ${esc(gName(k.c))}</div><h1>${esc(k.t)}</h1></div>
+  <div class="seed"><span>Jeu de données n° <b>${seed}</b></span><button class="linkbtn" id="copylink" type="button">Copier le lien</button><span class="spacer"></span><button class="btn" id="newset" type="button">↻ Nouvelles données</button>
+  <form id="seedf"><input type="number" inputmode="numeric" min="1" max="999999" placeholder="N° de jeu" aria-label="Ouvrir un jeu de données par son numéro"><button class="btn" type="submit">Ouvrir</button></form></div>
+  <article class="lesson exo-statement"><div class="kicker" style="margin-bottom:8px">Énoncé</div>${en}</article>
+  <div class="reveal" id="reveal"><p style="margin:0 0 10px">Traitez le cas avant de consulter le corrigé, recalculé pour ce jeu de données.</p><button class="btn primary" id="show">Afficher le corrigé</button></div>
+  <div id="solution" hidden>${parts.map(p=>`<article class="lesson solution"><div class="kicker" style="color:var(--green);margin-bottom:8px">${esc(p.l)}</div>${p.h}</article>`).join("")}
+  <div class="panel selfcheck"><b>Votre résultat</b><div class="row" style="margin-top:10px"><button class="btn ${done==="ok"?"ok":""}" data-s="ok">✓ Réussi</button><button class="btn ${done==="rv"?"ko":""}" data-s="rv">↻ À revoir</button><span class="spacer"></span><a class="linkbtn" href="#chapitre-${k.c}">Revoir le ${chNo(k.c).toLowerCase()}</a></div>
+  <p class="src" style="margin:12px 0 0"${done?"":" hidden"} id="casfb">${done==="rv"?"Reprenez le cours, puis refaites ce jeu ou tirez de nouvelles données.":"Résultat enregistré. Refaites le cas avec d’autres chiffres pour ancrer la méthode."} <button class="linkbtn" type="button" id="newset2">Nouvelles données</button></p></div></div>
+  <div class="pager">${prev?`<a href="#cas-${prev.id}"><small>Cas précédent</small><span>${esc(prev.t)}</span></a>`:'<span class="ph"></span>'}${next?`<a class="next" href="#cas-${next.id}"><small>Cas suivant</small><span>${esc(next.t)}</span></a>`:'<span class="ph"></span>'}</div>`;
+  const reveal=()=>{document.getElementById("solution").hidden=false;document.getElementById("reveal").hidden=true};
+  document.getElementById("show").onclick=()=>{reveal();document.getElementById("solution").scrollIntoView({behavior:"smooth",block:"start"})};
+  if(done)reveal();
+  const again=()=>go("cas-"+id+"-"+newSeed());
+  document.getElementById("newset").onclick=again;document.getElementById("newset2").onclick=again;
+  document.getElementById("seedf").onsubmit=e=>{e.preventDefault();const v=Math.floor(+e.target.querySelector("input").value);if(v>=1&&v<=999999)go("cas-"+id+"-"+v)};
+  document.getElementById("copylink").onclick=async function(){try{await navigator.clipboard.writeText(location.href);this.textContent="Lien copié"}catch(e){this.textContent="Copiez l’adresse de la page"}};
+  view.querySelectorAll("[data-s]").forEach(x=>x.onclick=()=>{
+    const o=casSt(id),s=x.dataset.s;
+    S.cas[id]={s,n:(o.n||0)+(s==="ok"&&!(o.l===seed&&o.s==="ok")?1:0),l:seed};save();renderCasPage(id,seed);
+    const f=document.getElementById("casfb");if(f)f.scrollIntoView({block:"center"});
+  });
+}
+
 /* ---------- Routage ---------- */
-const ROUTES={programme:renderProgramme,cours:renderCours,exercices:renderExercices,qcm:renderQcm,perimetre:renderPer,prepas:renderPrepas};
+const ROUTES={programme:renderProgramme,cours:renderCours,exercices:renderExercices,cas:renderCas,qcm:renderQcm,perimetre:renderPer,prepas:renderPrepas};
 let cur=null;
 function render(r){
-  r=(r||"programme").replace(/^#/,"");if(/^ue[14]$/.test(r)){useUE(+r[2]);r="programme"}if(r==="reset-acces"){resetAccess();r="programme";try{history.replaceState(null,"","#programme")}catch(e){}}cur=r;
+  r=(r||"programme").replace(/^#/,"");if(/^ue[14]$/.test(r)){useUE(+r[2]);r="programme"}if(r==="reset-acces"){resetAccess();r="programme";try{history.replaceState(null,"","#programme")}catch(e){}}if(/^cas(b?-|$)/.test(r)&&U.id!==4)useUE(4);cur=r;
   let tab=r,m;
   if((m=r.match(/^chapitre-(\d+)$/))){tab="cours";renderChapitre(+m[1])}
   else if((m=r.match(/^lecture-(\d+)-(\d+)$/))){tab="cours";renderChapitre(+m[1],+m[2])}
   else if((m=r.match(/^exercice-(\d+)$/))){tab="exercices";renderExercice(+m[1])}
+  else if((m=r.match(/^casb-([123])$/))){tab="cas";setB(+m[1]);renderCas()}
+  else if((m=r.match(/^cas-([a-z-]+?)(?:-(\d{1,6}))?$/))){tab="cas";renderCasPage(m[1],m[2]?+m[2]:0)}
   else if((m=r.match(/^qcm-(\d+)$/))){tab="qcm";qs=null;renderQcmHome(+m[1])}
   else{if(!ROUTES[r])tab="programme";ROUTES[tab]()}
   document.querySelectorAll("#nav a").forEach(a=>{if(a.getAttribute("href")==="#"+tab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  {const nv=document.getElementById("nav"),ac=nv.querySelector("[aria-current]");if(ac)try{nv.scrollLeft=ac.offsetLeft-nv.offsetLeft-(nv.clientWidth-ac.offsetWidth)/2}catch(e){}}
   if(!/^lecture-/.test(r))top0();
   if(justReset){justReset=false;view.insertAdjacentHTML("afterbegin",`<div class="gate" role="status">${LOCK(22)}<p><b>Accès réinitialisé sur cet appareil.</b> Les contenus sont de nouveau verrouillés et le formulaire d’inscription s’affichera.</p></div>`)}
 }
@@ -779,17 +1524,18 @@ function useUE(id){
   ({BLOCS,ST,QB,EXOS,PERIM,COURSE,ST_CH,BNAME}=U.d);
   prepCourse(COURSE);
   QCH=[...new Set(QB.map(q=>q[0]))];
-  KEY=U.key;S={known:{},qbest:{},read:{},readc:{},qb:{},qerr:{},exo:{}};
+  KEY=U.key;S={known:{},qbest:{},read:{},readc:{},qb:{},qerr:{},exo:{},cas:{}};
   try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-  ["read","readc","qb","qerr","exo"].forEach(k=>{if(!S[k])S[k]={}});
+  ["read","readc","qb","qerr","exo","cas"].forEach(k=>{if(!S[k])S[k]={}});
   curB=1;try{const v=+localStorage.getItem(KEY+"-b");if(v>=1&&v<=3)curB=v}catch(e){}
   filt={bloc:0,st:null};exoFilter=0;qs=null;per=null;
   try{localStorage.setItem("dscg-ue",String(U.id))}catch(e){}
+  {const nc=document.getElementById("navcas");if(nc)nc.hidden=U.id!==4}
   document.querySelectorAll("[data-ue]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.ue===U.id)));
 }
 document.querySelectorAll("[data-ue]").forEach(b=>b.onclick=()=>{
   const id=+b.dataset.ue;if(U&&U.id===id)return;useUE(id);
-  const c=cur||"programme",tab=/^(chapitre|lecture)-/.test(c)?"cours":/^exercice-/.test(c)?"exercices":/^qcm-/.test(c)?"qcm":c;
+  const c=cur||"programme",tab=/^(chapitre|lecture)-/.test(c)?"cours":/^exercice-/.test(c)?"exercices":/^qcm-/.test(c)?"qcm":/^cas/.test(c)?(id===4?"cas":"programme"):c;
   go(ROUTES[tab]?tab:"programme");
 });
 let ue0=0;try{ue0=+localStorage.getItem("dscg-ue")}catch(e){}
@@ -830,7 +1576,7 @@ function gateBanner(){
   return `<div class="gate">${LOCK(24)}<p><b>${t}</b> Inscrivez-vous gratuitement pour débloquer tous les cours, exercices et QCM.</p><button class="btn primary" type="button" data-gate="">Débloquer</button></div>`;
 }
 function renderLockedPage(after,title,meta,back){
-  view.innerHTML=`<div class="crumbs"><a href="#${back}">${back==="exercices"?"Exercices":"Cours"}</a> › ${esc(meta)}</div>
+  view.innerHTML=`<div class="crumbs"><a href="#${back}">${back==="exercices"?"Exercices":back==="cas"?"Cas chiffrés":"Cours"}</a> › ${esc(meta)}</div>
   <div><div class="kicker">${esc(meta)}</div><h1>${esc(title)}</h1></div>
   <div class="panel lockpanel"><div class="lockbig">${LOCK(34)}</div><b style="font-size:17px">Contenu réservé aux inscrits</b>
   <p>L’inscription est gratuite et immédiate. Elle débloque l’ensemble des cours, des exercices corrigés et des QCM de l’UE1 et de l’UE4 sur cet appareil.</p>
