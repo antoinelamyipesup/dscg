@@ -80,6 +80,9 @@ sup,sub{line-height:0}
 .liste li:first-child .ligne{border-top:0}
 .ligne .num{flex:none;width:2.4rem;height:2.4rem;display:grid;place-items:center;background:var(--accent);color:var(--sur-accent);font-family:var(--titres);font-weight:700;border-radius:6px}
 .ligne .num.clair{background:var(--fond2);color:var(--encre)}
+.ico{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ico .plein{fill:currentColor;stroke:none}
+.surtitre .ico{width:1.15rem;height:1.15rem;vertical-align:-.22rem;margin-right:6px}
 .ligne .corps{flex:1;min-width:0}
 .ligne .corps b{display:block;line-height:1.3}
 .ligne .corps small{color:var(--encre2);font-size:.84rem}
@@ -153,6 +156,7 @@ table.scores{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nu
 table.scores th,table.scores td{padding:9px 6px;border-top:1px solid var(--trait);text-align:left;font-size:.95rem}
 table.scores th{font-size:.78rem;color:var(--encre2);text-transform:uppercase;letter-spacing:.06em;border-top:0}
 table.scores td.n{text-align:right}
+textarea{width:100%;font:inherit;font-size:.85rem;padding:10px;border:1.5px solid var(--trait);border-radius:12px;background:var(--fond);color:var(--encre);word-break:break-all}
 
 /* fiche ouverte par-dessus un QCM, et confirmation */
 .feuille{position:fixed;inset:0;z-index:20;background:var(--fond);overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -233,9 +237,11 @@ let pret = false;
 /* ------------------------------------------------------------------ état de l'utilisateur
    fl : fiches lues {"5-2": [1|0, date]}        qt : QCM thématiques {"5-1": {b, d, n, t}}
    tb : tests blancs {"7": {b, d, n, t, rep, dur}}   rv : questions à revoir {id: [1|0, date]}
-   ec : test blanc en cours                      ss : série d'entraînement en cours            */
+   ec : test blanc en cours                      se : séries d'entraînement en cours, une par QCM {"qcm-5-1": {...}}
+   ou : dernière fiche ouverte {h, t}
+   Tout est écrit dans le stockage local du navigateur à chaque action, et relu à l'ouverture.   */
 const CLE = 'ocg-etat-v1';
-const defaut = () => ({v: 1, maj: 0, raz: 0, fl: {}, qt: {}, tb: {}, rv: {}, ec: null, ss: null});
+const defaut = () => ({v: 1, maj: 0, raz: 0, fl: {}, qt: {}, tb: {}, rv: {}, ec: null, se: {}, ou: null});
 let E = defaut();
 
 function fusion(a, b) {
@@ -256,10 +262,24 @@ function fusion(a, b) {
   const choisir = (x, y, c) => !x ? y : !y ? x : (x[c] || 0) >= (y[c] || 0) ? x : y;
   r.ec = choisir(a.ec, b.ec, 'debut');
   if (r.ec && (!vivant(r.ec.debut) || (r.tb[r.ec.n] && r.tb[r.ec.n].t >= r.ec.debut))) r.ec = null;
-  r.ss = choisir(a.ss, b.ss, 't');
-  if (r.ss && !vivant(r.ss.t)) r.ss = null;
+  for (const src of [a, b]) {
+    const liste = Object.assign({}, src.se || {});
+    if (src.ss && src.ss.cle && !liste[src.ss.cle]) liste[src.ss.cle] = src.ss;      // ancien format : une seule série
+    for (const k in liste) {
+      const x = liste[k]; if (!x || !Array.isArray(x.ids) || !vivant(x.t)) continue;
+      const y = r.se[k];
+      if (!y || (x.m || x.t) > (y.m || y.t)) r.se[k] = x;
+    }
+  }
+  for (const k in r.se) {                                 // série restée ouverte ailleurs alors que le QCM a été terminé depuis
+    const q = k.indexOf('qcm-') === 0 && r.qt[k.slice(4)];
+    if (q && !r.se[k].fini && q.t >= r.se[k].t) delete r.se[k];
+  }
+  r.ou = choisir(a.ou, b.ou, 't'); if (r.ou && !vivant(r.ou.t)) r.ou = null;
   return r;
 }
+let stockageOK = false;
+try { localStorage.setItem('ocg-essai', '1'); localStorage.removeItem('ocg-essai'); stockageOK = true; } catch (e) {}
 function chargerLocal() { try { const s = localStorage.getItem(CLE); if (s) E = fusion(E, JSON.parse(s)); } catch (e) {} }
 function sauverLocal() { try { localStorage.setItem(CLE, JSON.stringify(E)); } catch (e) {} }
 function sauver() { E.maj = Date.now(); sauverLocal(); planifierDistant(); }
@@ -294,7 +314,8 @@ async function ecrireDistant() {
   ecriture = false;
   if (aEcrire) { aEcrire = false; planifierDistant(); }
 }
-const enCoursDeSaisie = () => /^(sujet|qcm|express|revoir)/.test(route().nom) && (E.ec || (E.ss && !E.ss.fini));
+const serie = () => E.se[route().brut];
+const enCoursDeSaisie = () => /^(sujet|qcm|express|revoir)/.test(route().nom) && (E.ec || (serie() && !serie().fini));
 
 /* ------------------------------------------------------------------ accès au contenu */
 const theme = n => TH[n - 1];
@@ -314,6 +335,33 @@ const pluriel = (n, mot) => n + '\u00a0' + mot + (n > 1 ? 's' : '');
 const duree = s => Math.floor(s / 60) + '\u00a0min ' + String(s % 60).padStart(2, '0') + '\u00a0s';
 const jour = t => new Date(t).toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'});
 
+/* ------------------------------------------------------------------ icônes des thèmes (traits simples, une par thème)
+   1 temple, 2 couronne, 3 usine, 4 mur, 5 Hexagone, 6 balance, 7 étoiles de l'Union, 8 drapeau, 9 globe, 10 courbe,
+   11 groupe, 12 feuille, 13 atome, 14 journal, 15 livre, 16 bulle, 17 ampoule, 18 bougie, 19 palette, 20 clap */
+const ICONES = {
+  1: '<path d="M3 9l9-6 9 6z M6 9v9 M10 9v9 M14 9v9 M18 9v9 M3 18h18 M2 21h20"/>',
+  2: '<path d="M3 7l1 11h16l1-11-5 5-4-7-4 7z M4 21h16"/>',
+  3: '<path d="M3 21V11l5 3.5V11l5 3.5V5h4v16z M2 21h20 M7 18h2 M12 18h2"/>',
+  4: '<path d="M3 5h18v14H3z M3 9.7h18 M3 14.3h18 M9 5v4.7 M15 5v4.7 M6 9.7v4.6 M12 9.7v4.6 M18 9.7v4.6 M9 14.3V19 M15 14.3V19"/>',
+  5: '<path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z M9 9l3 6.5 3-6.5"/>',
+  6: '<path d="M12 4v16 M8 20h8 M5 7h14 M5 7l-2.5 6a2.5 2.5 0 0 0 5 0z M19 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/>',
+  7: '<circle class="plein" cx="12.0" cy="3.8" r="1.15"/> <circle class="plein" cx="16.1" cy="4.9" r="1.15"/> <circle class="plein" cx="19.1" cy="7.9" r="1.15"/> <circle class="plein" cx="20.2" cy="12.0" r="1.15"/> <circle class="plein" cx="19.1" cy="16.1" r="1.15"/> <circle class="plein" cx="16.1" cy="19.1" r="1.15"/> <circle class="plein" cx="12.0" cy="20.2" r="1.15"/> <circle class="plein" cx="7.9" cy="19.1" r="1.15"/> <circle class="plein" cx="4.9" cy="16.1" r="1.15"/> <circle class="plein" cx="3.8" cy="12.0" r="1.15"/> <circle class="plein" cx="4.9" cy="7.9" r="1.15"/> <circle class="plein" cx="7.9" cy="4.9" r="1.15"/>',
+  8: '<path d="M5 21V3 M5 4h13l-3 4 3 4H5"/>',
+  9: '<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3 12h18 M12 3c2.5 2.5 3.8 5.6 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.6-3.8-9s1.3-6.5 3.8-9z"/>',
+  10: '<path d="M4 4v16h16 M7 15l4-4 3 3 5-6 M15.5 8H19v3.5"/>',
+  11: '<circle cx="12" cy="8" r="2.7"/><path d="M7 19c0-2.8 2.2-5 5-5s5 2.2 5 5"/><circle cx="5" cy="10.5" r="1.9"/><circle cx="19" cy="10.5" r="1.9"/><path d="M1.8 18.5c0-1.9 1.2-3.4 3-3.8 M22.2 18.5c0-1.9-1.2-3.4-3-3.8"/>',
+  12: '<path d="M20 4C10 5 5 10 5 19c9 0 14-5 15-15z M4 20c3-5 6.5-8.5 11-11"/>',
+  13: '<circle class="plein" cx="12" cy="12" r="1.5"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(120 12 12)"/>',
+  14: '<path d="M17 9h4v9a2 2 0 0 1-4 0V5H4v13a2 2 0 0 0 2 2h13 M7 9h7v3.5H7z M7 16h7"/>',
+  15: '<path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5z M12 6.5v13"/>',
+  16: '<path d="M4 4.5h16v11.5H11l-4.5 4v-4H4z M9 13l3-6 3 6 M10.2 11h3.6"/>',
+  17: '<path d="M9.5 17.5h5 M10.5 20.5h3 M12 3a6 6 0 0 0-3.6 10.8c.4.4.6.8.6 1.3v.4h6v-.4c0-.5.2-.9.6-1.3A6 6 0 0 0 12 3z"/>',
+  18: '<path d="M12 2.5c1.6 2 2.3 3.3 2.3 4.4a2.3 2.3 0 0 1-4.6 0c0-1.1.7-2.4 2.3-4.4z M12 9.2V11 M9 11h6v10H9z M6.5 21h11"/>',
+  19: '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.9 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A3.7 3.7 0 0 0 21 10.8C21 6.5 17 3 12 3z"/><circle class="plein" cx="7.5" cy="12" r="1.1"/><circle class="plein" cx="9.8" cy="7.8" r="1.1"/><circle class="plein" cx="14.3" cy="7.2" r="1.1"/>',
+  20: '<path d="M3 11h18v9H3z M3 11l-.6-3L19.4 4l.8 3z M7 6.9l2 3.4 M11.5 5.8l2 3.4 M16 4.8l2 3.4"/>',
+};
+const icone = n => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + (ICONES[n] || '') + '</svg>';
+
 /* ------------------------------------------------------------------ navigation (ancres simples : #theme-5, #fiche-5-2…) */
 function route() {
   const h = (location.hash || '').replace(/^#/, '');
@@ -324,7 +372,7 @@ function aller(h) { if (('#' + h) === location.hash) rendre(); else location.has
 function parent(r) {
   switch (r.nom) {
     case 'theme': return 'themes';
-    case 'fiche': case 'qcm': return 'theme-' + r.p[0];
+    case 'fiche': case 'qcm': case 'reponses': return 'theme-' + r.p[0];
     case 'sujet': case 'corrige': return 'tests';
     default: return '';
   }
@@ -338,8 +386,13 @@ function vueAccueil() {
   const fl = TH.reduce((s, t) => s + t.fiches.filter((_, i) => lue(t.n, i + 1)).length, 0);
   const qf = Object.keys(E.qt).length, tf = Object.keys(E.tb).length, rv = aRevoir().length;
   let reprise = '';
+  const enc = Object.values(E.se).filter(x => !x.fini).sort((x, y) => (y.m || y.t) - (x.m || x.t))[0];
   if (E.ec) reprise = '<a class="reprise" href="#sujet-' + E.ec.n + '"><b>Test blanc n°\u00a0' + E.ec.n + ' en cours.</b> Le chronomètre tourne. Reprendre</a>';
-  else if (E.ss && !E.ss.fini) reprise = '<a class="reprise" href="#' + E.ss.cle + '"><b>Reprendre</b> ' + E.ss.titre + ', question ' + Math.min(E.ss.i + 1, E.ss.ids.length) + ' sur ' + E.ss.ids.length + '</a>';
+  else if (enc) reprise = '<a class="reprise" href="#' + enc.cle + '"><b>Reprendre</b> ' + enc.titre + ', question ' + Math.min(enc.i + 1, enc.ids.length) + ' sur ' + enc.ids.length + '</a>';
+  if (E.ou && /^fiche-\d+-\d$/.test(E.ou.h)) {
+    const [t, f] = E.ou.h.split('-').slice(1).map(Number);
+    if (theme(t) && theme(t).fiches[f - 1]) reprise += '<a class="reprise" href="#' + E.ou.h + '"><b>Dernière fiche ouverte.</b> ' + theme(t).fiches[f - 1].titre + '</a>';
+  }
   return '<section class="garde">' + col('<p class="auteur">ANTOINE LAMY</p><h1><em>Objectif</em>Culture Générale</h1>') + '</section>' +
     col('<nav class="encadre" aria-label="Sommaire">' +
       '<a class="entree" href="#themes"><span class="chiffre">' + nb(TH.length * 5) + '</span><span><b>fiches de cours</b><small>20 thèmes, avec ' + nb(TH.length * 60) + ' QCM thématiques</small><small>' + fl + ' fiche' + (fl > 1 ? 's lues' : ' lue') + ', ' + qf + ' QCM sur ' + TH.length * 3 + '</small></span><span class="fleche" aria-hidden="true">›</span></a>' +
@@ -348,25 +401,25 @@ function vueAccueil() {
       '<a class="entree" href="#revoir"><span class="chiffre">' + rv + '</span><span><b>' + (rv > 1 ? 'questions' : 'question') + ' à revoir</b><small>Celles que vous avez manquées</small></span><span class="fleche" aria-hidden="true">›</span></a>' +
       '<a class="entree" href="#scores"><span class="chiffre" aria-hidden="true"></span><span><b>Mes scores</b><small>Tests blancs et QCM par thème</small></span><span class="fleche" aria-hidden="true">›</span></a>' +
       '</nav>' + reprise +
-      '<p class="pied">Fiches, QCM et corrigés du livre <i>Objectif Culture Générale</i>.' + (invitable() ? '<br><button type="button" class="lien" data-a="invite-ouvrir" style="font-weight:400;margin-top:6px">Mettre l\'appli sur l\'écran d\'accueil</button>' : '') + '</p>');
+      '<p class="pied">Fiches, QCM et corrigés du livre <i>Objectif Culture Générale</i>. ' + (stockageOK ? 'Votre progression est enregistrée sur cet appareil.' : '<b>Ce navigateur n\'enregistre pas votre progression</b> (navigation privée ou stockage bloqué).') + (invitable() ? '<br><button type="button" class="lien" data-a="invite-ouvrir" style="font-weight:400;margin-top:6px">Mettre l\'appli sur l\'écran d\'accueil</button>' : '') + '</p>');
 }
 
 function vueThemes() {
   return page('<h1>Les 20 thèmes</h1><p class="chapeau">Cinq fiches et trois QCM de vingt questions par thème.</p><ul class="liste">' +
     TH.map(t => {
       const f = t.fiches.filter((_, i) => lue(t.n, i + 1)).length, q = [1, 2, 3].filter(g => E.qt[t.n + '-' + g]).length;
-      return '<li><a class="ligne" href="#theme-' + t.n + '"><span class="num">' + t.n + '</span><span class="corps"><b>' + t.titre + '</b><small>' + f + ' fiche' + (f > 1 ? 's' : '') + ' sur 5, ' + q + ' QCM sur 3</small></span></a></li>';
+      return '<li><a class="ligne" href="#theme-' + t.n + '"><span class="num">' + icone(t.n) + '</span><span class="corps"><b>' + t.n + '. ' + t.titre + '</b><small>' + f + ' fiche' + (f > 1 ? 's' : '') + ' sur 5, ' + q + ' QCM sur 3</small></span></a></li>';
     }).join('') + '</ul>');
 }
 
 function vueTheme(n) {
   const t = theme(n); if (!t) return vueAccueil();
-  return page('<p class="surtitre">Thème ' + n + '</p><h1>' + t.titre + '</h1>' +
+  return page('<p class="surtitre">' + icone(n) + 'Thème ' + n + '</p><h1>' + t.titre + '</h1>' +
     '<h2>Les fiches</h2><ul class="liste">' + t.fiches.map((f, i) =>
       '<li><a class="ligne" href="#fiche-' + n + '-' + (i + 1) + '"><span class="num clair">' + (i + 1) + '</span><span class="corps"><b>' + f.titre + '</b></span><span class="etat' + (lue(n, i + 1) ? ' fait">lue' : '">à lire') + '</span></a></li>').join('') + '</ul>' +
     '<h2>Les QCM d\'entraînement</h2><p class="chapeau">Toutes les réponses sont dans les fiches du thème.</p><ul class="liste">' + [1, 2, 3].map(g => {
-      const r = E.qt[n + '-' + g], enc = E.ss && !E.ss.fini && E.ss.cle === 'qcm-' + n + '-' + g;
-      return '<li><a class="ligne" href="#qcm-' + n + '-' + g + '"><span class="num clair">' + g + '</span><span class="corps"><b>QCM n°\u00a0' + g + '</b><small>Vingt questions, quatre par fiche</small></span><span class="etat' + (r ? ' fait">' + r.b + ' / 20' : enc ? '">en cours' : '">à faire') + '</span></a></li>';
+      const r = E.qt[n + '-' + g], s = E.se['qcm-' + n + '-' + g], enc = s && !s.fini;
+      return '<li><a class="ligne" href="#qcm-' + n + '-' + g + '"><span class="num clair">' + g + '</span><span class="corps"><b>QCM n°\u00a0' + g + '</b><small>Vingt questions, quatre par fiche</small></span><span class="etat' + (enc ? '">question ' + Math.min(s.i + 1, 20) + ' sur 20' : r ? ' fait">' + r.b + ' / 20' : '">à faire') + '</span></a></li>';
     }).join('') + '</ul>');
 }
 
@@ -397,9 +450,8 @@ function blocQuestion(q, choix, corrige, numero, total, enTete) {
   return h;
 }
 
-function vueSerie() {
-  const s = E.ss;
-  if (s.fini || s.i >= s.ids.length) return vueBilan();
+function vueSerie(s) {
+  if (s.fini || s.i >= s.ids.length) return vueBilan(s);
   const q = question(s.ids[s.i]), choix = s.rep[s.i] == null ? -1 : s.rep[s.i], fait = choix >= 0;
   let h = blocQuestion(q, choix, fait, s.i + 1, s.ids.length, s.type === 'qcm' ? '' : q.origine);
   if (fait) {
@@ -412,8 +464,8 @@ function vueSerie() {
   return page(h);
 }
 
-function vueBilan() {
-  const s = E.ss, n = s.ids.length, bons = s.ids.filter((id, i) => s.rep[i] === question(id).a).length;
+function vueBilan(s) {
+  const n = s.ids.length, bons = s.ids.filter((id, i) => s.rep[i] === question(id).a).length;
   const rates = s.ids.map((id, i) => ({q: question(id), r: s.rep[i]})).filter(x => x.r !== x.q.a);
   const fiches = {};
   rates.forEach(x => { fiches[x.q.ref.join('-')] = x.q.ref; });
@@ -424,8 +476,30 @@ function vueBilan() {
     h += '<h2>' + (Object.keys(fiches).length > 1 ? 'Fiches à relire' : 'Fiche à relire') + '</h2><ul class="liste">' + Object.values(fiches).map(r =>
       '<li><button type="button" class="ligne lien" style="width:100%;text-decoration:none;color:inherit;font-weight:400" data-a="fiche" data-t="' + r[0] + '" data-f="' + r[1] + '"><span class="corps"><b>' + titreFiche(r) + '</b><small>' + theme(r[0]).titre + '</small></span><span class="etat">ouvrir</span></button></li>').join('') + '</ul>';
   }
-  h += '<div class="actions"><button type="button" class="bouton" data-a="refaire">' + (s.type === 'qcm' ? 'Refaire ce QCM' : 'Nouvelle série') + '</button><a class="bouton primaire" href="#' + (s.retour || '') + '">' + (s.type === 'qcm' ? 'Retour au thème' : 'Retour à l\'accueil') + '</a></div>';
+  h += '<div class="actions">' + (s.type === 'qcm' ? '<a class="bouton" href="#reponses-' + s.cle.slice(4) + '">Revoir mes réponses</a>' : '') + '<button type="button" class="bouton" data-a="refaire">' + (s.type === 'qcm' ? 'Refaire ce QCM' : 'Nouvelle série') + '</button><a class="bouton primaire" href="#' + (s.retour || '') + '">' + (s.type === 'qcm' ? 'Retour au thème' : 'Retour à l\'accueil') + '</a></div>';
   return page(h);
+}
+
+function vueDejaFait(n, g) {
+  const r = E.qt[n + '-' + g];
+  return page('<p class="surtitre">' + theme(n).titre + '</p><h1>QCM n°\u00a0' + g + '</h1><p class="score">' + r.d + '<small> / 20</small></p>' +
+    '<p class="chapeau">Fait le ' + jour(r.t) + (r.n > 1 ? ', ' + r.n + ' fois. Meilleur score\u00a0: ' + r.b + ' / 20' : '') + '.</p>' +
+    '<div class="actions">' + (r.rep ? '<a class="bouton" href="#reponses-' + n + '-' + g + '">Revoir mes réponses</a>' : '') + '<button type="button" class="bouton primaire" data-a="refaire">Refaire ce QCM</button></div>');
+}
+
+function vueReponses(n, g) {
+  const t = theme(n), r = E.qt[n + '-' + g];
+  if (!t || !t.qcm[g - 1] || !r || !r.rep) return t ? vueTheme(n) : vueThemes();
+  const rep = r.rep.split('').map(c => L.indexOf(c));
+  return page('<p class="surtitre">' + t.titre + '</p><h1>Mes réponses au QCM n°\u00a0' + g + '</h1><p class="score">' + r.d + '<small> / 20</small></p><p class="chapeau">Fait le ' + jour(r.t) + '.</p>' +
+    t.qcm[g - 1].map((q, i) => {
+      const c = rep[i], ok = c === q.a;
+      return '<section class="corr"><p class="tete"><span>Question ' + (i + 1) + '</span><span class="pastille ' + (ok ? 'ok">juste' : c < 0 ? 'vide">sans réponse' : 'ko">erreur') + '</span></p>' +
+        '<p class="enonce">' + q.s + '</p>' + (q.i ? '<ol class="items">' + q.i.map(x => '<li>' + x + '</li>').join('') + '</ol>' : '') +
+        '<p class="rep">Réponse ' + L[q.a] + '\u00a0: <b>' + q.o[q.a] + '</b></p>' + (!ok && c >= 0 ? '<p class="rep">Vous avez répondu ' + L[c] + '\u00a0: <s>' + q.o[c] + '</s></p>' : '') +
+        '<button type="button" class="lien" data-a="fiche" data-t="' + n + '" data-f="' + q.f + '">Fiche «\u202f' + titreFiche([n, q.f]) + '\u202f»</button></section>';
+    }).join('') +
+    '<div class="actions"><a class="bouton" href="#theme-' + n + '">Retour au thème</a><a class="bouton primaire" href="#qcm-' + n + '-' + g + '">Refaire ce QCM</a></div>');
 }
 
 function vueRevoirVide() {
@@ -493,7 +567,13 @@ function vueScores() {
   h += '<h2>QCM par thème</h2><table class="scores"><thead><tr><th>Thème</th><th class="n">n°\u00a01</th><th class="n">n°\u00a02</th><th class="n">n°\u00a03</th></tr></thead><tbody>' +
     TH.map(t => '<tr><td><a href="#theme-' + t.n + '">' + t.n + '. ' + t.titre + '</a></td>' + [1, 2, 3].map(g => '<td class="n">' + (E.qt[t.n + '-' + g] ? E.qt[t.n + '-' + g].b : '·') + '</td>').join('') + '</tr>').join('') + '</tbody></table>' +
     '<p class="chapeau" style="margin-top:10px">Meilleur score sur 20 à chaque QCM.</p>' +
-    '<div class="actions"><button type="button" class="bouton" data-a="raz">Effacer toute ma progression</button></div>';
+    '<h2>Changer d\'appareil</h2><p class="chapeau">Votre progression est enregistrée dans ce navigateur. Pour la retrouver ailleurs (un autre téléphone, ou l\'icône de l\'écran d\'accueil), copiez votre code ici, puis collez-le là-bas.</p>' +
+    '<div class="actions" style="margin-top:0"><button type="button" class="bouton" data-a="code-copier">Copier mon code de progression</button></div>' +
+    '<label for="code" style="display:block;margin:16px 0 6px;font-weight:700">Code de progression</label>' +
+    '<textarea id="code" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Collez ici un code copié sur un autre appareil"></textarea>' +
+    '<p id="code-message" class="chapeau" aria-live="polite" style="margin:6px 0 0"></p>' +
+    '<div class="actions" style="margin-top:10px"><button type="button" class="bouton" data-a="code-restaurer">Restaurer depuis ce code</button></div>' +
+    '<h2>Tout recommencer</h2><div class="actions" style="margin-top:8px"><button type="button" class="bouton" data-a="raz">Effacer toute ma progression</button></div>';
   return page(h);
 }
 
@@ -507,9 +587,14 @@ function rendre() {
     case 'themes': h = vueThemes(); lieu = 'Thèmes'; break;
     case 'theme': h = vueTheme(r.p[0]); lieu = 'Thème ' + r.p[0]; break;
     case 'fiche': h = vueFiche(r.p[0], r.p[1]); lieu = 'Thème ' + r.p[0] + ', fiche ' + r.p[1]; break;
-    case 'qcm': case 'express': case 'revoir':
-      if (!preparerSerie(r)) { h = vueRevoirVide(); lieu = 'À revoir'; break; }
-      h = vueSerie(); lieu = E.ss.titre; break;
+    case 'qcm': case 'express': case 'revoir': {
+      let s = E.se[r.brut];
+      if (!s && r.nom === 'qcm' && E.qt[r.p[0] + '-' + r.p[1]] && theme(r.p[0])) { h = vueDejaFait(r.p[0], r.p[1]); lieu = 'Thème ' + r.p[0] + ', QCM ' + r.p[1]; break; }
+      if (!s) s = creerSerie(r);
+      if (!s) { h = r.nom === 'qcm' ? vueThemes() : vueRevoirVide(); lieu = r.nom === 'qcm' ? 'Thèmes' : 'À revoir'; break; }
+      h = vueSerie(s); lieu = s.titre; break;
+    }
+    case 'reponses': h = vueReponses(r.p[0], r.p[1]); lieu = 'Thème ' + r.p[0] + ', QCM ' + r.p[1]; break;
     case 'tests': h = vueTests(); lieu = 'Tests blancs'; break;
     case 'sujet': h = vueSujet(r.p[0]); epreuve = !!(E.ec && E.ec.n === r.p[0]); lieu = epreuve ? '' : 'Tests blancs'; break;
     case 'corrige': h = vueCorrige(r.p[0]); lieu = 'Corrigé'; break;
@@ -517,7 +602,8 @@ function rendre() {
     default: h = vueAccueil();
   }
   vue.innerHTML = h;
-  const accueil = !/^(themes|theme|fiche|qcm|express|revoir|tests|sujet|corrige|scores)$/.test(r.nom);
+  const accueil = !/^(themes|theme|fiche|qcm|reponses|express|revoir|tests|sujet|corrige|scores)$/.test(r.nom);
+  if (r.nom === 'fiche' && theme(r.p[0]) && (!E.ou || E.ou.h !== r.brut)) { E.ou = {h: r.brut, t: Date.now()}; sauver(); }
   $('#barre').hidden = accueil;
   $('#lieu').innerHTML = lieu; $('#lieu').hidden = epreuve;
   $('#chrono').hidden = !epreuve; $('#finir').hidden = !epreuve;
@@ -534,12 +620,11 @@ function battre() {
 }
 
 /* ------------------------------------------------------------------ séries d'entraînement */
-function preparerSerie(r) {
+function creerSerie(r) {
   const cle = r.brut;
-  if (E.ss && E.ss.cle === cle) return true;
   let ids, titre, type = r.nom, retour = '';
   if (r.nom === 'qcm') {
-    const t = theme(r.p[0]); if (!t || !t.qcm[r.p[1] - 1]) return false;
+    const t = theme(r.p[0]); if (!t || !t.qcm[r.p[1] - 1]) return null;
     ids = t.qcm[r.p[1] - 1].map((_, i) => r.p[0] + '-' + r.p[1] + '-' + (i + 1));
     titre = t.titre + ', QCM n°\u00a0' + r.p[1]; retour = 'theme-' + r.p[0];
   } else if (r.nom === 'express') {
@@ -549,21 +634,23 @@ function preparerSerie(r) {
     while (ids.length < 10) { const x = tous[Math.floor(Math.random() * tous.length)]; if (!ids.includes(x)) ids.push(x); }
     titre = 'Dix questions au hasard';
   } else {
-    ids = aRevoir().slice(0, 20); if (!ids.length) return false;
+    ids = aRevoir().slice(0, 20); if (!ids.length) return null;
     titre = 'Questions à revoir';
   }
-  E.ss = {type, cle, titre, ids, i: 0, rep: [], t: Date.now(), retour}; sauver();
-  return true;
+  const s = {type, cle, titre, ids, i: 0, rep: [], t: Date.now(), retour};
+  E.se[cle] = s; sauver();
+  return s;
 }
 function noter(id, ok) {
   if (!ok) E.rv[id] = [1, Date.now()];
   else if (E.rv[id] && E.rv[id][0] === 1) E.rv[id] = [0, Date.now()];
 }
-function cloreSerie() {
-  const s = E.ss; s.fini = true;
+function cloreSerie(s) {
+  s.fini = true;
   if (s.type === 'qcm') {
     const bons = s.ids.filter((id, i) => s.rep[i] === question(id).a).length, k = s.cle.slice(4), a = E.qt[k];
-    E.qt[k] = {b: Math.max(bons, a ? a.b : 0), d: bons, n: (a ? a.n : 0) + 1, t: Date.now()};
+    E.qt[k] = {b: Math.max(bons, a ? a.b : 0), d: bons, n: (a ? a.n : 0) + 1, t: Date.now(),
+      rep: s.ids.map((_, i) => s.rep[i] == null ? '-' : L[s.rep[i]]).join('')};      // réponses gardées pour « Revoir mes réponses »
   }
 }
 
@@ -633,11 +720,28 @@ document.addEventListener('click', ev => {
     case 'choix': {
       const k = +d.k;
       if (E.ec && r.nom === 'sujet') { E.ec.rep[E.ec.i] = E.ec.rep[E.ec.i] === k ? -1 : k; sauver(); garderDefilement(rendre); }
-      else if (E.ss && E.ss.rep[E.ss.i] == null) { const q = question(E.ss.ids[E.ss.i]); E.ss.rep[E.ss.i] = k; noter(q.id, k === q.a); sauver(); garderDefilement(rendre); }
+      else { const s = serie(); if (s && !s.fini && s.rep[s.i] == null) { const q = question(s.ids[s.i]); s.rep[s.i] = k; s.m = Date.now(); noter(q.id, k === q.a); sauver(); garderDefilement(rendre); } }
       break;
     }
-    case 'suite': E.ss.i++; if (E.ss.i >= E.ss.ids.length) cloreSerie(); sauver(); rendre(); haut(); break;
-    case 'refaire': { const cle = E.ss.cle; E.ss = null; sauver(); aller(cle); haut(); break; }
+    case 'suite': { const s = serie(); if (!s) break; s.i++; s.m = Date.now(); if (s.i >= s.ids.length) cloreSerie(s); sauver(); rendre(); haut(); break; }
+    case 'refaire': delete E.se[r.brut]; creerSerie(r); sauver(); rendre(); haut(); break;
+    case 'code-copier': {
+      const code = 'OCG1.' + btoa(unescape(encodeURIComponent(JSON.stringify(E)))), z = $('#code'), dire = t => { $('#code-message').textContent = t; };
+      z.value = code; z.focus(); z.select();
+      try { navigator.clipboard.writeText(code).then(() => dire('Code copié. Collez-le dans «\u202fMes scores\u202f» sur l\'autre appareil.'), () => dire('Copiez le code affiché ci-dessus.')); }
+      catch (e) { dire('Copiez le code affiché ci-dessus.'); }
+      break;
+    }
+    case 'code-restaurer': {
+      let message = 'Progression restaurée.';
+      try {
+        const o = JSON.parse(decodeURIComponent(escape(atob(($('#code').value || '').trim().replace(/^OCG1\./, '')))));
+        if (!o || o.v !== 1) throw new Error('format');
+        E = fusion(Object.assign({}, E, {raz: 0}), Object.assign({}, o, {raz: 0})); sauver(); rendre();
+      } catch (e) { message = 'Ce code n\'est pas valide. Copiez-le en entier depuis l\'autre appareil.'; }
+      $('#code-message').textContent = message;
+      break;
+    }
     case 'fiche': ouvrirFiche(+d.t, +d.f); break;
     case 'fermer-fiche': fermerFiche(); break;
     case 'demarrer': E.ec = {n: +d.n, debut: Date.now(), rep: Array(40).fill(-1), i: 0}; sauver(); rendre(); haut(); break;
@@ -661,11 +765,24 @@ document.addEventListener('keydown', ev => {
   if (ev.key !== 'Escape') return;
   if (!$('#dialogue').hidden) fermerDialogue(); else if (!$('#feuille').hidden) fermerFiche();
 });
+// Demande au navigateur de ne pas effacer la progression quand il fait de la place.
+document.addEventListener('click', function demander() {
+  document.removeEventListener('click', demander);
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+});
+// Deux onglets ouverts : chacun reprend ce que l'autre vient d'enregistrer, pour ne rien écraser.
+window.addEventListener('storage', ev => {
+  if (ev.key !== CLE || !ev.newValue) return;
+  try { E = fusion(E, JSON.parse(ev.newValue)); } catch (e) { return; }
+  if (pret && !enCoursDeSaisie()) rendre();
+});
 function haut() { window.scrollTo(0, 0); const e = $('#enonce'); if (e) e.focus({preventScroll: true}); }
 function garderDefilement(f) { const y = window.scrollY; f(); window.scrollTo(0, y); }
 window.addEventListener('hashchange', () => {
   if (!$('#feuille').hidden) fermerFiche();
-  if (E.ss && E.ss.fini && E.ss.cle === route().brut) E.ss = null;   // on rouvre une série terminée : on en commence une nouvelle
+  let menage = false;
+  for (const k in E.se) if (E.se[k].fini) { delete E.se[k]; menage = true; }   // les séries terminées ne gardent que leur score et leurs réponses
+  if (menage) sauverLocal();
   rendre(); window.scrollTo(0, 0);
 });
 
