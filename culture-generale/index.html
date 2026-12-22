@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Objectif Culture Générale</title>
+<meta name="description" content="Application de révision de culture générale : 100 fiches de cours, 1 200 QCM thématiques et 12 tests blancs chronométrés avec corrigés.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Charte du livre : orange, titres en Libre Baskerville, texte en Lato.
+   Une colonne de lecture au format téléphone ; l'accueil reprend la page de garde (bloc orange, encadré blanc arrondi). */
+:root{
+  --fond:#ffffff; --fond2:#f7f3f0; --encre:#1d1a18; --encre2:#6a615b; --trait:#e6dfd9;
+  --accent:#e85112; --accent-texte:#c2410c; --sur-accent:#ffffff;
+  --bon:#17794a; --bon-fond:#e4f3ea; --faux:#b3261e; --faux-fond:#fcebe9;
+  --titres:"Libre Baskerville",Georgia,"Times New Roman",serif;
+  --texte:"Lato","Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark; --fond:#171412; --fond2:#231e1b; --encre:#f3eeea; --encre2:#aaa099; --trait:#3a332e;
+  --accent:#f2601f; --accent-texte:#ff8a50; --sur-accent:#ffffff;
+  --bon:#55c890; --bon-fond:#17382a; --faux:#ff8f85; --faux-fond:#46211d;}}
+:root[data-theme="dark"]{
+  color-scheme:dark; --fond:#171412; --fond2:#231e1b; --encre:#f3eeea; --encre2:#aaa099; --trait:#3a332e;
+  --accent:#f2601f; --accent-texte:#ff8a50; --sur-accent:#ffffff;
+  --bon:#55c890; --bon-fond:#17382a; --faux:#ff8f85; --faux-fond:#46211d;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fond);color:var(--encre);font:17px/1.55 var(--texte)}
+button{font:inherit;color:inherit}
+a{color:var(--accent-texte)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--titres);text-wrap:balance;margin:0}
+sup,sub{line-height:0}
+.colonne{max-width:36rem;margin:0 auto;padding:0 18px}
+
+/* barre du haut */
+.barre{position:sticky;top:0;z-index:5;background:var(--fond);border-bottom:1px solid var(--trait)}
+.barre .colonne{display:flex;align-items:center;gap:10px;min-height:52px}
+.barre button{background:none;border:0;padding:8px 10px 8px 0;cursor:pointer;color:var(--accent-texte);font-weight:700}
+.barre .lieu{flex:1;min-width:0;font-size:.82rem;color:var(--encre2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.barre .chrono{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.05rem;flex:1;text-align:center}
+.barre .chrono.presse{color:var(--faux)}
+
+/* accueil */
+.garde{background:var(--accent);color:var(--sur-accent);padding:34px 0 86px}
+.garde .auteur{font-weight:700;letter-spacing:.16em;font-size:.8rem;margin:0 0 26px}
+.garde h1{font-size:2.6rem;line-height:1.08;font-weight:700}
+.garde h1 em{display:block;font-weight:400;font-size:1.5rem;margin-bottom:8px}
+.encadre{background:var(--fond);color:var(--encre);border-radius:18px;margin-top:-58px;padding:6px 18px;box-shadow:0 1px 0 var(--trait),0 8px 24px rgba(0,0,0,.08)}
+.entree{display:flex;align-items:center;gap:16px;padding:16px 0;text-decoration:none;color:inherit;border-top:1px solid var(--trait)}
+.entree:first-child{border-top:0}
+.entree .chiffre{font-family:var(--titres);font-weight:700;font-size:1.9rem;color:var(--accent-texte);min-width:4.2rem;text-align:right;font-variant-numeric:tabular-nums}
+.entree b{display:block;font-size:1.05rem}
+.entree small{display:block;color:var(--encre2);font-size:.86rem;line-height:1.35}
+.entree .fleche{margin-left:auto;color:var(--encre2);font-size:1.3rem}
+.reprise{display:block;margin:18px 0 0;padding:14px 16px;border:2px solid var(--accent);border-radius:14px;text-decoration:none;color:inherit}
+.reprise b{color:var(--accent-texte)}
+.pied{color:var(--encre2);font-size:.82rem;padding:22px 0 40px}
+
+/* pages */
+.page{padding:22px 0 40px}
+.surtitre{color:var(--accent-texte);font-weight:700;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;margin:0 0 8px}
+.page h1{font-size:1.6rem;line-height:1.2;margin-bottom:8px}
+.page h2{font-size:1.1rem;margin:28px 0 6px}
+.chapeau{color:var(--encre2);margin:0 0 14px}
+.liste{list-style:none;margin:0;padding:0}
+.ligne{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--trait);text-decoration:none;color:inherit}
+.liste li:first-child .ligne{border-top:0}
+.ligne .num{flex:none;width:2.4rem;height:2.4rem;display:grid;place-items:center;background:var(--accent);color:var(--sur-accent);font-family:var(--titres);font-weight:700;border-radius:6px}
+.ligne .num.clair{background:var(--fond2);color:var(--encre)}
+.ligne .corps{flex:1;min-width:0}
+.ligne .corps b{display:block;line-height:1.3}
+.ligne .corps small{color:var(--encre2);font-size:.84rem}
+.ligne .etat{flex:none;font-size:.84rem;color:var(--encre2);font-variant-numeric:tabular-nums;text-align:right}
+.ligne .etat.fait{color:var(--bon);font-weight:700}
+
+/* fiche */
+.fiche h1{font-size:1.55rem}
+.fiche .chapo{font-family:var(--titres);font-style:italic;font-size:1rem;line-height:1.6;border-left:3px solid var(--accent);padding-left:14px;margin:18px 0}
+.fiche h3{font-size:1.05rem;margin:24px 0 6px;color:var(--accent-texte)}
+.fiche p{margin:0 0 12px}
+.fiche ul{margin:0 0 12px;padding-left:1.1rem}
+.fiche li{margin-bottom:6px}
+.fiche blockquote{margin:16px 0;padding:0 0 0 14px;border-left:3px solid var(--trait);font-family:var(--titres);font-style:italic;font-size:.95rem}
+.fiche blockquote p{margin:0 0 4px}
+.fiche cite{font-family:var(--texte);font-style:normal;font-size:.84rem;color:var(--encre2)}
+
+/* boutons */
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.bouton{flex:1 1 auto;min-height:48px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--trait);background:var(--fond);cursor:pointer;font-weight:700;text-align:center;text-decoration:none;color:var(--encre);display:inline-flex;align-items:center;justify-content:center}
+.bouton.primaire{background:var(--accent);border-color:var(--accent);color:var(--sur-accent)}
+.bouton.coche{border-color:var(--bon);color:var(--bon)}
+.bouton[disabled]{opacity:.45;cursor:default}
+
+/* questions */
+.avance{height:4px;background:var(--fond2);border-radius:2px;overflow:hidden;margin:0 0 18px}
+.avance i{display:block;height:100%;background:var(--accent)}
+.compteur{font-size:.84rem;color:var(--encre2);margin:0 0 6px;display:flex;justify-content:space-between;gap:10px}
+.enonce{font-size:1.14rem;line-height:1.4;font-weight:700;margin:0 0 14px}
+.items{margin:0 0 14px;padding:10px 14px 10px 2.2rem;background:var(--fond2);border-radius:10px}
+.items li{margin:3px 0}
+.options{display:grid;gap:9px}
+.option{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 14px;min-height:50px;border:1.5px solid var(--trait);border-radius:12px;background:var(--fond);cursor:pointer}
+.option .lettre{flex:none;width:1.9rem;height:1.9rem;display:grid;place-items:center;border-radius:50%;background:var(--fond2);font-weight:700;font-size:.9rem}
+.option.choisie{border-color:var(--accent)}
+.option.choisie .lettre{background:var(--accent);color:var(--sur-accent)}
+.option.bonne{border-color:var(--bon);background:var(--bon-fond)}
+.option.bonne .lettre{background:var(--bon);color:var(--fond)}
+.option.fausse{border-color:var(--faux);background:var(--faux-fond)}
+.option.fausse .lettre{background:var(--faux);color:var(--fond)}
+.option[disabled]{cursor:default;color:inherit;opacity:1}
+.retour{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--fond2)}
+.retour .verdict{font-weight:700;margin:0 0 4px}
+.retour .verdict.ok{color:var(--bon)}
+.retour .verdict.ko{color:var(--faux)}
+.retour p{margin:0 0 8px}
+.lien{background:none;border:0;padding:0;color:var(--accent-texte);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.grille{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:22px}
+.grille button{aspect-ratio:1;border:1.5px solid var(--trait);border-radius:8px;background:var(--fond);cursor:pointer;font-size:.82rem;font-variant-numeric:tabular-nums;padding:0}
+.grille button.repondue{background:var(--fond2);border-color:var(--encre2);font-weight:700}
+.grille button.ici{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+
+/* bilan et corrigé */
+.score{font-family:var(--titres);font-weight:700;font-size:3rem;line-height:1;color:var(--accent-texte);font-variant-numeric:tabular-nums;margin:6px 0}
+.score small{font-size:1.2rem;color:var(--encre2)}
+.filtres{display:flex;gap:8px;margin:18px 0 4px}
+.filtres button{padding:7px 14px;border-radius:999px;border:1.5px solid var(--trait);background:var(--fond);cursor:pointer;font-size:.9rem}
+.filtres button[aria-pressed="true"]{background:var(--encre);color:var(--fond);border-color:var(--encre)}
+.corr{padding:18px 0;border-top:1px solid var(--trait)}
+.corr .tete{display:flex;gap:10px;align-items:baseline;font-size:.84rem;color:var(--encre2);margin-bottom:4px}
+.pastille{font-weight:700;padding:1px 9px;border-radius:999px;font-size:.78rem}
+.pastille.ok{background:var(--bon-fond);color:var(--bon)}
+.pastille.ko{background:var(--faux-fond);color:var(--faux)}
+.pastille.vide{background:var(--fond2);color:var(--encre2)}
+.corr .enonce{font-size:1rem}
+.corr .rep{margin:0 0 4px;font-size:.95rem}
+.corr .rep b{color:var(--bon)}
+.corr .rep s{color:var(--faux);text-decoration-thickness:1.5px}
+.corr .explication{margin:8px 0 6px}
+table.scores{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.scores th,table.scores td{padding:9px 6px;border-top:1px solid var(--trait);text-align:left;font-size:.95rem}
+table.scores th{font-size:.78rem;color:var(--encre2);text-transform:uppercase;letter-spacing:.06em;border-top:0}
+table.scores td.n{text-align:right}
+
+/* fiche ouverte par-dessus un QCM, et confirmation */
+.feuille{position:fixed;inset:0;z-index:20;background:var(--fond);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.feuille .tete{position:sticky;top:0;background:var(--fond);border-bottom:1px solid var(--trait)}
+.feuille .tete .colonne{display:flex;justify-content:space-between;align-items:center;min-height:52px}
+.dialogue{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:18px}
+.dialogue .boite{background:var(--fond);border-radius:16px;padding:20px;max-width:24rem;width:100%}
+.dialogue p{margin:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="barre" id="barre" hidden>
+  <div class="colonne">
+    <button type="button" id="retour" data-a="retour">‹ Retour</button>
+    <span class="chrono" id="chrono" hidden></span>
+    <span class="lieu" id="lieu"></span>
+    <button type="button" id="finir" data-a="finir" hidden>Terminer</button>
+  </div>
+</header>
+
+<main id="vue">
+  <section class="garde"><div class="colonne">
+    <p class="auteur">ANTOINE LAMY</p>
+    <h1><em>Objectif</em>Culture Générale</h1>
+  </div></section>
+  <div class="colonne"><div class="encadre"><p class="chapeau" style="padding:14px 0;margin:0">Chargement des fiches et des questions…</p></div></div>
+</main>
+
+<div class="feuille" id="feuille" role="dialog" aria-modal="true" aria-label="Fiche de cours" hidden>
+  <div class="tete"><div class="colonne"><span class="surtitre" style="margin:0">Fiche de cours</span><button type="button" class="lien" data-a="fermer-fiche">Fermer</button></div></div>
+  <div class="colonne"><article class="page fiche" id="feuille-corps"></article></div>
+</div>
+
+<div class="dialogue" id="dialogue" role="dialog" aria-modal="true" hidden>
+  <div class="boite">
+    <p id="dlg-texte"></p>
+    <div class="actions">
+      <button type="button" class="bouton" data-a="dlg-non">Annuler</button>
+      <button type="button" class="bouton primaire" data-a="dlg-oui" id="dlg-oui">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const vue = $('#vue');
+const L = 'ABCDE';
+const DUREE = 30 * 60;                 // durée d'un test blanc, en secondes
+let TH = [], SU = {}, NSU = [];        // thèmes, sujets par numéro, numéros des sujets
+let pret = false;
+
+/* ------------------------------------------------------------------ état de l'utilisateur
+   fl : fiches lues {"5-2": [1|0, date]}        qt : QCM thématiques {"5-1": {b, d, n, t}}
+   tb : tests blancs {"7": {b, d, n, t, rep, dur}}   rv : questions à revoir {id: [1|0, date]}
+   ec : test blanc en cours                      ss : série d'entraînement en cours            */
+const CLE = 'ocg-etat-v1';
+const defaut = () => ({v: 1, maj: 0, raz: 0, fl: {}, qt: {}, tb: {}, rv: {}, ec: null, ss: null});
+let E = defaut();
+
+function fusion(a, b) {
+  a = Object.assign(defaut(), a || {}); b = Object.assign(defaut(), b || {});
+  const r = defaut();
+  r.raz = Math.max(a.raz || 0, b.raz || 0); r.maj = Math.max(a.maj || 0, b.maj || 0);
+  const vivant = t => (t || 0) >= r.raz;
+  for (const nom of ['fl', 'rv']) for (const src of [a[nom], b[nom]]) for (const k in src) {
+    const x = src[k];
+    if (Array.isArray(x) && vivant(x[1]) && (!r[nom][k] || x[1] > r[nom][k][1])) r[nom][k] = x;
+  }
+  for (const nom of ['qt', 'tb']) for (const src of [a[nom], b[nom]]) for (const k in src) {
+    const x = src[k]; if (!x || !vivant(x.t)) continue;
+    const y = r[nom][k];
+    if (!y) r[nom][k] = Object.assign({}, x);
+    else r[nom][k] = Object.assign({}, x.t > y.t ? x : y, {b: Math.max(x.b, y.b), n: Math.max(x.n || 1, y.n || 1)});
+  }
+  const choisir = (x, y, c) => !x ? y : !y ? x : (x[c] || 0) >= (y[c] || 0) ? x : y;
+  r.ec = choisir(a.ec, b.ec, 'debut');
+  if (r.ec && (!vivant(r.ec.debut) || (r.tb[r.ec.n] && r.tb[r.ec.n].t >= r.ec.debut))) r.ec = null;
+  r.ss = choisir(a.ss, b.ss, 't');
+  if (r.ss && !vivant(r.ss.t)) r.ss = null;
+  return r;
+}
+function chargerLocal() { try { const s = localStorage.getItem(CLE); if (s) E = fusion(E, JSON.parse(s)); } catch (e) {} }
+function sauverLocal() { try { localStorage.setItem(CLE, JSON.stringify(E)); } catch (e) {} }
+function sauver() { E.maj = Date.now(); sauverLocal(); planifierDistant(); }
+
+/* Sauvegarde durable, propre à chaque personne, quand la page en dispose. Sans elle, l'état reste sur l'appareil. */
+let docDistant = null, distantLu = false, ecriture = false, aEcrire = false, minuterie = 0;
+const avecDelai = (p, ms) => Promise.race([p, new Promise((_, non) => setTimeout(() => non(new Error('délai')), ms))]);
+async function brancherDistant() {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    docDistant = db.doc('data/users/' + id + '/etat');
+    const snap = await avecDelai(docDistant.get(), 10000);
+    if (snap.exists) {
+      const d = snap.data() || {};
+      if (typeof d.etat === 'string') { E = fusion(E, JSON.parse(d.etat)); sauverLocal(); if (pret && !enCoursDeSaisie()) rendre(); }
+      distantLu = true;
+    } else if (!(snap.metadata && snap.metadata.fromCache)) distantLu = true;
+    if (distantLu && E.maj) planifierDistant();
+  } catch (e) {}
+}
+function planifierDistant() {
+  if (!docDistant || !distantLu) return;
+  clearTimeout(minuterie); minuterie = setTimeout(ecrireDistant, 2500);
+}
+async function ecrireDistant() {
+  if (ecriture) { aEcrire = true; return; }
+  ecriture = true;
+  try { await docDistant.set({etat: JSON.stringify(E), maj: E.maj}); } catch (e) {}
+  ecriture = false;
+  if (aEcrire) { aEcrire = false; planifierDistant(); }
+}
+const enCoursDeSaisie = () => /^(sujet|qcm|express|revoir)/.test(route().nom) && (E.ec || (E.ss && !E.ss.fini));
+
+/* ------------------------------------------------------------------ accès au contenu */
+const theme = n => TH[n - 1];
+function question(id) {
+  if (id[0] === 'c') {
+    const [n, i] = id.slice(1).split('-').map(Number); const q = SU[n].q[i - 1];
+    return {id, s: q.s, o: q.o, a: q.a, i: q.i, c: q.c, ref: q.r, origine: 'Test blanc n°\u00a0' + n};
+  }
+  const [t, g, i] = id.split('-').map(Number); const q = theme(t).qcm[g - 1][i - 1];
+  return {id, s: q.s, o: q.o, a: q.a, i: q.i, ref: [t, q.f], origine: theme(t).titre};
+}
+const titreFiche = ([t, f]) => theme(t).fiches[f - 1].titre;
+const lue = (t, f) => { const x = E.fl[t + '-' + f]; return !!(x && x[0]); };
+const aRevoir = () => Object.keys(E.rv).filter(k => E.rv[k][0] === 1).sort((x, y) => E.rv[x][1] - E.rv[y][1]);
+const nb = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+const pluriel = (n, mot) => n + '\u00a0' + mot + (n > 1 ? 's' : '');
+const duree = s => Math.floor(s / 60) + '\u00a0min ' + String(s % 60).padStart(2, '0') + '\u00a0s';
+const jour = t => new Date(t).toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'});
+
+/* ------------------------------------------------------------------ navigation (ancres simples : #theme-5, #fiche-5-2…) */
+function route() {
+  const h = (location.hash || '').replace(/^#/, '');
+  const m = h.split('-');
+  return {nom: m[0] || 'accueil', p: m.slice(1).map(Number), brut: h};
+}
+function aller(h) { if (('#' + h) === location.hash) rendre(); else location.hash = h; }
+function parent(r) {
+  switch (r.nom) {
+    case 'theme': return 'themes';
+    case 'fiche': case 'qcm': return 'theme-' + r.p[0];
+    case 'sujet': case 'corrige': return 'tests';
+    default: return '';
+  }
+}
+
+/* ------------------------------------------------------------------ vues */
+const col = html => '<div class="colonne">' + html + '</div>';
+const page = html => col('<div class="page">' + html + '</div>');
+
+function vueAccueil() {
+  const fl = TH.reduce((s, t) => s + t.fiches.filter((_, i) => lue(t.n, i + 1)).length, 0);
+  const qf = Object.keys(E.qt).length, tf = Object.keys(E.tb).length, rv = aRevoir().length;
+  let reprise = '';
+  if (E.ec) reprise = '<a class="reprise" href="#sujet-' + E.ec.n + '"><b>Test blanc n°\u00a0' + E.ec.n + ' en cours.</b> Le chronomètre tourne. Reprendre</a>';
+  else if (E.ss && !E.ss.fini) reprise = '<a class="reprise" href="#' + E.ss.cle + '"><b>Reprendre</b> ' + E.ss.titre + ', question ' + Math.min(E.ss.i + 1, E.ss.ids.length) + ' sur ' + E.ss.ids.length + '</a>';
+  return '<section class="garde">' + col('<p class="auteur">ANTOINE LAMY</p><h1><em>Objectif</em>Culture Générale</h1>') + '</section>' +
+    col('<nav class="encadre" aria-label="Sommaire">' +
+      '<a class="entree" href="#themes"><span class="chiffre">' + nb(TH.length * 5) + '</span><span><b>fiches de cours</b><small>20 thèmes, avec ' + nb(TH.length * 60) + ' QCM thématiques</small><small>' + fl + ' fiche' + (fl > 1 ? 's lues' : ' lue') + ', ' + qf + ' QCM sur ' + TH.length * 3 + '</small></span><span class="fleche" aria-hidden="true">›</span></a>' +
+      '<a class="entree" href="#tests"><span class="chiffre">' + NSU.length + '</span><span><b>tests blancs en mode concours</b><small>40 questions, 30 minutes, corrigé détaillé</small><small>' + tf + ' sur ' + NSU.length + ' passés</small></span><span class="fleche" aria-hidden="true">›</span></a>' +
+      '<a class="entree" href="#express"><span class="chiffre">10</span><span><b>questions au hasard</b><small>Une série courte, tous thèmes mêlés</small></span><span class="fleche" aria-hidden="true">›</span></a>' +
+      '<a class="entree" href="#revoir"><span class="chiffre">' + rv + '</span><span><b>' + (rv > 1 ? 'questions' : 'question') + ' à revoir</b><small>Celles que vous avez manquées</small></span><span class="fleche" aria-hidden="true">›</span></a>' +
+      '<a class="entree" href="#scores"><span class="chiffre" aria-hidden="true"></span><span><b>Mes scores</b><small>Tests blancs et QCM par thème</small></span><span class="fleche" aria-hidden="true">›</span></a>' +
+      '</nav>' + reprise +
+      '<p class="pied">Fiches, QCM et corrigés du livre <i>Objectif Culture Générale</i>.</p>');
+}
+
+function vueThemes() {
+  return page('<h1>Les 20 thèmes</h1><p class="chapeau">Cinq fiches et trois QCM de vingt questions par thème.</p><ul class="liste">' +
+    TH.map(t => {
+      const f = t.fiches.filter((_, i) => lue(t.n, i + 1)).length, q = [1, 2, 3].filter(g => E.qt[t.n + '-' + g]).length;
+      return '<li><a class="ligne" href="#theme-' + t.n + '"><span class="num">' + t.n + '</span><span class="corps"><b>' + t.titre + '</b><small>' + f + ' fiche' + (f > 1 ? 's' : '') + ' sur 5, ' + q + ' QCM sur 3</small></span></a></li>';
+    }).join('') + '</ul>');
+}
+
+function vueTheme(n) {
+  const t = theme(n); if (!t) return vueAccueil();
+  return page('<p class="surtitre">Thème ' + n + '</p><h1>' + t.titre + '</h1>' +
+    '<h2>Les fiches</h2><ul class="liste">' + t.fiches.map((f, i) =>
+      '<li><a class="ligne" href="#fiche-' + n + '-' + (i + 1) + '"><span class="num clair">' + (i + 1) + '</span><span class="corps"><b>' + f.titre + '</b></span><span class="etat' + (lue(n, i + 1) ? ' fait">lue' : '">à lire') + '</span></a></li>').join('') + '</ul>' +
+    '<h2>Les QCM d\'entraînement</h2><p class="chapeau">Toutes les réponses sont dans les fiches du thème.</p><ul class="liste">' + [1, 2, 3].map(g => {
+      const r = E.qt[n + '-' + g], enc = E.ss && !E.ss.fini && E.ss.cle === 'qcm-' + n + '-' + g;
+      return '<li><a class="ligne" href="#qcm-' + n + '-' + g + '"><span class="num clair">' + g + '</span><span class="corps"><b>QCM n°\u00a0' + g + '</b><small>Vingt questions, quatre par fiche</small></span><span class="etat' + (r ? ' fait">' + r.b + ' / 20' : enc ? '">en cours' : '">à faire') + '</span></a></li>';
+    }).join('') + '</ul>');
+}
+
+function corpsFiche(n, i) {
+  const t = theme(n), f = t.fiches[i - 1];
+  return '<p class="surtitre">Thème ' + n + ', fiche ' + i + ' sur 5</p><h1>' + f.titre + '</h1>' + f.html;
+}
+function vueFiche(n, i) {
+  const t = theme(n); if (!t || !t.fiches[i - 1]) return vueAccueil();
+  const l = lue(n, i);
+  return col('<article class="page fiche">' + corpsFiche(n, i) +
+    '<div class="actions"><button type="button" class="bouton' + (l ? ' coche' : '') + '" data-a="lue" data-t="' + n + '" data-f="' + i + '" aria-pressed="' + l + '">' + (l ? '✓ Fiche lue' : 'Marquer comme lue') + '</button>' +
+    (i < 5 ? '<a class="bouton primaire" href="#fiche-' + n + '-' + (i + 1) + '">Fiche suivante</a>' : '<a class="bouton primaire" href="#qcm-' + n + '-1">Passer au QCM</a>') + '</div></article>');
+}
+
+function blocQuestion(q, choix, corrige, numero, total, enTete) {
+  // choix : indice choisi ou -1 ; corrige : true si la réponse est révélée
+  let h = '<p class="compteur"><span>Question ' + numero + ' sur ' + total + '</span><span>' + (enTete || '') + '</span></p>' +
+    '<div class="avance" aria-hidden="true"><i style="width:' + Math.round(100 * (numero - (corrige ? 0 : 1)) / total) + '%"></i></div>' +
+    '<p class="enonce" id="enonce" tabindex="-1">' + q.s + '</p>';
+  if (q.i) h += '<ol class="items">' + q.i.map(x => '<li>' + x + '</li>').join('') + '</ol>';
+  h += '<div class="options">' + q.o.map((o, k) => {
+    let c = '';
+    if (corrige) c = k === q.a ? ' bonne' : k === choix ? ' fausse' : '';
+    else if (k === choix) c = ' choisie';
+    return '<button type="button" class="option' + c + '" data-a="choix" data-k="' + k + '"' + (corrige ? ' disabled' : '') + ' aria-pressed="' + (k === choix) + '"><span class="lettre">' + L[k] + '</span><span>' + o + '</span></button>';
+  }).join('') + '</div>';
+  return h;
+}
+
+function vueSerie() {
+  const s = E.ss;
+  if (s.fini || s.i >= s.ids.length) return vueBilan();
+  const q = question(s.ids[s.i]), choix = s.rep[s.i] == null ? -1 : s.rep[s.i], fait = choix >= 0;
+  let h = blocQuestion(q, choix, fait, s.i + 1, s.ids.length, s.type === 'qcm' ? '' : q.origine);
+  if (fait) {
+    const ok = choix === q.a;
+    h += '<div class="retour" aria-live="polite"><p class="verdict ' + (ok ? 'ok">Bonne réponse.' : 'ko">La bonne réponse est ' + L[q.a] + '.') + '</p>' +
+      (q.c ? '<p>' + q.c + '</p>' : '') +
+      '<button type="button" class="lien" data-a="fiche" data-t="' + q.ref[0] + '" data-f="' + q.ref[1] + '">' + (q.c ? 'Revoir' : 'L\'explication est dans') + ' la fiche «\u202f' + titreFiche(q.ref) + '\u202f»</button></div>' +
+      '<div class="actions"><button type="button" class="bouton primaire" data-a="suite">' + (s.i + 1 < s.ids.length ? 'Question suivante' : 'Voir mon résultat') + '</button></div>';
+  }
+  return page(h);
+}
+
+function vueBilan() {
+  const s = E.ss, n = s.ids.length, bons = s.ids.filter((id, i) => s.rep[i] === question(id).a).length;
+  const rates = s.ids.map((id, i) => ({q: question(id), r: s.rep[i]})).filter(x => x.r !== x.q.a);
+  const fiches = {};
+  rates.forEach(x => { fiches[x.q.ref.join('-')] = x.q.ref; });
+  let h = '<p class="surtitre">' + s.titre + '</p><h1>Votre résultat</h1><p class="score">' + bons + '<small> / ' + n + '</small></p>';
+  if (!rates.length) h += '<p>Aucune erreur.</p>';
+  else {
+    h += '<p>' + (rates.length > 1 ? 'Les ' + rates.length + ' questions manquées sont gardées' : 'La question manquée est gardée') + ' dans «\u202fÀ revoir\u202f».</p>';
+    h += '<h2>' + (Object.keys(fiches).length > 1 ? 'Fiches à relire' : 'Fiche à relire') + '</h2><ul class="liste">' + Object.values(fiches).map(r =>
+      '<li><button type="button" class="ligne lien" style="width:100%;text-decoration:none;color:inherit;font-weight:400" data-a="fiche" data-t="' + r[0] + '" data-f="' + r[1] + '"><span class="corps"><b>' + titreFiche(r) + '</b><small>' + theme(r[0]).titre + '</small></span><span class="etat">ouvrir</span></button></li>').join('') + '</ul>';
+  }
+  h += '<div class="actions"><button type="button" class="bouton" data-a="refaire">' + (s.type === 'qcm' ? 'Refaire ce QCM' : 'Nouvelle série') + '</button><a class="bouton primaire" href="#' + (s.retour || '') + '">' + (s.type === 'qcm' ? 'Retour au thème' : 'Retour à l\'accueil') + '</a></div>';
+  return page(h);
+}
+
+function vueRevoirVide() {
+  return page('<h1>À revoir</h1><p class="chapeau">Aucune question en attente. Celles que vous manquez dans un QCM ou un test blanc arrivent ici, et en sortent quand vous y répondez juste.</p><div class="actions"><a class="bouton primaire" href="#themes">Choisir un thème</a></div>');
+}
+
+function vueTests() {
+  return page('<h1>Tests blancs</h1><p class="chapeau">Quarante questions, deux par thème, en trente minutes. Un point par bonne réponse, rien pour une erreur.</p><ul class="liste">' +
+    NSU.map(n => {
+      const r = E.tb[n], enc = E.ec && E.ec.n === n;
+      return '<li><a class="ligne" href="#sujet-' + n + '"><span class="num">' + n + '</span><span class="corps"><b>Sujet n°\u00a0' + n + '</b><small>' + (enc ? 'En cours' : r ? 'Passé le ' + jour(r.t) + (r.n > 1 ? ', ' + r.n + ' fois' : '') : 'À passer') + '</small></span><span class="etat' + (r ? ' fait">' + r.d + ' / 40' : '">') + '</span></a></li>';
+    }).join('') + '</ul>');
+}
+
+function vueSujet(n) {
+  if (!SU[n]) return vueTests();
+  if (E.ec && E.ec.n === n) return vueEpreuve();
+  const r = E.tb[n];
+  let h = '<p class="surtitre">Mode concours</p><h1>Sujet n°\u00a0' + n + '</h1>' +
+    '<p>Quarante questions, deux par thème. Une seule réponse exacte par question.</p>' +
+    '<ul><li>Vous avez 30 minutes. Le chronomètre ne s\'arrête pas si vous quittez la page.</li><li>Un point par bonne réponse. Une erreur ne coûte rien, donc ne laissez aucune question sans réponse.</li><li>Vous pouvez revenir sur une question et changer d\'avis jusqu\'à la fin.</li><li>Le corrigé s\'affiche quand vous terminez.</li></ul>';
+  if (E.ec) h += '<p class="chapeau">Le sujet n°\u00a0' + E.ec.n + ' est en cours. Terminez-le avant d\'en commencer un autre.</p><div class="actions"><a class="bouton primaire" href="#sujet-' + E.ec.n + '">Reprendre le sujet n°\u00a0' + E.ec.n + '</a></div>';
+  else h += '<div class="actions">' + (r ? '<a class="bouton" href="#corrige-' + n + '">Revoir mon corrigé (' + r.d + ' / 40)</a>' : '') + '<button type="button" class="bouton primaire" data-a="demarrer" data-n="' + n + '">' + (r ? 'Repasser ce test' : 'Commencer') + '</button></div>';
+  return page(h);
+}
+
+const restant = () => E.ec ? Math.max(0, DUREE - Math.floor((Date.now() - E.ec.debut) / 1000)) : 0;
+function vueEpreuve() {
+  const e = E.ec, s = SU[e.n], q = s.q[e.i];
+  let h = blocQuestion(q, e.rep[e.i], false, e.i + 1, 40, 'Sujet n°\u00a0' + e.n);
+  h += '<div class="actions"><button type="button" class="bouton" data-a="aller-q" data-i="' + (e.i - 1) + '"' + (e.i === 0 ? ' disabled' : '') + '>Précédente</button>' +
+    (e.i < 39 ? '<button type="button" class="bouton primaire" data-a="aller-q" data-i="' + (e.i + 1) + '">Suivante</button>' : '<button type="button" class="bouton primaire" data-a="finir">Terminer le test</button>') + '</div>';
+  h += '<div class="grille" role="group" aria-label="Aller à une question">' + e.rep.map((r, i) =>
+    '<button type="button" data-a="aller-q" data-i="' + i + '" class="' + (r >= 0 ? 'repondue' : '') + (i === e.i ? ' ici' : '') + '" aria-label="Question ' + (i + 1) + (r >= 0 ? ', répondue' : '') + '">' + (i + 1) + '</button>').join('') + '</div>';
+  return page(h);
+}
+
+let filtreErreurs = false;
+function vueCorrige(n) {
+  const s = SU[n], r = E.tb[n];
+  if (!s || !r) return vueSujet(n);
+  const rep = r.rep.split('').map(c => L.indexOf(c));
+  let h = '<p class="surtitre">Mode concours</p><h1>Corrigé du sujet n°\u00a0' + n + '</h1><p class="score">' + r.d + '<small> / 40</small></p>' +
+    '<p class="chapeau">Passé le ' + jour(r.t) + ' en ' + duree(r.dur) + (r.n > 1 ? '. Meilleur score\u00a0: ' + r.b + ' / 40' : '') + '.</p><p>' + s.mot + '</p>' +
+    '<div class="filtres"><button type="button" data-a="filtre" data-v="0" aria-pressed="' + !filtreErreurs + '">Toutes les questions</button><button type="button" data-a="filtre" data-v="1" aria-pressed="' + filtreErreurs + '">Mes erreurs (' + (40 - r.d) + ')</button></div>';
+  h += s.q.map((q, i) => {
+    const c = rep[i], ok = c === q.a;
+    if (filtreErreurs && ok) return '';
+    return '<section class="corr"><p class="tete"><span>Question ' + (i + 1) + '</span><span class="pastille ' + (ok ? 'ok">juste' : c < 0 ? 'vide">sans réponse' : 'ko">erreur') + '</span></p>' +
+      '<p class="enonce">' + q.s + '</p>' + (q.i ? '<ol class="items">' + q.i.map(x => '<li>' + x + '</li>').join('') + '</ol>' : '') +
+      '<p class="rep">Réponse ' + L[q.a] + '\u00a0: <b>' + q.o[q.a] + '</b></p>' + (!ok && c >= 0 ? '<p class="rep">Vous avez répondu ' + L[c] + '\u00a0: <s>' + q.o[c] + '</s></p>' : '') +
+      '<p class="explication">' + q.c + '</p><button type="button" class="lien" data-a="fiche" data-t="' + q.r[0] + '" data-f="' + q.r[1] + '">Fiche «\u202f' + titreFiche(q.r) + '\u202f»</button></section>';
+  }).join('');
+  h += '<div class="actions"><a class="bouton" href="#tests">Tous les tests</a><a class="bouton primaire" href="#revoir">Revoir mes erreurs</a></div>';
+  return page(h);
+}
+
+function vueScores() {
+  const faits = NSU.filter(n => E.tb[n]);
+  const moy = faits.length ? Math.round(10 * faits.reduce((s, n) => s + E.tb[n].d, 0) / faits.length) / 10 : null;
+  let h = '<h1>Mes scores</h1><h2>Tests blancs</h2>';
+  h += faits.length ? '<p class="chapeau">Moyenne\u00a0: ' + String(moy).replace('.', ',') + ' / 40 sur ' + pluriel(faits.length, 'test') + '.</p><table class="scores"><thead><tr><th>Sujet</th><th>Date</th><th class="n">Dernier</th><th class="n">Meilleur</th></tr></thead><tbody>' +
+    faits.map(n => '<tr><td><a href="#corrige-' + n + '">n°\u00a0' + n + '</a></td><td>' + jour(E.tb[n].t) + '</td><td class="n">' + E.tb[n].d + '</td><td class="n">' + E.tb[n].b + '</td></tr>').join('') + '</tbody></table>'
+    : '<p class="chapeau">Aucun test blanc passé pour l\'instant.</p>';
+  h += '<h2>QCM par thème</h2><table class="scores"><thead><tr><th>Thème</th><th class="n">n°\u00a01</th><th class="n">n°\u00a02</th><th class="n">n°\u00a03</th></tr></thead><tbody>' +
+    TH.map(t => '<tr><td><a href="#theme-' + t.n + '">' + t.n + '. ' + t.titre + '</a></td>' + [1, 2, 3].map(g => '<td class="n">' + (E.qt[t.n + '-' + g] ? E.qt[t.n + '-' + g].b : '·') + '</td>').join('') + '</tr>').join('') + '</tbody></table>' +
+    '<p class="chapeau" style="margin-top:10px">Meilleur score sur 20 à chaque QCM.</p>' +
+    '<div class="actions"><button type="button" class="bouton" data-a="raz">Effacer toute ma progression</button></div>';
+  return page(h);
+}
+
+/* ------------------------------------------------------------------ rendu */
+let tic = 0;
+function rendre() {
+  if (!pret) return;
+  const r = route();
+  let h, lieu = '', epreuve = false;
+  switch (r.nom) {
+    case 'themes': h = vueThemes(); lieu = 'Thèmes'; break;
+    case 'theme': h = vueTheme(r.p[0]); lieu = 'Thème ' + r.p[0]; break;
+    case 'fiche': h = vueFiche(r.p[0], r.p[1]); lieu = 'Thème ' + r.p[0] + ', fiche ' + r.p[1]; break;
+    case 'qcm': case 'express': case 'revoir':
+      if (!preparerSerie(r)) { h = vueRevoirVide(); lieu = 'À revoir'; break; }
+      h = vueSerie(); lieu = E.ss.titre; break;
+    case 'tests': h = vueTests(); lieu = 'Tests blancs'; break;
+    case 'sujet': h = vueSujet(r.p[0]); epreuve = !!(E.ec && E.ec.n === r.p[0]); lieu = epreuve ? '' : 'Tests blancs'; break;
+    case 'corrige': h = vueCorrige(r.p[0]); lieu = 'Corrigé'; break;
+    case 'scores': h = vueScores(); lieu = 'Mes scores'; break;
+    default: h = vueAccueil();
+  }
+  vue.innerHTML = h;
+  const accueil = !/^(themes|theme|fiche|qcm|express|revoir|tests|sujet|corrige|scores)$/.test(r.nom);
+  $('#barre').hidden = accueil;
+  $('#lieu').innerHTML = lieu; $('#lieu').hidden = epreuve;
+  $('#chrono').hidden = !epreuve; $('#finir').hidden = !epreuve;
+  $('#retour').textContent = epreuve ? '‹ Quitter' : '‹ Retour';
+  clearInterval(tic);
+  if (epreuve) { battre(); tic = setInterval(battre, 1000); }
+}
+function battre() {
+  if (!E.ec) { clearInterval(tic); return; }
+  const s = restant(), c = $('#chrono');
+  c.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  c.classList.toggle('presse', s <= 120);
+  if (s <= 0) terminer();
+}
+
+/* ------------------------------------------------------------------ séries d'entraînement */
+function preparerSerie(r) {
+  const cle = r.brut;
+  if (E.ss && E.ss.cle === cle) return true;
+  let ids, titre, type = r.nom, retour = '';
+  if (r.nom === 'qcm') {
+    const t = theme(r.p[0]); if (!t || !t.qcm[r.p[1] - 1]) return false;
+    ids = t.qcm[r.p[1] - 1].map((_, i) => r.p[0] + '-' + r.p[1] + '-' + (i + 1));
+    titre = t.titre + ', QCM n°\u00a0' + r.p[1]; retour = 'theme-' + r.p[0];
+  } else if (r.nom === 'express') {
+    const tous = [];
+    TH.forEach(t => t.qcm.forEach((g, gi) => g.forEach((_, i) => tous.push(t.n + '-' + (gi + 1) + '-' + (i + 1)))));
+    ids = [];
+    while (ids.length < 10) { const x = tous[Math.floor(Math.random() * tous.length)]; if (!ids.includes(x)) ids.push(x); }
+    titre = 'Dix questions au hasard';
+  } else {
+    ids = aRevoir().slice(0, 20); if (!ids.length) return false;
+    titre = 'Questions à revoir';
+  }
+  E.ss = {type, cle, titre, ids, i: 0, rep: [], t: Date.now(), retour}; sauver();
+  return true;
+}
+function noter(id, ok) {
+  if (!ok) E.rv[id] = [1, Date.now()];
+  else if (E.rv[id] && E.rv[id][0] === 1) E.rv[id] = [0, Date.now()];
+}
+function cloreSerie() {
+  const s = E.ss; s.fini = true;
+  if (s.type === 'qcm') {
+    const bons = s.ids.filter((id, i) => s.rep[i] === question(id).a).length, k = s.cle.slice(4), a = E.qt[k];
+    E.qt[k] = {b: Math.max(bons, a ? a.b : 0), d: bons, n: (a ? a.n : 0) + 1, t: Date.now()};
+  }
+}
+
+/* ------------------------------------------------------------------ tests blancs */
+function terminer() {
+  const e = E.ec; if (!e) return;
+  const s = SU[e.n], a = E.tb[e.n];
+  let bons = 0;
+  s.q.forEach((q, i) => { const ok = e.rep[i] === q.a; if (ok) bons++; noter('c' + e.n + '-' + (i + 1), ok); });
+  E.tb[e.n] = {b: Math.max(bons, a ? a.b : 0), d: bons, n: (a ? a.n : 0) + 1, t: Date.now(),
+    rep: e.rep.map(x => x < 0 ? '-' : L[x]).join(''), dur: Math.min(DUREE, Math.floor((Date.now() - e.debut) / 1000))};
+  E.ec = null; filtreErreurs = false; sauver();
+  clearInterval(tic); fermerDialogue();
+  aller('corrige-' + e.n); window.scrollTo(0, 0);
+}
+
+/* ------------------------------------------------------------------ fiche par-dessus, confirmation */
+let defilement = 0;
+function ouvrirFiche(t, f) {
+  $('#feuille-corps').innerHTML = corpsFiche(t, f);
+  defilement = window.scrollY;
+  $('#feuille').hidden = false; $('#feuille').scrollTop = 0; document.body.style.overflow = 'hidden';
+  $('#feuille button').focus();
+}
+function fermerFiche() { $('#feuille').hidden = true; document.body.style.overflow = ''; window.scrollTo(0, defilement); }
+let suiteDialogue = null;
+function confirmer(texte, libelle, suite) {
+  $('#dlg-texte').textContent = texte; $('#dlg-oui').textContent = libelle; suiteDialogue = suite;
+  $('#dialogue').hidden = false; $('#dlg-oui').focus();
+}
+function fermerDialogue() { $('#dialogue').hidden = true; suiteDialogue = null; }
+
+/* ------------------------------------------------------------------ actions */
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-a]'); if (!b) return;
+  const d = b.dataset, r = route();
+  switch (d.a) {
+    case 'retour':
+      if (E.ec && r.nom === 'sujet' && E.ec.n === r.p[0]) confirmer('Le chronomètre continue de tourner si vous quittez le test. Vous pourrez le reprendre depuis l\'accueil.', 'Quitter', () => aller('tests'));
+      else aller(parent(r));
+      break;
+    case 'lue': { const k = d.t + '-' + d.f; E.fl[k] = [lue(+d.t, +d.f) ? 0 : 1, Date.now()]; sauver(); garderDefilement(rendre); break; }
+    case 'choix': {
+      const k = +d.k;
+      if (E.ec && r.nom === 'sujet') { E.ec.rep[E.ec.i] = E.ec.rep[E.ec.i] === k ? -1 : k; sauver(); garderDefilement(rendre); }
+      else if (E.ss && E.ss.rep[E.ss.i] == null) { const q = question(E.ss.ids[E.ss.i]); E.ss.rep[E.ss.i] = k; noter(q.id, k === q.a); sauver(); garderDefilement(rendre); }
+      break;
+    }
+    case 'suite': E.ss.i++; if (E.ss.i >= E.ss.ids.length) cloreSerie(); sauver(); rendre(); haut(); break;
+    case 'refaire': { const cle = E.ss.cle; E.ss = null; sauver(); aller(cle); haut(); break; }
+    case 'fiche': ouvrirFiche(+d.t, +d.f); break;
+    case 'fermer-fiche': fermerFiche(); break;
+    case 'demarrer': E.ec = {n: +d.n, debut: Date.now(), rep: Array(40).fill(-1), i: 0}; sauver(); rendre(); haut(); break;
+    case 'aller-q': if (E.ec) { E.ec.i = Math.max(0, Math.min(39, +d.i)); sauverLocal(); rendre(); haut(); } break;
+    case 'finir': {
+      if (!E.ec) break;
+      const vides = E.ec.rep.filter(x => x < 0).length;
+      confirmer(vides ? 'Il reste ' + pluriel(vides, 'question') + ' sans réponse. Terminer le test maintenant\u00a0?' : 'Terminer le test et voir le corrigé\u00a0?', 'Terminer', terminer);
+      break;
+    }
+    case 'filtre': filtreErreurs = d.v === '1'; garderDefilement(rendre); break;
+    case 'raz': confirmer('Effacer les fiches lues, les scores et les questions à revoir\u00a0? Cette action ne peut pas être annulée.', 'Tout effacer', () => { E = defaut(); E.raz = Date.now(); sauver(); aller(''); }); break;
+    case 'dlg-non': fermerDialogue(); break;
+    case 'dlg-oui': { const f = suiteDialogue; fermerDialogue(); if (f) f(); break; }
+  }
+});
+document.addEventListener('keydown', ev => {
+  if (ev.key !== 'Escape') return;
+  if (!$('#dialogue').hidden) fermerDialogue(); else if (!$('#feuille').hidden) fermerFiche();
+});
+function haut() { window.scrollTo(0, 0); const e = $('#enonce'); if (e) e.focus({preventScroll: true}); }
+function garderDefilement(f) { const y = window.scrollY; f(); window.scrollTo(0, y); }
+window.addEventListener('hashchange', () => {
+  if (!$('#feuille').hidden) fermerFiche();
+  if (E.ss && E.ss.fini && E.ss.cle === route().brut) E.ss = null;   // on rouvre une série terminée : on en commence une nouvelle
+  rendre(); window.scrollTo(0, 0);
+});
+
+/* ------------------------------------------------------------------ démarrage */
+async function demarrage(repris) {
+  chargerLocal();
+  if (repris && repris.etat) E = fusion(E, repris.etat);
+  try {
+    const rep = await fetch('data.json'); if (!rep.ok) throw new Error(rep.status);
+    const lignes = await rep.json();
+    TH = lignes.filter(x => x.k === 'theme').sort((a, b) => a.n - b.n);
+    lignes.filter(x => x.k === 'sujet').forEach(s => { SU[s.n] = s; });
+    NSU = Object.keys(SU).map(Number).sort((a, b) => a - b);
+  } catch (e) {
+    vue.querySelector('.chapeau').textContent = 'Le contenu n\'a pas pu être chargé. Vérifiez votre connexion, puis rechargez la page.';
+    return;
+  }
+  if (E.ec && !SU[E.ec.n]) E.ec = null;
+  pret = true;
+  if (E.ec && restant() <= 0) terminer(); else rendre();
+  brancherDistant();
+}
+if (window.claude && window.claude.hot) {
+  window.claude.hot.snapshot(() => ({etat: E}));
+  if (window.claude.hot.ready) window.claude.hot.ready(demarrage); else demarrage(window.claude.hot.data || {});
+} else demarrage({});
+</script>
+</body>
+</html>

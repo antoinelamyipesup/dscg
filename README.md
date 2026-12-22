@@ -21,4 +21,5 @@ Banc d’essai : `node tests/cas-banque.test.js` tire 2 000 jeux par cas, vérif
 
 ## Autres pages
 
+- **Objectif Culture Générale** : application de révision (100 fiches, 1 200 QCM thématiques, 12 tests blancs chronométrés), dans `culture-generale/` : https://antoinelamyipesup.github.io/dscg/culture-generale/
 - **Foot Max +** a déménagé dans son propre dépôt, `footmaxplus` : https://antoinelamyipesup.github.io/footmaxplus/
