@@ -1,0 +1,15 @@
+{
+  "name": "Objectif Culture Générale",
+  "short_name": "Culture G",
+  "description": "Fiches, QCM thématiques et tests blancs de culture générale.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e85112",
+  "theme_color": "#e85112",
+  "icons": [
+    {"src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

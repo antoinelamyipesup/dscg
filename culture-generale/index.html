@@ -6,7 +6,13 @@
 <title>Objectif Culture Générale</title>
 <meta name="description" content="Application de révision de culture générale : 100 fiches de cours, 1 200 QCM thématiques et 12 tests blancs chronométrés avec corrigés.">
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" href="icone-48.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#e85112">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Culture G">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -155,6 +161,15 @@ table.scores td.n{text-align:right}
 .dialogue{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:18px}
 .dialogue .boite{background:var(--fond);border-radius:16px;padding:20px;max-width:24rem;width:100%}
 .dialogue p{margin:0}
+/* invitation à poser l'appli sur l'écran d'accueil */
+.invite{position:fixed;left:12px;right:12px;bottom:12px;z-index:15;max-width:34rem;margin:0 auto;display:flex;gap:14px;align-items:flex-start;padding:16px 40px 16px 16px;background:var(--fond);border:1px solid var(--trait);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.invite img{flex:none;width:60px;height:60px;border-radius:14px}
+.invite .titre{font-family:var(--titres);font-weight:700;margin:0 0 4px;line-height:1.25}
+.invite p{margin:0 0 10px;font-size:.92rem;line-height:1.45}
+.invite svg{width:1.05em;height:1.05em;vertical-align:-.15em;color:var(--accent-texte)}
+.invite .actions{margin-top:0;gap:8px}
+.invite .bouton{flex:0 1 auto;min-height:40px;padding:6px 16px;font-size:.92rem}
+.invite .fermer{position:absolute;top:6px;right:8px;background:none;border:0;font-size:1.5rem;line-height:1;padding:6px;cursor:pointer;color:var(--encre2)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -181,6 +196,20 @@ table.scores td.n{text-align:right}
   <div class="tete"><div class="colonne"><span class="surtitre" style="margin:0">Fiche de cours</span><button type="button" class="lien" data-a="fermer-fiche">Fermer</button></div></div>
   <div class="colonne"><article class="page fiche" id="feuille-corps"></article></div>
 </div>
+
+<aside class="invite" id="invite" role="dialog" aria-labelledby="invite-titre" hidden>
+  <img src="icone-180.png" alt="" width="60" height="60">
+  <div>
+    <p class="titre" id="invite-titre">Gardez l'appli sous la main</p>
+    <p id="invite-ios">Touchez le bouton Partager <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg> de votre navigateur, puis «&#8239;Sur l'écran d'accueil&#8239;». L'icône orange se range avec vos applications.</p>
+    <p id="invite-android">Ouvrez le menu de votre navigateur, puis «&#8239;Ajouter à l'écran d'accueil&#8239;». L'icône orange se range avec vos applications.</p>
+    <div class="actions">
+      <button type="button" class="bouton primaire" id="invite-installer" data-a="invite-installer" hidden>Installer</button>
+      <button type="button" class="bouton" data-a="invite-fermer">Plus tard</button>
+    </div>
+  </div>
+  <button type="button" class="fermer" data-a="invite-fermer" aria-label="Fermer">×</button>
+</aside>
 
 <div class="dialogue" id="dialogue" role="dialog" aria-modal="true" hidden>
   <div class="boite">
@@ -319,7 +348,7 @@ function vueAccueil() {
       '<a class="entree" href="#revoir"><span class="chiffre">' + rv + '</span><span><b>' + (rv > 1 ? 'questions' : 'question') + ' à revoir</b><small>Celles que vous avez manquées</small></span><span class="fleche" aria-hidden="true">›</span></a>' +
       '<a class="entree" href="#scores"><span class="chiffre" aria-hidden="true"></span><span><b>Mes scores</b><small>Tests blancs et QCM par thème</small></span><span class="fleche" aria-hidden="true">›</span></a>' +
       '</nav>' + reprise +
-      '<p class="pied">Fiches, QCM et corrigés du livre <i>Objectif Culture Générale</i>.</p>');
+      '<p class="pied">Fiches, QCM et corrigés du livre <i>Objectif Culture Générale</i>.' + (invitable() ? '<br><button type="button" class="lien" data-a="invite-ouvrir" style="font-weight:400;margin-top:6px">Mettre l\'appli sur l\'écran d\'accueil</button>' : '') + '</p>');
 }
 
 function vueThemes() {
@@ -567,6 +596,30 @@ function confirmer(texte, libelle, suite) {
 }
 function fermerDialogue() { $('#dialogue').hidden = true; suiteDialogue = null; }
 
+/* ------------------------------------------------------------------ invitation « écran d'accueil »
+   Proposée une fois, sur téléphone ou tablette, hors de la fenêtre de Claude et tant que l'appli n'est pas déjà installée. */
+const CLE_INVITE = 'ocg-invitation';
+let installeur = null;                                   // proposé par Chrome sur Android
+window.addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); installeur = ev; if (!$('#invite').hidden) $('#invite-installer').hidden = false; });
+function appareil() {
+  const u = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+  return /Android/.test(u) ? 'android' : '';
+}
+function invitable() {
+  let encadree = true; try { encadree = window.self !== window.top; } catch (e) {}
+  const installee = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  return !encadree && !installee && !!appareil();
+}
+function inviter(demande) {
+  if (!invitable()) return;
+  if (!demande) { try { if (localStorage.getItem(CLE_INVITE)) return; } catch (e) {} }
+  const ios = appareil() === 'ios';
+  $('#invite-ios').hidden = !ios; $('#invite-android').hidden = ios; $('#invite-installer').hidden = !installeur;
+  $('#invite').hidden = false;
+}
+function fermerInvitation() { $('#invite').hidden = true; try { localStorage.setItem(CLE_INVITE, String(Date.now())); } catch (e) {} }
+
 /* ------------------------------------------------------------------ actions */
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-a]'); if (!b) return;
@@ -597,6 +650,9 @@ document.addEventListener('click', ev => {
     }
     case 'filtre': filtreErreurs = d.v === '1'; garderDefilement(rendre); break;
     case 'raz': confirmer('Effacer les fiches lues, les scores et les questions à revoir\u00a0? Cette action ne peut pas être annulée.', 'Tout effacer', () => { E = defaut(); E.raz = Date.now(); sauver(); aller(''); }); break;
+    case 'invite-ouvrir': inviter(true); break;
+    case 'invite-fermer': fermerInvitation(); break;
+    case 'invite-installer': if (installeur) { installeur.prompt(); installeur = null; } fermerInvitation(); break;
     case 'dlg-non': fermerDialogue(); break;
     case 'dlg-oui': { const f = suiteDialogue; fermerDialogue(); if (f) f(); break; }
   }
@@ -630,6 +686,7 @@ async function demarrage(repris) {
   if (E.ec && !SU[E.ec.n]) E.ec = null;
   pret = true;
   if (E.ec && restant() <= 0) terminer(); else rendre();
+  setTimeout(() => { if (route().nom === 'accueil') inviter(false); }, 1200);
   brancherDistant();
 }
 if (window.claude && window.claude.hot) {
