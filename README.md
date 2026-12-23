@@ -22,4 +22,5 @@ Banc d’essai : `node tests/cas-banque.test.js` tire 2 000 jeux par cas, vérif
 ## Autres pages
 
 - **Objectif Culture Générale** : application de révision (100 fiches, 1 200 QCM thématiques, 12 tests blancs chronométrés), dans `culture-generale/` : https://dscg-one.vercel.app/culture-generale/ (Vercel) ou https://antoinelamyipesup.github.io/dscg/culture-generale/ (GitHub Pages). La page invite à poser son icône sur l'écran d'accueil du téléphone.
+- **Objectif 600, l'appli** : application de révisions du TAGE MAGE® tirée du livre « Objectif 600 au TAGE MAGE® » (539 questions corrigées, sous-tests chronométrés, mode concours, tirs au but, échauffements, fiches), dans `objectif-600/` : https://antoinelamyipesup.github.io/dscg/objectif-600/ (GitHub Pages). Hébergée ici pour l'instant ; elle est aussi dans le dépôt `tagemage`.
 - **Foot Max +** a déménagé dans son propre dépôt, `footmaxplus` : https://antoinelamyipesup.github.io/footmaxplus/
