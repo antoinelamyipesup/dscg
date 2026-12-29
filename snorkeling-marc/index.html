@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Où plonge-t-on, Marc ?</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Une appli pour choisir une destination de snorkeling proche de la France selon les animaux marins que l'on rêve de voir : tortues, raies, mérous, dauphins, poulpes, barracudas, phoques moines, murènes, bancs de poissons. On coche jusqu'à trois animaux dans des hublots et l'appli propose une ou deux îles parmi dix, avec le spot, la saison et le trajet. Décor illustré de vacances et de fonds marins, réponses en cartes postales. Sélecteur de voyage, quiz de destination plongée.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Caprasimo&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{ /* Plan : une descente. En haut la carte postale de vacances (ciel, pins, voilier) ; sous la ligne d'eau la plongée (rayons, bulles, hublots) ; les réponses remontent en cartes postales couleur sable. Un seul monde visuel, assumé. */
+  color-scheme:light;
+  --soleil:#ffcf5c; --lagon:#22b8c0; --mer:#0b6f93; --abysse:#05283f; --encre:#06324a; --ecume:#f3fbf9; --sable:#fbf0d6; --corail:#ff6f59;
+  --titre:"Caprasimo","Cooper Black",Georgia,serif; --texte:"Albert Sans","Avenir Next","Segoe UI",system-ui,sans-serif; --main:"Caveat","Bradley Hand","Segoe Print",cursive;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--abysse);color:var(--ecume);font:400 16px/1.55 var(--texte);overflow-x:hidden}
+h1,h2,h3{font-family:var(--titre);font-weight:400;text-wrap:balance;margin:0;line-height:1.08}
+p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--soleil);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Bestiaire : un dessin par animal, réutilisé partout -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<symbol id="p-poisson" viewBox="0 0 36 16">
+  <path d="M1 8C7 1 19 1 27 8 19 15 7 15 1 8Z M26 8l9-6-2 6 2 6Z" fill="currentColor"/>
+  <circle cx="7.5" cy="6.6" r="1.4" fill="#06324a"/>
+</symbol>
+
+<symbol id="a-tortue" viewBox="0 0 120 120">
+  <g transform="rotate(-24 60 62)">
+    <g fill="#8fc48a">
+      <path d="M44 48C28 32 13 34 8 48c12 0 24 5 35 11Z"/>
+      <path d="M76 48c16-16 31-14 36 0-12 0-24 5-35 11Z"/>
+      <path d="M46 84c-10 7-13 15-9 23 6-6 13-12 18-19Z"/>
+      <path d="M74 84c10 7 13 15 9 23-6-6-13-12-18-19Z"/>
+      <path d="M60 98l-4-8h8Z"/>
+      <ellipse cx="60" cy="25" rx="10.5" ry="13"/>
+    </g>
+    <circle cx="55" cy="21" r="1.8" fill="#06324a"/><circle cx="65" cy="21" r="1.8" fill="#06324a"/>
+    <ellipse cx="60" cy="63" rx="25" ry="31" fill="#2f7d5c"/>
+    <ellipse cx="60" cy="63" rx="20" ry="26" fill="#4fa377"/>
+    <g fill="none" stroke="#2f7d5c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M60 46l9 6v13l-9 6-9-6V52Z"/>
+      <path d="M60 46v-8M69 52l9-5M69 65l10 4M60 71v17M51 65l-10 4M51 52l-9-5"/>
+    </g>
+  </g>
+</symbol>
+
+<symbol id="a-raie" viewBox="0 0 120 120">
+  <g transform="rotate(14 60 60)">
+    <path d="M61 82c3 10 2 22 8 34" fill="none" stroke="#6d8798" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M60 18c14 13 36 22 54 28-18 8-34 22-48 36-3 3-9 3-12 0C40 68 24 54 6 46c18-6 40-15 54-28Z" fill="#8fa9ba"/>
+    <path d="M60 30c9 9 22 15 34 19-12 6-22 15-32 25-1 1-3 1-4 0-10-10-20-19-32-25 12-4 25-10 34-19Z" fill="#a9c0ce"/>
+    <circle cx="52" cy="40" r="2.6" fill="#06324a"/><circle cx="68" cy="40" r="2.6" fill="#06324a"/>
+    <g fill="#e6f0f4" opacity=".8"><circle cx="46" cy="52" r="2"/><circle cx="74" cy="52" r="2"/><circle cx="60" cy="60" r="2.2"/><circle cx="34" cy="48" r="1.6"/><circle cx="86" cy="48" r="1.6"/></g>
+  </g>
+</symbol>
+
+<symbol id="a-merou" viewBox="0 0 120 120">
+  <path d="M38 44l5-14 6 10 5-12 6 11 5-10 6 12 5-8 6 14Z" fill="#6c4f3a"/>
+  <path d="M64 86l6 12 8-12Z" fill="#6c4f3a"/>
+  <path d="M12 66c6-20 26-32 48-30 16 2 28 9 36 18l16-12c-3 12-3 26 0 38L96 68c-8 12-24 20-42 20-18 0-34-8-42-22Z" fill="#92705a"/>
+  <path d="M20 74c10 9 22 13 34 13 16 0 30-7 38-17-10 6-24 9-38 9-12 0-24-2-34-5Z" fill="#b99a80"/>
+  <g fill="#c9ad92" opacity=".75"><ellipse cx="58" cy="52" rx="6" ry="4"/><ellipse cx="76" cy="58" rx="5" ry="3.5"/><ellipse cx="46" cy="64" rx="4" ry="3"/><ellipse cx="68" cy="70" rx="5" ry="3"/><ellipse cx="88" cy="64" rx="3.5" ry="2.5"/></g>
+  <path d="M50 68c8-4 16 0 19 8-8 2-15 0-19-8Z" fill="#6c4f3a"/>
+  <circle cx="30" cy="54" r="5.5" fill="#fff"/><circle cx="29" cy="54" r="2.8" fill="#06324a"/>
+  <path d="M12 66c7 4 14 6 22 5" fill="none" stroke="#4d3828" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+
+<symbol id="a-dauphin" viewBox="0 0 120 120">
+  <g transform="rotate(-8 60 60)">
+    <path d="M60 40c-3-12-11-17-19-18 6 7 7 14 5 21Z" fill="#547b97"/>
+    <path d="M110 58c-5-5-10-6-15-6-5-8-16-14-29-14-19 0-35 12-45 31-4 2-10 2-15-1 4 7 6 14 4 23 7-4 13-10 17-17 10-11 22-15 35-13 12 2 24 2 34-2 5 0 10 0 14-1Z" fill="#6c95b1"/>
+    <path d="M104 59c-10 5-24 6-38 4-12-2-25 2-35 12 11-6 23-7 35-5 14 1 28-2 38-11Z" fill="#d6e6ee"/>
+    <path d="M80 62c-1 9-7 16-14 18 2-7 3-13 4-19Z" fill="#547b97"/>
+    <circle cx="92" cy="54" r="2.1" fill="#06324a"/>
+  </g>
+</symbol>
+
+<symbol id="a-poulpe" viewBox="0 0 120 120">
+  <g fill="none" stroke="#d9634c" stroke-width="8.5" stroke-linecap="round">
+    <path d="M42 56C30 64 22 78 13 76c-6-2-4-10 2-8"/>
+    <path d="M48 60c-6 14-12 28-22 34-6 3-10-2-6-6"/>
+    <path d="M56 62c-2 16-4 30-10 40-4 6-10 2-6-2"/>
+    <path d="M78 56c12 8 20 22 29 20 6-2 4-10-2-8"/>
+    <path d="M72 60c6 14 12 28 22 34 6 3 10-2 6-6"/>
+    <path d="M64 62c2 16 4 30 10 40 4 6 10 2 6-2"/>
+  </g>
+  <path d="M60 14c19 0 29 15 27 31-1 12-9 19-27 19s-26-7-27-19c-2-16 8-31 27-31Z" fill="#ec7a62"/>
+  <g fill="#f6a593" opacity=".8"><circle cx="48" cy="26" r="3"/><circle cx="60" cy="22" r="2.4"/><circle cx="72" cy="27" r="3"/><circle cx="66" cy="33" r="1.8"/></g>
+  <ellipse cx="50" cy="45" rx="5.5" ry="6.5" fill="#fff"/><ellipse cx="70" cy="45" rx="5.5" ry="6.5" fill="#fff"/>
+  <rect x="47" y="44" width="6" height="3.4" rx="1.7" fill="#06324a"/><rect x="67" y="44" width="6" height="3.4" rx="1.7" fill="#06324a"/>
+</symbol>
+
+<symbol id="a-barracuda" viewBox="0 0 120 120">
+  <g id="barra" transform="rotate(-14 60 60)">
+    <path d="M48 53l6-8 6 8ZM80 55l5-7 5 8ZM80 67l5 8 5-8Z" fill="#6c8795"/>
+    <path d="M4 60c14-8 36-11 60-9 16 1 30 4 38 8l14-10c-3 8-3 16 0 24l-14-10c-8 4-22 7-38 8-24 2-46-3-60-11Z" fill="#c3d2da"/>
+    <path d="M8 58c14-7 34-9 56-7 16 1 30 4 38 8-12-3-26-4-40-4-20 0-38 1-54 3Z" fill="#6c8795"/>
+    <path d="M4 60l18 3-14 3Z" fill="#9fb3be"/>
+    <g stroke="#55707d" stroke-width="2.4" stroke-linecap="round"><path d="M36 54l-2 6M46 53l-2 7M56 53l-2 7M66 54l-2 7M76 55l-2 6M86 57l-2 5"/></g>
+    <circle cx="19" cy="57.5" r="2.6" fill="#fff"/><circle cx="18.6" cy="57.5" r="1.4" fill="#06324a"/>
+  </g>
+  <use href="#barra" transform="translate(30 34) scale(.62)" opacity=".75"/>
+</symbol>
+
+<symbol id="a-phoque" viewBox="0 0 120 120">
+  <path d="M10 60c1-12 12-20 26-18 18-6 42-2 58 13 6 5 12 6 20 1-3 9-1 18-7 26-5-5-11-7-17-8-16 11-42 14-58 6-12-5-22-10-22-20Z" fill="#857b6e"/>
+  <path d="M18 70c14 12 38 16 64 6-20 3-44 2-64-6Z" fill="#c4baab"/>
+  <path d="M46 76c-1 11-7 19-16 21 2-8 4-15 6-21Z" fill="#6b6257"/>
+  <circle cx="24" cy="54" r="2.6" fill="#06324a"/><circle cx="24.8" cy="53.2" r=".8" fill="#fff"/>
+  <ellipse cx="11" cy="59" rx="2.6" ry="2" fill="#3d362f"/>
+  <g stroke="#f3ece2" stroke-width="1.2" stroke-linecap="round"><path d="M15 62l-8 5M16 63l-6 8M17 64l-3 9"/></g>
+</symbol>
+
+<symbol id="a-murene" viewBox="0 0 120 120">
+  <path d="M94 110C98 86 72 82 62 68 52 54 60 44 44 38" fill="none" stroke="#c39632" stroke-width="18" stroke-linecap="round"/>
+  <path d="M94 110C98 86 72 82 62 68 52 54 60 44 44 38" fill="none" stroke="#e0bb55" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 13"/>
+  <path d="M50 30c-10-6-24-3-33 6l14 4-11 7c9 5 22 4 31-2 4-4 4-11-1-15Z" fill="#c39632"/>
+  <path d="M19 37l5 1-3-4ZM22 46l5-2-2 5Z" fill="#fff"/>
+  <circle cx="36" cy="33" r="3" fill="#fff"/><circle cx="35.4" cy="33" r="1.6" fill="#06324a"/>
+  <path d="M58 120c2-18 16-28 34-26 16 2 26 12 28 26Z" fill="#234a60"/>
+  <path d="M70 120c2-10 10-16 22-15" fill="none" stroke="#2f5f79" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+
+<symbol id="a-banc" viewBox="0 0 120 120">
+  <use href="#p-poisson" x="12" y="24" width="42" height="19" style="color:#f6d365"/>
+  <use href="#p-poisson" x="62" y="14" width="46" height="21" style="color:#e8f1f4"/>
+  <use href="#p-poisson" x="30" y="50" width="52" height="23" style="color:#ff9a6b"/>
+  <use href="#p-poisson" x="80" y="46" width="34" height="15" style="color:#f6d365"/>
+  <use href="#p-poisson" x="8" y="82" width="40" height="18" style="color:#e8f1f4"/>
+  <use href="#p-poisson" x="58" y="84" width="46" height="21" style="color:#f6d365"/>
+</symbol>
+</defs>
+</svg>
+
+<!-- ============ Au-dessus de l'eau ============ -->
+<style>
+.ciel{position:relative;background:linear-gradient(180deg,#86d1e8 0%,#c5ecee 58%,#ffeecb 100%);color:var(--encre);padding-top:26px;overflow:hidden}
+.hero{position:relative;z-index:2;max-width:720px;margin:0 auto;padding:0 20px}
+.mot{display:inline-block;font:700 24px/1.1 var(--main);transform:rotate(-2deg);padding:0 4px 3px;background:linear-gradient(transparent 62%,rgba(255,111,89,.55) 62% 92%,transparent 92%)}
+h1{font-size:clamp(39px,10.6vw,68px);letter-spacing:-.01em;margin-top:8px}
+.chapo{font-size:17.5px;font-weight:500;line-height:1.45;max-width:33ch;margin-top:12px}
+.horizon{display:flex;justify-content:flex-end;margin-top:-18px}
+.ile{flex:none;display:block;width:max(100%,600px);max-width:1000px;height:auto}
+@media (min-width:1000px){.horizon{justify-content:center}}
+.surface{position:relative;height:58px;background:linear-gradient(180deg,#5ad4d1,#22b8c0)}
+.surface .vague{position:absolute;left:0;bottom:-1px;width:100%;height:30px;display:block}
+.tuba{position:absolute;left:15%;bottom:16px;width:38px;height:54px;transform-origin:50% 90%;animation:flotte 4.5s ease-in-out infinite alternate}
+@keyframes flotte{from{transform:translateY(0) rotate(8deg)}to{transform:translateY(4px) rotate(15deg)}}
+</style>
+<header class="ciel">
+  <div class="hero">
+    <p class="mot">Pour Marc, de la part de Bertille</p>
+    <h1>Marc, on part nager avec qui&nbsp;?</h1>
+    <p class="chapo">Choisis jusqu'à trois animaux que tu rêves de croiser. Je te dis où poser nos palmes.</p>
+  </div>
+  <div class="horizon">
+    <svg class="ile" viewBox="0 0 800 200" aria-hidden="true">
+      <circle cx="600" cy="92" r="80" fill="#fff6cf" opacity=".6"/>
+      <circle cx="600" cy="92" r="46" fill="#ffcf5c"/>
+      <g fill="#fff" opacity=".88">
+        <path d="M96 76a18 18 0 0 1 34-8 22 22 0 0 1 42 6 14 14 0 0 1 2 28H98a13 13 0 0 1-2-26Z"/>
+        <path d="M352 40a14 14 0 0 1 26-6 17 17 0 0 1 32 5 11 11 0 0 1 2 22h-58a10 10 0 0 1-2-21Z"/>
+      </g>
+      <g fill="none" stroke="#06324a" stroke-width="2.6" stroke-linecap="round"><path d="M452 70q8-8 14 0 6-8 14 0"/><path d="M500 46q6-6 10 0 4-6 10 0"/></g>
+      <path d="M0 200v-22c40-16 92-18 140-4 22 6 38 16 52 26Z" fill="#8fd0d2"/>
+      <g transform="translate(372 200)"><path d="M-30-11h60L21 0h-42Z" fill="#06324a"/><path d="M1-14v-66l36 66Z" fill="#fff"/><path d="M-4-14v-48l-26 48Z" fill="#ff6f59"/></g>
+      <path d="M452 200c24-28 58-50 96-50 32-34 92-46 142-26 40-8 86 14 110 36v40Z" fill="#2c7a64"/>
+      <path d="M500 200c20-20 56-34 90-32 40-18 110-18 150 2 26 6 46 16 60 22v8Z" fill="#409475"/>
+      <path d="M440 200c28-11 80-13 132 0Z" fill="#f7e3b0"/>
+      <g transform="translate(496 197)"><path d="M0 0v-28" stroke="#06324a" stroke-width="2.6"/><path d="M-19-26a19 15 0 0 1 38 0Z" fill="#ff6f59"/><path d="M-6-26a6 15 0 0 1 12 0Z" fill="#fff"/></g>
+      <g transform="translate(606 150)"><rect x="-13" y="-15" width="26" height="17" fill="#fffaf0"/><path d="M-16-15 0-28l16 13Z" fill="#ff6f59"/><rect x="-3" y="-9" width="6" height="11" fill="#06324a"/></g>
+      <g fill="#1d5a48">
+        <g transform="translate(672 118)"><rect x="-2" width="4" height="24"/><ellipse cy="-2" rx="27" ry="11"/></g>
+        <g transform="translate(732 126)"><rect x="-2" width="4" height="20"/><ellipse cy="-2" rx="21" ry="9"/></g>
+        <g transform="translate(556 146)"><rect x="-1.5" width="3" height="15"/><ellipse cy="-2" rx="16" ry="7"/></g>
+      </g>
+    </svg>
+  </div>
+  <div class="surface">
+    <svg class="tuba" viewBox="0 0 38 54" aria-hidden="true">
+      <ellipse cx="19" cy="48" rx="16" ry="4" fill="none" stroke="#fff" stroke-width="2" opacity=".85"/>
+      <path d="M19 48V10" stroke="#ff6f59" stroke-width="8" stroke-linecap="round"/>
+      <path d="M19 20v7" stroke="#fff" stroke-width="8"/>
+      <path d="M19 9v2" stroke="#06324a" stroke-width="8" stroke-linecap="round"/>
+    </svg>
+    <svg class="vague" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 22C100 6 200 6 300 22s200 16 300 0 200-16 300 0 200 16 300 0v18H0Z" fill="#19a7b8"/>
+      <path d="M0 22C100 6 200 6 300 22s200 16 300 0 200-16 300 0 200 16 300 0" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>
+    </svg>
+  </div>
+</header>
+
+<!-- ============ Sous l'eau ============ -->
+<style>
+.mer{position:relative;background:linear-gradient(180deg,#19a7b8 0,#0d86a6 13%,#0a6189 38%,#07446b 68%,#05283f 100%);overflow:hidden}
+.rayons{position:absolute;inset:0 0 auto 0;height:760px;pointer-events:none}
+.rayons i{position:absolute;top:-60px;left:var(--x);width:var(--l);height:780px;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 88%);transform:skewX(-17deg);filter:blur(7px);animation:rayon var(--d) ease-in-out infinite alternate}
+@keyframes rayon{from{opacity:.35}to{opacity:1}}
+.bulles span{position:absolute;left:var(--x);top:var(--y);width:var(--t);height:var(--t);border-radius:50%;border:1.5px solid rgba(255,255,255,.6);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.55),rgba(255,255,255,.04) 62%);opacity:0;pointer-events:none;animation:bulle var(--d) linear infinite;animation-delay:var(--r)}
+@keyframes bulle{0%{transform:translate(0,0) scale(.6);opacity:0}12%{opacity:.85}80%{opacity:.6}100%{transform:translate(16px,-470px) scale(1.15);opacity:0}}
+.nageurs svg{position:absolute;left:-150px;top:var(--y);width:var(--l);opacity:.2;color:#bfe9ee;pointer-events:none;animation:traverse var(--d) linear infinite;animation-delay:var(--r)}
+@keyframes traverse{to{transform:translateX(calc(100vw + 320px))}}
+.contenu{position:relative;z-index:2;max-width:720px;margin:0 auto;padding:6px 16px 0}
+section{padding:30px 0 8px}
+h2{font-size:clamp(28px,7.4vw,40px);color:#fff}
+.sous{margin-top:8px;color:rgba(243,251,249,.9);max-width:60ch}
+</style>
+<main class="mer">
+  <div class="rayons" aria-hidden="true">
+    <i style="--x:6%;--l:70px;--d:7s"></i><i style="--x:28%;--l:120px;--d:9s"></i><i style="--x:52%;--l:60px;--d:6s"></i><i style="--x:70%;--l:140px;--d:11s"></i><i style="--x:92%;--l:80px;--d:8s"></i>
+  </div>
+  <div class="bulles" aria-hidden="true">
+    <span style="--x:7%;--y:520px;--t:10px;--d:9s;--r:-2s"></span><span style="--x:90%;--y:640px;--t:14px;--d:11s;--r:-6s"></span><span style="--x:16%;--y:980px;--t:8px;--d:8s;--r:-1s"></span><span style="--x:82%;--y:1180px;--t:16px;--d:12s;--r:-4s"></span><span style="--x:4%;--y:1500px;--t:12px;--d:10s;--r:-7s"></span><span style="--x:94%;--y:1720px;--t:9px;--d:9s;--r:-3s"></span><span style="--x:12%;--y:2080px;--t:15px;--d:12s;--r:-5s"></span><span style="--x:86%;--y:2360px;--t:10px;--d:8s;--r:-1s"></span><span style="--x:8%;--y:2700px;--t:13px;--d:11s;--r:-8s"></span><span style="--x:91%;--y:3000px;--t:11px;--d:10s;--r:-2s"></span><span style="--x:50%;--y:3300px;--t:9px;--d:9s;--r:-4s"></span><span style="--x:22%;--y:3600px;--t:14px;--d:12s;--r:-6s"></span>
+  </div>
+  <div class="nageurs" aria-hidden="true">
+    <svg style="--y:430px;--l:120px;--d:46s;--r:-8s" viewBox="0 0 120 50"><g transform="translate(120 0) scale(-1 1)"><use href="#p-poisson" x="0" y="4" width="34" height="15"/><use href="#p-poisson" x="40" y="20" width="40" height="18"/><use href="#p-poisson" x="84" y="2" width="30" height="13"/><use href="#p-poisson" x="14" y="32" width="28" height="12"/></g></svg>
+    <svg style="--y:1650px;--l:150px;--d:62s;--r:-30s" viewBox="0 0 120 50"><g transform="translate(120 0) scale(-1 1)"><use href="#p-poisson" x="6" y="8" width="38" height="17"/><use href="#p-poisson" x="52" y="24" width="44" height="20"/><use href="#p-poisson" x="80" y="2" width="30" height="13"/></g></svg>
+    <svg style="--y:2900px;--l:110px;--d:54s;--r:-12s" viewBox="0 0 120 50"><g transform="translate(120 0) scale(-1 1)"><use href="#p-poisson" x="0" y="10" width="40" height="18"/><use href="#p-poisson" x="48" y="0" width="32" height="14"/><use href="#p-poisson" x="60" y="28" width="46" height="20"/></g></svg>
+  </div>
+
+  <div class="contenu">
+
+    <!-- ---- Les hublots ---- -->
+    <style>
+    .barre{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;margin-top:10px;font-size:15px;min-height:36px}
+    #compteur{font-weight:600}
+    .pilule{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:6px 15px;font-weight:600;font-size:14px;cursor:pointer}
+    .pilule:hover{background:rgba(255,255,255,.24)}
+    .hublots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px;margin-top:18px}
+    @media (min-width:640px){.hublots{gap:28px 30px}}
+    .hublot{background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;border-radius:18px;-webkit-tap-highlight-color:transparent}
+    .verre{position:relative;width:100%;max-width:136px;aspect-ratio:1;border-radius:50%;border:5px solid #f3e2b3;background:radial-gradient(circle at 34% 28%,#86e8e0 0,#2ab0c3 46%,#0b6a90 100%);box-shadow:0 9px 18px rgba(2,24,40,.36),inset 0 0 0 2px rgba(6,50,74,.22),inset 0 -12px 18px rgba(4,40,62,.34);transition:transform .25s,border-color .25s}
+    .verre::before{content:"";position:absolute;top:9%;left:15%;width:27%;height:13%;border-radius:50%;background:rgba(255,255,255,.38);transform:rotate(-30deg)}
+    .verre svg{position:absolute;inset:9%;width:82%;height:82%;overflow:visible}
+    .hublot:hover .verre{transform:translateY(-2px)}
+    .hublot[aria-pressed="true"] .verre{border-color:var(--corail);transform:translateY(-3px) scale(1.04)}
+    .hublot[aria-pressed="true"] .verre svg{animation:nage 3.2s ease-in-out infinite alternate}
+    @keyframes nage{from{transform:rotate(-4deg) translateY(1px)}to{transform:rotate(4deg) translateY(-2px)}}
+    .hublot[aria-pressed="true"] .verre::after{content:"✓";position:absolute;right:-5px;top:-5px;width:27px;height:27px;border-radius:50%;background:var(--corail);color:var(--encre);font:700 15px/27px var(--texte);text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+    .hublot:disabled{opacity:.4;cursor:not-allowed}
+    .nom{font-weight:600;font-size:14.5px;line-height:1.2;text-align:center}
+    .aller{display:block;margin:22px auto 0;background:var(--corail);color:var(--encre);border:0;border-radius:999px;padding:12px 22px;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 8px 18px rgba(2,24,40,.35)}
+    .aller:hover{filter:brightness(1.06)}
+    </style>
+    <section aria-labelledby="t-choix">
+      <h2 id="t-choix">Tes rencontres rêvées</h2>
+      <div class="barre">
+        <span id="compteur" aria-live="polite">Jusqu'à trois animaux</span>
+        <button class="pilule" id="effacer" type="button">Tout effacer</button>
+      </div>
+      <div class="hublots" id="hublots">
+        <button class="hublot" type="button" id="h-tortue" data-a="tortue" aria-pressed="false"><span class="verre"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#a-tortue"/></svg></span><span class="nom">Tortues</span></button>
+        <button class="hublot" type="button" id="h-raie" data-a="raie" aria-pressed="false"><span class="verre"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#a-raie"/></svg></span><span class="nom">Raies</span></button>
+        <button class="hublot" type="button" id="h-dauphin" data-a="dauphin" aria-pressed="false"><span class="verre"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#a-dauphin"/></svg></span><span class="nom">Dauphins</span></button>
+        <button class="hublot" type="button" id="h-merou" data-a="merou" aria-pressed="false"><span class="verre"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#a-merou"/></svg></span><span class="nom">Mérous</span></button>
+        <button class="hublot" type="button" id="h-poulpe" data-a="poulpe" aria-pressed="false"><span class="verre"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#a-poulpe"/></svg></span><span class="nom">Poulpes</span></button>
+        <button class="hublot" type="button" id="h-barracuda" data-a="barracuda" aria-pressed="false"><span class="verre"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#a-barracuda"/></svg></span><span class="nom">Barracudas</span></button>
+        <button class="hublot" type="button" id="h-phoque" data-a="phoque" aria-pressed="false"><span class="verre"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#a-phoque"/></svg></span><span class="nom">Phoques moines</span></button>
+        <button class="hublot" type="button" id="h-murene" data-a="murene" aria-pressed="false"><span class="verre"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#a-murene"/></svg></span><span class="nom">Murènes</span></button>
+        <button class="hublot" type="button" id="h-banc" data-a="banc" aria-pressed="false"><span class="verre"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#a-banc"/></svg></span><span class="nom">Bancs de poissons</span></button>
+      </div>
+      <button class="aller" id="aller" type="button">Voir où l'on part ↓</button>
+    </section>
+
+    <!-- ---- Les cartes postales ---- -->
+    <style>
+    .cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 22px;margin-top:20px;align-items:start}
+    .carte{background:var(--sable);color:var(--encre);border-radius:8px;padding:10px 10px 0;box-shadow:0 20px 40px rgba(1,18,30,.48);transform:rotate(-.7deg);animation:remonte .75s cubic-bezier(.2,.8,.2,1) both}
+    .carte.deux{transform:rotate(.6deg);animation-delay:.12s}
+    @keyframes remonte{from{opacity:0;translate:0 44px}to{opacity:1;translate:0 0}}
+    .vue{position:relative;border-radius:4px;overflow:hidden;aspect-ratio:320/132}
+    .vue svg{display:block;width:100%;height:100%}
+    .ruban{position:absolute;left:0;top:12px;background:var(--corail);color:var(--encre);font-weight:700;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;padding:5px 13px 5px 10px;border-radius:0 999px 999px 0}
+    .deux .ruban{background:var(--soleil)}
+    .legende{position:absolute;left:10px;right:10px;bottom:6px;color:#fff;font-weight:600;font-size:13.5px;line-height:1.25;text-shadow:0 1px 3px rgba(4,40,62,.75)}
+    .dos{position:relative;padding:14px 8px 18px}
+    .dos h3{font-size:31px;padding-right:72px}
+    .lieu{margin-top:3px;font-weight:600;font-size:14px;opacity:.78;padding-right:72px}
+    .timbre{position:absolute;right:6px;top:10px;width:58px;height:68px;padding:4px;background:#fff;border:3px dotted var(--sable);transform:rotate(5deg);box-shadow:0 1px 4px rgba(6,50,74,.35)}
+    .timbre span{display:block;height:100%;background:radial-gradient(circle at 34% 28%,#86e8e0,#2ab0c3 55%,#0b6a90)}
+    .timbre svg{display:block;width:100%;height:100%;padding:3px}
+    .raison{font:700 23px/1.12 var(--main);color:#0b5d7c;margin:12px 0 12px}
+    .rencontres{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+    .rencontres li{display:grid;grid-template-columns:46px 1fr;gap:11px;align-items:start;padding:10px;background:rgba(255,255,255,.62);border-radius:12px}
+    .ico{display:block;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#86e8e0,#2ab0c3 55%,#0b6a90);padding:5px}
+    .ico svg{display:block;width:100%;height:100%}
+    .ligne{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px}
+    .ligne strong{font-size:16px}
+    .jauge{display:inline-flex;gap:3px}
+    .jauge i{width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(6,50,74,.4)}
+    .jauge i.on{background:var(--corail);border-color:#d9482f}
+    .chance{font-size:13px;font-weight:600;opacity:.8}
+    .note{margin-top:3px;font-size:14.5px;line-height:1.4}
+    .absent{opacity:.72}
+    .pratique{margin:14px 0 0;display:grid;gap:8px}
+    .pratique div{display:grid;grid-template-columns:76px 1fr;gap:10px;font-size:14.5px;line-height:1.4;border-top:1px dashed rgba(6,50,74,.3);padding-top:8px}
+    .pratique dt{font-weight:700;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;padding-top:3px;opacity:.72}
+    .pratique dd{margin:0}
+    .bonus{font-size:14px;margin-top:12px}
+    .guide{display:inline-block;margin-top:12px;font-weight:700;color:var(--encre);text-decoration:underline;text-decoration-color:var(--corail);text-decoration-thickness:2px;text-underline-offset:3px}
+    .vide{border:2px dashed rgba(255,255,255,.5);border-radius:14px;padding:22px 18px;font:700 24px/1.2 var(--main);text-align:center}
+    </style>
+    <section id="cap" aria-labelledby="t-cap">
+      <h2 id="t-cap">On met le cap sur</h2>
+      <div class="cartes" id="resultats" aria-live="polite"></div>
+    </section>
+
+    <!-- ---- Les dix escales ---- -->
+    <style>
+    .escales{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+    @media (min-width:640px){.escales{grid-template-columns:1fr 1fr}}
+    .escales li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+    .escales li.retenue{background:rgba(255,111,89,.22);border-color:var(--corail)}
+    .e-nom{font-weight:700;line-height:1.25}
+    .e-lieu{display:block;font-size:13px;font-weight:400;opacity:.85}
+    .e-ani{display:flex;gap:4px;flex-shrink:0}
+    .e-ani svg{width:30px;height:30px;padding:3px;border-radius:50%;background:rgba(255,255,255,.16)}
+    </style>
+    <section aria-labelledby="t-escales">
+      <h2 id="t-escales">Les dix escales en lice</h2>
+      <p class="sous">Dix îles et archipels autour de la France, de la Méditerranée à l'Atlantique, avec leurs vedettes.</p>
+      <ul class="escales" id="liste"></ul>
+    </section>
+  </div>
+
+  <!-- ---- Le fond ---- -->
+  <style>
+  .fond{position:relative;z-index:2;margin-top:34px}
+  .fond p{max-width:720px;margin:0 auto;padding:0 20px;font-size:14px;line-height:1.5;color:rgba(243,251,249,.88)}
+  .fond p + p{margin-top:6px}
+  .fond svg{display:block;width:100%;height:190px;margin-top:6px}
+  .algue{transform-box:fill-box;transform-origin:50% 100%;animation:ondule 6s ease-in-out infinite alternate}
+  .algue.b{animation-duration:7.5s;animation-delay:-2s}
+  @keyframes ondule{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+  </style>
+  <footer class="fond">
+    <p>Les chances sont indicatives&nbsp;: la mer décide toujours. On observe à distance, sans suivre ni toucher les animaux.</p>
+    <p>Trajets estimés depuis Paris. Spots et saisons vérifiés en décembre 2026.</p>
+    <svg viewBox="0 0 800 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path d="M140 200v-40c30-22 70-26 104-10 26-12 62-6 86 14v36ZM470 200v-44c34-24 80-28 116-12 34-10 70 0 94 18v38ZM0 200v-30c30-14 70-12 100 4v26ZM700 200v-28c34-14 70-10 100 2v26Z" fill="#0b3d5b"/>
+      <g class="algue" fill="none" stroke="#2fa36b" stroke-width="8" stroke-linecap="round"><path d="M246 178c-8-36 7-60-6-96"/><path d="M262 178c9-32-4-52 10-82"/><path d="M230 178c-12-26-2-44-17-64"/></g>
+      <g class="algue b" fill="none" stroke="#3db87c" stroke-width="7" stroke-linecap="round"><path d="M560 174c-7-34 7-56-5-90"/><path d="M576 174c9-30-3-50 9-76"/><path d="M546 174c-11-24-2-40-14-60"/><path d="M590 174c11-18 4-34 15-48"/></g>
+      <g class="algue b" fill="none" stroke="#3db87c" stroke-width="6" stroke-linecap="round"><path d="M330 182c-4-20 4-34-3-52"/><path d="M342 182c7-16 0-28 7-42"/></g>
+      <g class="algue" fill="none" stroke="#2fa36b" stroke-width="8" stroke-linecap="round"><path d="M70 182c-7-32 6-54-5-84"/><path d="M86 182c8-28-3-46 9-72"/></g>
+      <g class="algue b" fill="none" stroke="#2fa36b" stroke-width="8" stroke-linecap="round"><path d="M724 180c-6-30 6-50-4-80"/><path d="M740 180c8-26-2-44 8-66"/></g>
+      <g fill="none" stroke="#ff6f59" stroke-width="5" stroke-linecap="round"><path d="M492 180v-52M492 158c-11-9-18-18-20-32M492 146c11-9 18-18 20-32M492 128c-5-11-2-20-7-29M492 128c7-9 7-18 11-27"/></g>
+      <path d="M0 200v-36c120-20 220 10 340-4 130-16 260 12 460-8v48Z" fill="#e7d3a1"/>
+      <path d="M0 200v-20c140-14 260 8 400-4 140-12 260 10 400-4v28Z" fill="#f4e4bb"/>
+      <path d="M0-15 4-5h11L7 3l3 11-10-7-10 7 3-11-8-8h11Z" transform="translate(412 181) rotate(14)" fill="#ff9a4d"/>
+      <g fill="#cdb98a"><ellipse cx="296" cy="190" rx="11" ry="5"/><ellipse cx="318" cy="194" rx="5" ry="3"/><ellipse cx="528" cy="191" rx="8" ry="4"/></g>
+      <path d="M352 194a10 9 0 0 1 20 0Z" fill="#ffd9cf"/><path d="M362 194v-8M357 194l2-7M367 194l-2-7" stroke="#e8a79a" stroke-width="1.5"/>
+    </svg>
+  </footer>
+</main>
+
+<script>
+/* ---------- Données ---------- */
+const A = {
+  tortue:['Tortues','tortues'], raie:['Raies','raies'], dauphin:['Dauphins','dauphins'],
+  merou:['Mérous','mérous'], poulpe:['Poulpes','poulpes'], barracuda:['Barracudas','barracudas'],
+  phoque:['Phoques moines','phoques moines'], murene:['Murènes','murènes'], banc:['Bancs de poissons','bancs de poissons']
+};
+const CHANCE = ['Pas ici','Avec de la chance','Bonnes chances','Très bonnes chances'];
+const MAX = 3;
+
+/* a : { animal : [chances de 0 à 3, précision, libellé particulier] } · rang : du plus simple au plus long à rejoindre */
+const DEST = [
+  { id:'portcros', rang:1, nom:'Port-Cros', lieu:"Îles d'Hyères, Var", pays:'France',
+    accroche:"Le sentier sous-marin d'un parc national, sans prendre l'avion",
+    spot:'Plage de la Palud, sentier balisé face au rocher du Rascas.',
+    saison:'Juin à septembre', trajet:'TGV jusqu’à Toulon ou Hyères (4 à 5 h), 1 h de bateau, puis 30 à 45 min à pied.',
+    lien:'https://figaronautisme.meteoconsult.fr/actus-nautisme-loisirs/2025-05-03/35247-sur-le-sentier-sous-marin-de-port-cros-en-compagnie-des-merous',
+    a:{ banc:[3,'Saupes, sars, castagnoles et girelles au-dessus de l’herbier.'], poulpe:[2,'À dénicher dans les rochers.'], murene:[2,'Tapies dans les failles.'], merou:[2,'Ils se montrent parfois près des roches.'], barracuda:[1,'Plutôt au large, vers l’îlot de la Gabinière.'] },
+    scene:{ ciel:['#bfe6f2','#f4f7e4'], sol:[282,24],
+      formes:'<path d="M0 100C30 70 80 52 130 58c40-18 100-12 140 6 25 8 40 20 50 28v8Z" fill="#2f7359"/><path d="M40 100c30-20 70-32 110-28 40-10 90-4 130 16v12Z" fill="#3f8a69"/><rect x="150" y="38" width="30" height="15" fill="#ead6ae"/><path d="M150 38v-5h6v5m6 0v-5h6v5m6 0v-5h6v5" fill="#ead6ae"/><g fill="#1f5a45"><rect x="94" y="54" width="2.5" height="11"/><ellipse cx="95" cy="53" rx="13" ry="5.5"/><rect x="226" y="48" width="2.5" height="11"/><ellipse cx="227" cy="47" rx="12" ry="5"/></g>' } },
+
+  { id:'lavezzi', rang:2, nom:'Îles Lavezzi', lieu:'Bonifacio, Corse-du-Sud', pays:'France',
+    accroche:'Des mérous pas farouches entre les blocs de granit',
+    spot:'Sentier sous-marin de l’île Lavezzo, plage de l’Achiarina.',
+    saison:'Juin à septembre', trajet:'Environ 1 h 45 de vol jusqu’à Figari, puis bateau depuis Bonifacio.',
+    lien:'https://www.visit-corsica.com/fr/La-destination-Corse/Inspirations-corses/Inspirations-mer-et-rivieres/Sentier-sous-marin-des-iles-Lavezzi-a-Bonifacio',
+    a:{ merou:[3,'De gros mérous peu craintifs nagent au milieu des baigneurs.'], banc:[3,'Sars et daurades tout autour de toi.'], barracuda:[2,'Ils longent régulièrement le sentier.'], raie:[1,'Signalées dans l’archipel, à guetter sur le sable.'] },
+    scene:{ ciel:['#9fdcf0','#e9f8f4'], sol:[266,30],
+      formes:'<g fill="#d9b9a2"><ellipse cx="78" cy="90" rx="30" ry="22"/><ellipse cx="118" cy="80" rx="34" ry="29"/><ellipse cx="160" cy="92" rx="26" ry="18"/><ellipse cx="236" cy="94" rx="22" ry="14"/><ellipse cx="264" cy="88" rx="24" ry="20"/></g><g fill="#c7a189"><ellipse cx="98" cy="96" rx="22" ry="12"/><ellipse cx="142" cy="98" rx="20" ry="10"/><ellipse cx="250" cy="98" rx="16" ry="8"/></g><g fill="#f0d8c6" opacity=".75"><ellipse cx="110" cy="64" rx="14" ry="6"/><ellipse cx="260" cy="76" rx="10" ry="4"/></g><g transform="translate(34 100)"><path d="M-10-4h20l-3 4h-14Z" fill="#06324a"/><path d="M0-5v-22l12 22Z" fill="#fff"/></g>' } },
+
+  { id:'medes', rang:3, nom:'Îles Medes', lieu:'Costa Brava, Espagne', pays:'Espagne',
+    accroche:'Une réserve protégée depuis plus de trente ans',
+    spot:'Sortie en bateau depuis L’Estartit, à dix minutes du port.',
+    saison:'Juin à septembre', trajet:'Environ 6 h de train jusqu’à Gérone, puis 1 h de route.',
+    lien:'https://snorkeling-report.com/fr/spot/snorkeling-iles-medes/',
+    a:{ banc:[3,'Des centaines de poissons : dentis, dorades, sars.'], merou:[2,'Le mérou brun est assez commun sous les surplombs.'], barracuda:[2,'Plus rares, au-dessus de l’herbier.'], poulpe:[2,'Sur les rochers, tout près de la surface.'], raie:[1,'Des raies aigles, surtout pour les plongeurs en bouteille.'], murene:[1,'Plutôt en plongée bouteille.'] },
+    scene:{ ciel:['#8fd3ee','#eaf6f2'], sol:[274,28],
+      formes:'<path d="M70 100l22-34 20-8 22-18 24 8 20-6 20 20 24 38Z" fill="#bda88d"/><path d="M134 40l24 8 20-6 20 20 24 38h-52Z" fill="#a48e74"/><path d="M236 100l14-24 14 6 12 18ZM38 100l10-13 10 13Z" fill="#bda88d"/><rect x="131" y="24" width="6" height="16" fill="#fff"/><rect x="130" y="20" width="8" height="5" fill="#ff6f59"/>' } },
+
+  { id:'gozo', rang:4, nom:'Gozo et Comino', lieu:'Archipel de Malte', pays:'Malte',
+    accroche:'Une eau si claire qu’on y voit à trente mètres',
+    spot:'Blue Hole, baie de Hondoq et lagon de Comino.',
+    saison:'Mai à octobre', trajet:'Environ 2 h 45 de vol jusqu’à Malte, puis ferry pour Gozo.',
+    lien:'https://lesdeuxpiedsdehors.com/snorkelling-a-gozo/',
+    a:{ poulpe:[3,'Grottes, failles et crevasses : leur terrain de jeu préféré.'], murene:[2,'Dans les anfractuosités des tombants.'], banc:[2,'Girelles et petits poissons de roche dans une eau limpide.'], merou:[1,'Dans les grottes, souvent trop profond pour un tuba.'] },
+    scene:{ ciel:['#ffd9a0','#fff3d6'], sol:[254,34,'#ffb347'],
+      formes:'<path d="M0 100V70h50l8-8h92l10 8h72l10 8h78v22Z" fill="#e2c285"/><path d="M0 82h320M58 72h92" stroke="#cfa96a" stroke-width="2" fill="none"/><g fill="#d3aa66"><path d="M92 62a12 12 0 0 1 24 0Z"/><rect x="83" y="49" width="5" height="13"/><rect x="120" y="49" width="5" height="13"/><rect x="102.5" y="43" width="3" height="8"/></g>' } },
+
+  { id:'zante', rang:5, nom:'Zakynthos', lieu:'Îles Ioniennes, Grèce', pays:'Grèce',
+    accroche:'Le royaume des tortues caouannes',
+    spot:'Île de Cameo et baie de Laganas, dans le parc marin.',
+    saison:'Mai à octobre', trajet:'Environ 3 h 15 de vol depuis Paris.',
+    lien:'https://www.snorkeling-report.com/fr/spot/snorkeling-ile-cameo-zante/',
+    a:{ tortue:[3,'Les caouannes viennent se reproduire dans la baie. Autour de l’île de Cameo, les rencontres sont très fréquentes, sans être garanties.'], banc:[1,'Les piscines naturelles de Korakonissi, pour changer de décor.'] },
+    scene:{ ciel:['#86cfee','#dff5f3'], sol:[160,26],
+      formes:'<path d="M0 100V50c28-6 56 0 84-4l14 54Z" fill="#f4efe4"/><path d="M0 50c28-6 56 0 84-4l2 8c-28 2-56-2-86 4Z" fill="#4f9a6b"/><path d="M320 100V44c-28-4-62 2-94-2l-14 58Z" fill="#f4efe4"/><path d="M320 44c-28-4-62 2-94-2l-2 8c32 2 64-2 96 4Z" fill="#4f9a6b"/><path d="M40 60v36M62 58v38M250 56v40M284 54v42" stroke="#ddd5c4" stroke-width="2"/><path d="M126 100c8-14 40-18 64 0Z" fill="#4f9a6b"/><ellipse cx="158" cy="99" rx="28" ry="3" fill="#f6e6bd"/>' } },
+
+  { id:'madere', rang:6, nom:'Madère', lieu:'Portugal, dans l’Atlantique', pays:'Portugal',
+    accroche:'Les grands mérous de la réserve de Garajau',
+    spot:'Réserve de Garajau, près de Funchal. Porto Santo pour le sable doré.',
+    saison:'Presque toute l’année', trajet:'Environ 3 h 45 de vol depuis Paris.',
+    lien:'https://visitmadeira.com/fr/que-faire/amoureux-de-la-mer/activites/snorkeling/snorkeling-a-garajau',
+    a:{ merou:[3,'De grands mérous bruns viennent nager tout près des baigneurs.'], poulpe:[2,'À Porto Santo, dans très peu d’eau.'], phoque:[1,'Quelques phoques moines vivent vers les îles Desertas. Les voir tient du miracle.','Très rare'], raie:[1,'De grandes pastenagues, surtout pour les plongeurs en bouteille.'], barracuda:[1,'Surtout pour les plongeurs en bouteille.'] },
+    scene:{ ciel:['#9fd6ee','#f3f6e6'], sol:[206,26],
+      formes:'<path d="M0 100V36c34-8 66 6 98 0 28-4 50 20 68 64Z" fill="#2f6e4f"/><path d="M0 62c40-6 80 0 122 4M0 80c50-6 100-2 148 4" stroke="#44906a" stroke-width="2.5" fill="none"/><path d="M320 100V54c-20-4-42 10-62 46Z" fill="#3a7c5a"/><g fill="#fff" opacity=".9"><ellipse cx="40" cy="38" rx="26" ry="7"/><ellipse cx="84" cy="42" rx="22" ry="6"/><ellipse cx="300" cy="56" rx="18" ry="5"/></g>' } },
+
+  { id:'chypre', rang:7, nom:'Chypre', lieu:'Méditerranée orientale', pays:'Chypre',
+    accroche:'Tortues vertes et criques à n’en plus finir',
+    spot:'Green Bay à Protaras, puis les criques du cap Greco.',
+    saison:'Mai à octobre', trajet:'Environ 4 h 30 de vol depuis Paris.',
+    lien:'https://www.snorkeling-report.com/fr/destination/snorkeling-chypre/',
+    a:{ tortue:[3,'Green Bay est le meilleur endroit de l’île pour nager avec des tortues vertes. Côté Paphos, les caouannes pondent de mai à août.'], banc:[2,'Le cap Greco est le coin le plus réputé de l’île pour le masque et le tuba.'] },
+    scene:{ ciel:['#ffc48c','#ffe9c4'], sol:[150,44,'#ff8a5c'],
+      formes:'<path d="M44 100c2-26 22-42 44-40 20 2 32 20 34 40Z" fill="#d2ae84"/><path d="M134 100c2-12 12-18 20-14 6 4 8 10 8 14Z" fill="#c79f74"/><path d="M196 100V66c18-12 88-12 108 0v34h-20c0-16-14-24-34-24s-34 8-34 24Z" fill="#c79f74"/><path d="M60 70c8-6 18-8 28-6" stroke="#e6caa6" stroke-width="3" fill="none" stroke-linecap="round"/>' } },
+
+  { id:'tenerife', rang:8, nom:'Tenerife', lieu:'Îles Canaries, Espagne', pays:'Espagne',
+    accroche:'Des raies toute l’année, au pied du volcan',
+    spot:'Bahía de las Rayas à Los Cristianos, sur la côte sud.',
+    saison:'Toute l’année', trajet:'Environ 4 h 30 de vol depuis Paris.',
+    lien:'https://www.snorkeling-report.com/fr/destination/snorkeling-iles-canaries/',
+    a:{ raie:[3,'Une baie porte leur nom : les raies pastenagues s’y observent depuis la plage, avec un guide.'], tortue:[2,'Des tortues vertes se montrent lors des sorties en bateau de la côte sud.'], banc:[2,'Poissons-perroquets et poissons-trompettes sur les récifs de lave.'] },
+    scene:{ ciel:['#7cc8ea','#fde7c2'], sol:[234,22],
+      formes:'<path d="M30 100l110-70q12-6 24 0l136 70Z" fill="#6a5560"/><path d="M122 41l18-11q12-6 24 0l20 10-14 4-12-6-12 8-12-6Z" fill="#f1e6dc"/><path d="M0 100c60-18 110-14 160-10 60-4 120 0 160 10Z" fill="#5a8f5c"/><path d="M272 100c-2-12 0-22 6-30" stroke="#4a3a2c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M278 70c-10-6-18-4-22 2M278 70c-6-10-14-12-20-10M278 70c4-10 12-12 18-8M278 70c10-4 18 0 20 6M278 70c0-8 6-14 12-14" stroke="#2f7a4a" stroke-width="3.2" fill="none" stroke-linecap="round"/>' } },
+
+  { id:'acores', rang:9, nom:'Açores', lieu:'Portugal, en plein Atlantique', pays:'Portugal',
+    accroche:'Se glisser à l’eau avec des dauphins sauvages',
+    spot:'São Miguel ou Terceira pour les dauphins, Santa Maria pour les raies.',
+    saison:'Juin à octobre', trajet:'Environ 4 h 30 de vol, souvent avec une escale à Lisbonne.',
+    lien:'https://www.manawa.com/fr/countries/1512-acores/1185-snorkeling/map',
+    a:{ dauphin:[3,'Des sorties encadrées en haute mer pour nager avec eux, par petits groupes.'], raie:[2,'Raies et mobulas autour de Santa Maria, surtout au large.'], poulpe:[2,'Poulpes et seiches lors des sorties de Santa Maria.'], tortue:[1,'Des caouannes croisées en mer, depuis le bateau.'] },
+    scene:{ ciel:['#a9dcec','#eef7ee'], sol:[266,28],
+      formes:'<path d="M10 100c30-40 74-50 102-36 22-22 84-26 114-4 30-6 66 12 86 40Z" fill="#3d8f5c"/><path d="M60 100c20-22 50-28 72-22 18-12 64-16 88-2 20 4 42 12 56 24Z" fill="#57a86e"/><g fill="#9db8ff"><circle cx="86" cy="80" r="3"/><circle cx="96" cy="78" r="3"/><circle cx="106" cy="77" r="3"/><circle cx="180" cy="72" r="3"/><circle cx="190" cy="72" r="3"/><circle cx="200" cy="73" r="3"/></g><rect x="150" y="50" width="9" height="9" fill="#fff"/><path d="M149 50l5.5-6 5.5 6Z" fill="#06324a"/><g fill="#fff" opacity=".9"><ellipse cx="70" cy="30" rx="24" ry="7"/><ellipse cx="104" cy="34" rx="18" ry="5"/></g>' } },
+
+  { id:'alonissos', rang:10, nom:'Alonissos', lieu:'Sporades, Grèce', pays:'Grèce',
+    accroche:'Le refuge des derniers phoques moines',
+    spot:'Parc marin des Sporades du Nord, en sortie bateau.',
+    saison:'Juin à septembre', trajet:'Vol jusqu’à Skiathos, puis bateau.',
+    lien:'https://www.discovergreece.com/fr/experiences/exploring-natures-gifts-marine-park-alonissos',
+    a:{ phoque:[2,'Le parc en protège quelques dizaines. En apercevoir un reste un privilège rare.','Rare, même ici'], dauphin:[2,'Souvent aperçus depuis le bateau pendant les sorties.'], murene:[1,'Présentes, plutôt pour les plongeurs en bouteille.'], merou:[1,'Présents, plutôt pour les plongeurs en bouteille.'] },
+    scene:{ ciel:['#93d4ef','#f6f3df'], sol:[272,24],
+      formes:'<path d="M0 100c50-40 120-52 190-36 50-12 100 4 130 24v12Z" fill="#4b8a62"/><g fill="#356f4c"><ellipse cx="60" cy="80" rx="18" ry="9"/><ellipse cx="104" cy="70" rx="16" ry="8"/><ellipse cx="240" cy="72" rx="18" ry="9"/><ellipse cx="282" cy="82" rx="14" ry="7"/></g><g fill="#fff"><rect x="148" y="48" width="10" height="9"/><rect x="162" y="44" width="11" height="12"/><rect x="177" y="50" width="9" height="8"/></g><g fill="#ff6f59"><path d="M147 48l6-5 6 5ZM161 44l6.5-6 6.5 6ZM176 50l5.5-5 5.5 5Z"/></g>' } }
+];
+
+/* ---------- Classement ---------- */
+const note = (d,a) => (d.a[a] ? d.a[a][0] : 0);
+
+function classer(sel){
+  const calc = d => { let s=0,c=0; sel.forEach(a=>{ const v=note(d,a); s+=v; if(v) c++; }); return { d, s, c, total: s + (c>1 ? 1.5*(c-1) : 0) }; };
+  const tous = DEST.map(calc).filter(x=>x.s>0).sort((x,y)=> y.total-x.total || y.c-x.c || x.d.rang-y.d.rang);
+  if(!tous.length) return [];
+  const un = tous[0]; let deux = null, motif = null;
+  if(sel.length>1){
+    const ordre = sel.slice().sort((x,y)=> note(un.d,x)-note(un.d,y));
+    for(const a of ordre){
+      const min = note(un.d,a);
+      if(min>=3) break;
+      const spec = tous.filter(x=> x!==un && note(x.d,a)>min)
+        .sort((x,y)=> note(y.d,a)-note(x.d,a) || y.total-x.total || x.d.rang-y.d.rang)[0];
+      if(spec){ deux = spec; motif = a; break; }
+    }
+  }
+  if(!deux && tous[1] && tous[1].total >= un.total*0.5) deux = tous[1];
+  const res = [Object.assign({},un)];
+  if(deux) res.push(Object.assign({},deux,{motif}));
+  return res;
+}
+
+/* ---------- Rendu ---------- */
+const liste = t => t.length<2 ? (t[0]||'') : t.slice(0,-1).join(', ')+' et '+t[t.length-1];
+const icone = a => `<svg viewBox="0 0 120 120" aria-hidden="true"><use href="#a-${a}"/></svg>`;
+
+function scene(d){
+  const s = d.scene, v = (y,c) => `<path d="M0 ${y}q20-5 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0V132H0Z" fill="${c}"/>`;
+  return `<svg viewBox="0 0 320 132" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Paysage illustré de ${d.nom}">
+    <defs><linearGradient id="ciel-${d.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.ciel[0]}"/><stop offset="1" stop-color="${s.ciel[1]}"/></linearGradient></defs>
+    <rect width="320" height="132" fill="url(#ciel-${d.id})"/>
+    <circle cx="${s.sol[0]}" cy="${s.sol[1]}" r="24" fill="#fff" opacity=".35"/><circle cx="${s.sol[0]}" cy="${s.sol[1]}" r="14" fill="${s.sol[2]||'#ffd76a'}"/>
+    ${s.formes}${v(98,'#3cc3c9')}${v(109,'#1fa3b8')}${v(120,'#12839f')}</svg>`;
+}
+
+function raison(r, sel, i){
+  const noms = sel.map(a=>A[a][1]);
+  if(i===0){
+    if(sel.length===1) return `Notre meilleure chance de voir des ${noms[0]}.`;
+    const manque = sel.filter(a=>!note(r.d,a)).map(a=>A[a][1]);
+    return manque.length ? `Le meilleur compromis, même sans ${liste(manque)}.` : `L’endroit qui réunit le mieux ${liste(noms)}.`;
+  }
+  if(r.motif) return `Pour mettre toutes les chances du côté des ${A[r.motif][1]}.`;
+  return sel.length===1 ? `L’autre belle adresse pour les ${noms[0]}.` : 'Une très belle alternative.';
+}
+
+function carte(r, sel, i){
+  const d = r.d;
+  const vedette = sel.slice().sort((x,y)=>note(d,y)-note(d,x))[0];
+  const lignes = sel.map(a=>{
+    const e = d.a[a], n = e ? e[0] : 0;
+    const jauge = [1,2,3].map(k=>`<i${k<=n?' class="on"':''}></i>`).join('');
+    return `<li${n?'':' class="absent"'}><span class="ico">${icone(a)}</span><div>
+      <p class="ligne"><strong>${A[a][0]}</strong><span class="jauge" aria-hidden="true">${jauge}</span><span class="chance">${(e&&e[2])||CHANCE[n]}</span></p>
+      <p class="note">${e ? e[1] : 'On ne les croise pas dans ce coin.'}</p></div></li>`;
+  }).join('');
+  const bonus = Object.keys(d.a).filter(a=>!sel.includes(a) && d.a[a][0]>=2).map(a=>A[a][1]);
+  return `<article class="carte ${i?'deux':'un'}">
+    <div class="vue">${scene(d)}<span class="ruban">${i?'L’autre idée':'Notre premier choix'}</span><p class="legende">${d.accroche}</p></div>
+    <div class="dos">
+      <div class="timbre" aria-hidden="true"><span>${icone(vedette)}</span></div>
+      <h3>${d.nom}</h3><p class="lieu">${d.lieu}</p>
+      <p class="raison">${raison(r,sel,i)}</p>
+      <ul class="rencontres">${lignes}</ul>
+      <dl class="pratique"><div><dt>Le spot</dt><dd>${d.spot}</dd></div><div><dt>La saison</dt><dd>${d.saison}</dd></div><div><dt>Le trajet</dt><dd>${d.trajet}</dd></div></dl>
+      ${bonus.length?`<p class="bonus"><strong>Aussi sur place :</strong> ${liste(bonus)}.</p>`:''}
+      <a class="guide" href="${d.lien}" target="_blank" rel="noopener">Lire le guide du spot ↗</a>
+    </div></article>`;
+}
+
+const etat = { sel: [] };
+const $ = id => document.getElementById(id);
+
+function rendre(){
+  const sel = etat.sel, plein = sel.length>=MAX;
+  document.querySelectorAll('.hublot').forEach(b=>{
+    const on = sel.includes(b.dataset.a);
+    b.setAttribute('aria-pressed', on);
+    b.disabled = plein && !on;
+  });
+  $('compteur').textContent = !sel.length ? 'Jusqu’à trois animaux'
+    : plein ? 'Trois animaux choisis. Retires-en un pour changer.'
+    : sel.length===1 ? '1 animal choisi sur 3' : sel.length+' animaux choisis sur 3';
+  $('effacer').hidden = !sel.length;
+  const res = classer(sel);
+  $('t-cap').textContent = res.length>1 ? 'On met le cap sur l’une de ces deux îles' : 'On met le cap sur';
+  $('resultats').innerHTML = res.length ? res.map((r,i)=>carte(r,sel,i)).join('')
+    : '<p class="vide">Choisis au moins un animal dans les hublots, et je sors les cartes postales.</p>';
+  const retenues = res.map(r=>r.d.id);
+  $('liste').innerHTML = DEST.map(d=>{
+    const stars = Object.keys(d.a).filter(a=>d.a[a][0]>=2).sort((x,y)=>d.a[y][0]-d.a[x][0]).slice(0,4);
+    return `<li${retenues.includes(d.id)?' class="retenue"':''}><span class="e-nom">${d.nom}<span class="e-lieu">${d.lieu}</span></span>
+      <span class="e-ani" role="img" aria-label="${liste(stars.map(a=>A[a][1]))}">${stars.map(icone).join('')}</span></li>`;
+  }).join('');
+  try{ localStorage.setItem('snorkeling-marc', JSON.stringify(sel)); }catch(e){}
+}
+
+$('hublots').addEventListener('click', e=>{
+  const b = e.target.closest('.hublot'); if(!b || b.disabled) return;
+  const a = b.dataset.a, i = etat.sel.indexOf(a);
+  if(i>=0) etat.sel.splice(i,1); else if(etat.sel.length<MAX) etat.sel.push(a);
+  rendre();
+});
+$('effacer').addEventListener('click', ()=>{ etat.sel = []; rendre(); });
+$('aller').addEventListener('click', ()=> $('cap').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block:'start'}));
+
+const valide = t => Array.isArray(t) ? t.filter((a,i)=>A[a] && t.indexOf(a)===i).slice(0,MAX) : null;
+function demarrer(donnees){
+  let sel = valide(donnees && donnees.sel);
+  if(!sel){ try{ sel = valide(JSON.parse(localStorage.getItem('snorkeling-marc'))); }catch(e){} }
+  etat.sel = sel || ['tortue','raie'];
+  rendre();
+}
+const hot = window.claude && window.claude.hot;
+if(hot && hot.snapshot) hot.snapshot(()=>({ sel: etat.sel }));
+if(hot && hot.ready) hot.ready(demarrer); else demarrer((hot && hot.data) || {});
+</script>
+</body>
+</html>
